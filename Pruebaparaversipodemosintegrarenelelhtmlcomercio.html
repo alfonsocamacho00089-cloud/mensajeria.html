@@ -1,0 +1,733 @@
+Y esto será que se puede usar también en el HTML comercio Pero con los creditos osea si entiendes 
+
+<button type="button" class="btn b-gal" onclick="abrirWinkFullModal()">POS Comercial</button>
+
+2. HTML + CSS + JS completo (pégalo antes de </body>)
+
+HTML
+
+<style>
+ .wpf-bg {
+   position: fixed;
+   inset: 0;
+   background: rgba(15, 23, 42, 0.58);
+   backdrop-filter: blur(4px);
+   display: none;
+   align-items: center;
+   justify-content: center;
+   padding: 10px;
+   z-index: 9999;
+ }
+ .wpf-bg.open { display: flex; }
+
+ .wpf-box {
+   width: 100%;
+   max-width: 580px;
+   max-height: 92vh;
+   overflow-y: auto;
+   background: var(--bg-card, #ffffff);
+   color: var(--text-main, #0f172a);
+   border: 1px solid #cbd5e1;
+   border-radius: 18px;
+   box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+   padding: 14px;
+ }
+
+ .wpf-head {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   gap: 8px;
+   margin-bottom: 10px;
+ }
+ .wpf-title { margin: 0; font-size: 16px; font-weight: 800; }
+ .wpf-meta { font-size: 11px; color: var(--text-muted, #475569); }
+
+ .wpf-tabs {
+   display: grid;
+   grid-template-columns: repeat(4, 1fr);
+   gap: 6px;
+   margin-bottom: 12px;
+ }
+ .wpf-tab {
+   padding: 8px 4px;
+   border-radius: 10px;
+   border: 1px solid #cbd5e1;
+   background: var(--bg-elevated, #f1f5f9);
+   color: var(--text-main, #0f172a);
+   font-size: 11px;
+   font-weight: 800;
+   cursor: pointer;
+ }
+ .wpf-tab.active {
+   background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+   border-color: #eab308;
+   color: #0f172a;
+ }
+
+ .wpf-pane { display: none; }
+ .wpf-pane.active { display: block; }
+
+ .wpf-card {
+   background: var(--bg-elevated, #f8fafc);
+   border: 1px solid #e2e8f0;
+   border-radius: 14px;
+   padding: 10px;
+   margin-bottom: 10px;
+ }
+ .wpf-row {
+   display: flex;
+   gap: 6px;
+   flex-wrap: wrap;
+   margin-bottom: 8px;
+ }
+ .wpf-row > * { flex: 1; min-width: 100px; }
+
+ .wpf-in, .wpf-sel, .wpf-ta {
+   width: 100%;
+   padding: 8px 9px;
+   border-radius: 10px;
+   border: 1px solid #cbd5e1;
+   background: var(--bg-input, #ffffff);
+   color: var(--text-main, #0f172a);
+   font-size: 12px;
+   box-sizing: border-box;
+ }
+
+ .wpf-btn {
+   padding: 8px 10px;
+   border-radius: 10px;
+   border: none;
+   font-size: 11px;
+   font-weight: 800;
+   cursor: pointer;
+ }
+ .wpf-gold { background: linear-gradient(135deg, #facc15 0%, #eab308 100%); color: #0f172a; }
+ .wpf-green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; }
+ .wpf-soft { background: #e2e8f0; color: #0f172a; }
+
+ .wpf-grid-prods {
+   display: grid;
+   grid-template-columns: repeat(2, 1fr);
+   gap: 6px;
+   max-height: 150px;
+   overflow-y: auto;
+   margin-bottom: 8px;
+ }
+ .wpf-prod-btn {
+   text-align: left;
+   padding: 8px;
+   border-radius: 10px;
+   border: 1px solid #cbd5e1;
+   background: var(--bg-card, #ffffff);
+   color: var(--text-main, #0f172a);
+   cursor: pointer;
+   font-size: 11px;
+ }
+ .wpf-prod-btn strong { display: block; font-size: 12px; }
+
+ .wpf-list {
+   max-height: 150px;
+   overflow-y: auto;
+   display: flex;
+   flex-direction: column;
+   gap: 6px;
+ }
+ .wpf-item {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   gap: 8px;
+   padding: 7px 9px;
+   border-radius: 10px;
+   background: var(--bg-card, #ffffff);
+   border: 1px solid #e2e8f0;
+   font-size: 11px;
+ }
+
+ .wpf-kpis {
+   display: grid;
+   grid-template-columns: repeat(2, 1fr);
+   gap: 8px;
+   margin-bottom: 8px;
+ }
+ .wpf-kpi {
+   background: var(--bg-card, #ffffff);
+   border: 1px solid #e2e8f0;
+   border-radius: 12px;
+   padding: 9px;
+ }
+ .wpf-kpi span { display: block; font-size: 10px; color: var(--text-muted, #475569); }
+ .wpf-kpi strong { font-size: 14px; font-weight: 800; }
+
+ .wpf-ticket {
+   background: #fffbeb;
+   border: 1px dashed #eab308;
+   border-radius: 12px;
+   padding: 9px;
+   font-family: monospace;
+   font-size: 11px;
+   white-space: pre-wrap;
+   color: #0f172a;
+   margin-top: 8px;
+ }
+ .wpf-hide { display: none !important; }
+</style>
+
+<div class="wpf-bg" id="wpfBg" onclick="if(event.target===this) cerrarWinkFullModal()">
+ <div class="wpf-box">
+   <div class="wpf-head">
+     <div>
+       <h3 class="wpf-title">Módulo Comercial POS</h3>
+       <div class="wpf-meta" id="wpfHeaderInfo">Rol: Dueño · Tasa: --</div>
+     </div>
+     <button type="button" class="wpf-btn wpf-soft" onclick="cerrarWinkFullModal()">✕</button>
+   </div>
+
+   <div class="wpf-tabs">
+     <button type="button" class="wpf-tab active" onclick="wpfTab('wpfPos', this)">Cobro/POS</button>
+     <button type="button" class="wpf-tab" onclick="wpfTab('wpfInv', this)">Inventario</button>
+     <button type="button" class="wpf-tab" onclick="wpfTab('wpfCred', this)">Crédito/Gasto</button>
+     <button type="button" class="wpf-tab" onclick="wpfTab('wpfCierre', this)">Cierre/Rol</button>
+   </div>
+
+   <!-- PESTAÑA 1: COBRO BIMONETARIO, CARRITO, DESCUENTO Y VUELTO -->
+   <div class="wpf-pane active" id="wpfPos">
+     <div class="wpf-card">
+       <div class="wpf-row">
+         <div>
+           <label class="wpf-meta">Tasa (Bs / USD)</label>
+           <input type="number" step="any" min="0.01" inputmode="decimal" class="wpf-in" id="wpfTasa" oninput="wpfGuardarTasaSilencioso()">
+         </div>
+         <div>
+           <label class="wpf-meta">Descuento (%)</label>
+           <input type="number" step="any" min="0" max="100" inputmode="decimal" class="wpf-in" id="wpfDescPct" value="0" oninput="wpfRenderCarrito()">
+         </div>
+         <div>
+           <label class="wpf-meta">Mesa / Cuenta</label>
+           <input type="text" class="wpf-in" id="wpfMesa" placeholder="Ej. Caja 1 / Mesa 2">
+         </div>
+       </div>
+
+       <div class="wpf-meta" style="margin-bottom:4px;">Toca un producto para sumarlo al ticket:</div>
+       <div class="wpf-grid-prods" id="wpfProdTapGrid"></div>
+
+       <div class="wpf-row">
+         <input type="text" class="wpf-in" id="wpfExtraNombre" placeholder="Ítem rápido / servicio">
+         <input type="number" step="any" min="0.01" inputmode="decimal" class="wpf-in" id="wpfExtraUsd" placeholder="Precio USD">
+         <button type="button" class="wpf-btn wpf-gold" style="flex:0 0 auto;" onclick="wpfAgregarItemLibre()">+ Sumar</button>
+       </div>
+
+       <div class="wpf-list" id="wpfCarritoList"></div>
+       <div class="wpf-meta" id="wpfTotalesTxt" style="margin-top:6px; font-weight:800;">Total: $0.00 (0.00 Bs)</div>
+
+       <div class="wpf-row" style="margin-top:8px;">
+         <div>
+           <label class="wpf-meta">Recibido en Bs</label>
+           <input type="number" step="any" min="0" inputmode="decimal" class="wpf-in" id="wpfRecBs" oninput="wpfCalcVuelto()">
+         </div>
+         <div>
+           <label class="wpf-meta">Recibido en USD</label>
+           <input type="number" step="any" min="0" inputmode="decimal" class="wpf-in" id="wpfRecUsd" oninput="wpfCalcVuelto()">
+         </div>
+         <div>
+           <label class="wpf-meta">Condición</label>
+           <select class="wpf-sel" id="wpfCondPago">
+             <option value="Contado">Contado</option>
+             <option value="Crédito">Fiado / Crédito</option>
+           </select>
+         </div>
+       </div>
+
+       <div class="wpf-row">
+         <input type="text" class="wpf-in" id="wpfClienteRef" placeholder="Cliente (opcional para crédito o ticket)">
+       </div>
+
+       <div class="wpf-meta" id="wpfVueltoTxt" style="margin-bottom:8px;">Vuelto: 0.00 Bs ($0.00)</div>
+
+       <div class="wpf-row" style="margin-bottom:0;">
+         <button type="button" class="wpf-btn wpf-green" onclick="wpfCobrar()">Cobrar y emitir recibo</button>
+         <button type="button" class="wpf-btn wpf-soft" onclick="wpfLimpiarCarrito()">Limpiar</button>
+       </div>
+       <div class="wpf-ticket" id="wpfTicket" style="display:none;"></div>
+     </div>
+   </div>
+
+   <!-- PESTAÑA 2: INVENTARIO, ENTRADAS/AJUSTES Y CARGA CSV -->
+   <div class="wpf-pane" id="wpfInv">
+     <div class="wpf-card">
+       <div class="wpf-row">
+         <input type="text" class="wpf-in" id="wpfPName" placeholder="Producto">
+         <input type="number" step="any" min="0" inputmode="decimal" class="wpf-in" id="wpfPUsd" placeholder="Precio USD">
+         <input type="number" step="any" min="0" inputmode="decimal" class="wpf-in" id="wpfPStock" placeholder="Stock">
+       </div>
+       <div class="wpf-row wpf-sensible">
+         <input type="number" step="any" min="0" inputmode="decimal" class="wpf-in" id="wpfPCosto" placeholder="Costo USD">
+         <input type="text" class="wpf-in" id="wpfPVar" placeholder="Variante/Lote (opcional)">
+       </div>
+       <div class="wpf-row" style="margin-bottom:0;">
+         <button type="button" class="wpf-btn wpf-gold" onclick="wpfGuardarProducto()">Guardar producto</button>
+       </div>
+     </div>
+
+     <div class="wpf-card wpf-sensible">
+       <div class="wpf-meta" style="margin-bottom:4px;">Carga masiva por líneas: <code>Nombre,PrecioUSD,Stock,CostoUSD</code></div>
+       <textarea rows="2" class="wpf-ta" id="wpfCsvTxt" placeholder="Café molido,3.50,15,2.10 Agua 5L,1.00,30,0.55"></textarea>
+       <div class="wpf-row" style="margin-top:6px; margin-bottom:0;">
+         <button type="button" class="wpf-btn wpf-soft" onclick="wpfCargarCsv()">Importar catálogo</button>
+       </div>
+     </div>
+
+     <div class="wpf-list" id="wpfInvLista"></div>
+   </div>
+
+   <!-- PESTAÑA 3: VENTAS A CRÉDITO, ABONOS Y GASTOS -->
+   <div class="wpf-pane" id="wpfCred">
+     <div class="wpf-card">
+       <div class="wpf-meta" style="margin-bottom:4px; font-weight:800;">Cuentas por cobrar (créditos)</div>
+       <div class="wpf-list" id="wpfCredLista"></div>
+     </div>
+
+     <div class="wpf-card wpf-sensible">
+       <div class="wpf-meta" style="margin-bottom:4px; font-weight:800;">Registrar gasto del negocio</div>
+       <div class="wpf-row" style="margin-bottom:0;">
+         <input type="text" class="wpf-in" id="wpfGastoMotivo" placeholder="Gasto (ej. Luz, Alquiler, Insumos)">
+         <input type="number" step="any" min="0.01" inputmode="decimal" class="wpf-in" id="wpfGastoMonto" placeholder="USD">
+         <button type="button" class="wpf-btn wpf-green" style="flex:0 0 auto;" onclick="wpfAddGasto()">+ Gasto</button>
+       </div>
+     </div>
+
+     <div class="wpf-card">
+       <div class="wpf-meta" style="margin-bottom:4px; font-weight:800;">Historial de ventas del turno</div>
+       <div class="wpf-list" id="wpfVentasLista"></div>
+     </div>
+   </div>
+
+   <!-- PESTAÑA 4: ROLES, CIERRE DE CAJA Y EXPORTAR -->
+   <div class="wpf-pane" id="wpfCierre">
+     <div class="wpf-card">
+       <label class="wpf-meta">Rol activo (Cajero oculta costos, gastos y ganancia)</label>
+       <div class="wpf-row" style="margin-top:4px; margin-bottom:0;">
+         <select class="wpf-sel" id="wpfRol" onchange="wpfSetRol(this.value)">
+           <option value="Dueño">Dueño</option>
+           <option value="Encargado">Encargado</option>
+           <option value="Almacén">Almacén</option>
+           <option value="Cajero">Cajero</option>
+         </select>
+       </div>
+     </div>
+
+     <div class="wpf-kpis">
+       <div class="wpf-kpi"><span>Ventas Contado (USD)</span><strong id="wpfKpiUsd">$0.00</strong></div>
+       <div class="wpf-kpi"><span>Ventas Contado (Bs)</span><strong id="wpfKpiBs">0.00 Bs</strong></div>
+       <div class="wpf-kpi"><span>Pendiente Crédito</span><strong id="wpfKpiCred">$0.00</strong></div>
+       <div class="wpf-kpi wpf-sensible"><span>Gastos / Ganancia Est.</span><strong id="wpfKpiGan">$0.00</strong></div>
+     </div>
+
+     <div class="wpf-row">
+       <button type="button" class="wpf-btn wpf-gold" onclick="wpfHacerCierre()">Generar cierre</button>
+       <button type="button" class="wpf-btn wpf-soft" onclick="wpfExportarCsv()">Exportar CSV</button>
+       <button type="button" class="wpf-btn wpf-soft" onclick="wpfCerrarTurno()">Limpiar turno</button>
+     </div>
+     <div class="wpf-ticket" id="wpfCierreBox" style="display:none;"></div>
+   </div>
+ </div>
+</div>
+
+<script>
+(function () {
+ const DB_NAME = 'YsaPayWinkPOS_Full_DB';
+ const STORE = 'commercial_data';
+ let dbRef = null;
+ let carrito = [];
+
+ let state = {
+   tasa: 45,
+   rol: 'Dueño',
+   productos: [],
+   ventas: [],
+   creditos: [],
+   gastos: [],
+   ultimoTicket: ''
+ };
+
+ function openDb() {
+   return new Promise((res, rej) => {
+     if (dbRef) return res(dbRef);
+     const req = indexedDB.open(DB_NAME, 1);
+     req.onupgradeneeded = (e) => {
+       const d = e.target.result;
+       if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: 'k' });
+     };
+     req.onsuccess = () => { dbRef = req.result; res(dbRef); };
+     req.onerror = () => rej(req.error);
+   });
+ }
+
+ async function loadState() {
+   const d = await openDb();
+   return new Promise((res) => {
+     const tx = d.transaction(STORE, 'readonly');
+     const r = tx.objectStore(STORE).get('state');
+     r.onsuccess = () => {
+       if (r.result && r.result.v) state = { ...state, ...r.result.v };
+       res(state);
+     };
+     r.onerror = () => res(state);
+   });
+ }
+
+ async function saveState() {
+   const d = await openDb();
+   const tx = d.transaction(STORE, 'readwrite');
+   tx.objectStore(STORE).put({ k: 'state', v: state });
+ }
+
+ const usd = (n) => '$' + (Number(n) || 0).toFixed(2);
+ const bs = (n) => (Number(n) || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Bs';
+
+ window.abrirWinkFullModal = async function () {
+   await loadState();
+   document.getElementById('wpfBg').classList.add('open');
+   wpfRenderTodo();
+ };
+
+ window.cerrarWinkFullModal = function () {
+   document.getElementById('wpfBg').classList.remove('open');
+ };
+
+ window.wpfTab = function (id, btn) {
+   document.querySelectorAll('.wpf-pane').forEach(p => p.classList.remove('active'));
+   document.querySelectorAll('.wpf-tab').forEach(t => t.classList.remove('active'));
+   document.getElementById(id).classList.add('active');
+   if (btn) btn.classList.add('active');
+   wpfRenderTodo();
+ };
+
+ window.wpfGuardarTasaSilencioso = async function () {
+   const v = parseFloat(document.getElementById('wpfTasa').value);
+   if (v > 0) {
+     state.tasa = v;
+     await saveState();
+     wpfActualizarCabecera();
+     wpfRenderCarrito();
+   }
+ };
+
+ window.wpfSetRol = async function (r) {
+   state.rol = r;
+   await saveState();
+   wpfRenderTodo();
+ };
+
+ function wpfActualizarCabecera() {
+   document.getElementById('wpfHeaderInfo').innerText = `Rol: ${state.rol} · Tasa: ${Number(state.tasa).toFixed(2)} Bs/$`;
+   const ocultarCostos = state.rol === 'Cajero' || state.rol === 'Almacén';
+   document.querySelectorAll('.wpf-sensible').forEach(el => el.classList.toggle('wpf-hide', ocultarCostos));
+ }
+
+ function wpfRenderGridProductos() {
+   const g = document.getElementById('wpfProdTapGrid');
+   if (!state.productos.length) {
+     g.innerHTML = '<div class="wpf-meta">Sin productos aún. Agrega en Inventario o usa ítem rápido.</div>';
+     return;
+   }
+   g.innerHTML = state.productos.map((p, i) => `
+     <button type="button" class="wpf-prod-btn" onclick="wpfSumarProducto(${i})">
+       <strong>${p.nombre}</strong>
+       <span>${usd(p.precioUsd)} · Stock: ${p.stock}</span>
+     </button>`).join('');
+ }
+
+ window.wpfSumarProducto = function (idx) {
+   const p = state.productos[idx];
+   if (!p) return;
+   const found = carrito.find(x => x.prodIdx === idx);
+   if (found) found.cant += 1;
+   else carrito.push({ prodIdx: idx, nombre: p.nombre, precioUsd: Number(p.precioUsd) || 0, costoUsd: Number(p.costoUsd) || 0, cant: 1 });
+   wpfRenderCarrito();
+ };
+
+ window.wpfAgregarItemLibre = function () {
+   const nombre = document.getElementById('wpfExtraNombre').value.trim() || 'Ítem general';
+   const precioUsd = parseFloat(document.getElementById('wpfExtraUsd').value) || 0;
+   if (precioUsd <= 0) return;
+   carrito.push({ prodIdx: -1, nombre, precioUsd, costoUsd: 0, cant: 1 });
+   document.getElementById('wpfExtraNombre').value = '';
+   document.getElementById('wpfExtraUsd').value = '';
+   wpfRenderCarrito();
+ };
+
+ window.wpfLimpiarCarrito = function () {
+   carrito = [];
+   document.getElementById('wpfRecBs').value = '';
+   document.getElementById('wpfRecUsd').value = '';
+   wpfRenderCarrito();
+ };
+
+ function getTotalesCarrito() {
+   const subUsd = carrito.reduce((a, it) => a + it.precioUsd * it.cant, 0);
+   const pct = Math.min(100, Math.max(0, parseFloat(document.getElementById('wpfDescPct').value) || 0));
+   const totalUsd = subUsd * (1 - pct / 100);
+   const totalBs = totalUsd * (Number(state.tasa) || 1);
+   const costoUsd = carrito.reduce((a, it) => a + it.costoUsd * it.cant, 0);
+   return { subUsd, pct, totalUsd, totalBs, costoUsd };
+ }
+
+ window.wpfRenderCarrito = function () {
+   const list = document.getElementById('wpfCarritoList');
+   list.innerHTML = carrito.length
+     ? carrito.map((it, i) => `
+         <div class="wpf-item">
+           <div><strong>${it.nombre}</strong> x${it.cant}</div>
+           <div>${usd(it.precioUsd * it.cant)} <button type="button" class="wpf-btn wpf-soft" onclick="wpfQuitarItem(${i})">✕</button></div>
+         </div>`).join('')
+     : '<div class="wpf-meta">Carrito vacío.</div>';
+
+   const t = getTotalesCarrito();
+   document.getElementById('wpfTotalesTxt').innerText =
+     `Total${t.pct > 0 ? ` (-${t.pct}%)` : ''}: ${usd(t.totalUsd)} (${bs(t.totalBs)})`;
+   wpfCalcVuelto();
+ };
+
+ window.wpfQuitarItem = function (i) {
+   carrito.splice(i, 1);
+   wpfRenderCarrito();
+ };
+
+ window.wpfCalcVuelto = function () {
+   const t = getTotalesCarrito();
+   const recBs = parseFloat(document.getElementById('wpfRecBs').value) || 0;
+   const recUsd = parseFloat(document.getElementById('wpfRecUsd').value) || 0;
+   const tasa = Number(state.tasa) || 1;
+   const recibidoTotalBs = recBs + recUsd * tasa;
+   const vueltoBs = Math.max(0, recibidoTotalBs - t.totalBs);
+   const vueltoUsd = vueltoBs / tasa;
+   document.getElementById('wpfVueltoTxt').innerText = `Vuelto: ${bs(vueltoBs)} (${usd(vueltoUsd)})`;
+ };
+
+ window.wpfCobrar = async function () {
+   const t = getTotalesCarrito();
+   if (!carrito.length || t.totalUsd <= 0) return;
+
+   carrito.forEach(it => {
+     if (it.prodIdx >= 0 && state.productos[it.prodIdx]) {
+       state.productos[it.prodIdx].stock = Math.max(0, Number(state.productos[it.prodIdx].stock) - it.cant);
+     }
+   });
+
+   const cond = document.getElementById('wpfCondPago').value;
+   const cli = document.getElementById('wpfClienteRef').value.trim() || 'Mostrador';
+   const mesa = document.getElementById('wpfMesa').value.trim() || 'Caja 1';
+   const hora = new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+
+   const venta = {
+     id: Date.now(),
+     hora,
+     mesa,
+     cliente: cli,
+     cond,
+     totalUsd: Number(t.totalUsd.toFixed(2)),
+     totalBs: Number(t.totalBs.toFixed(2)),
+     costoUsd: Number(t.costoUsd.toFixed(2)),
+     detalle: carrito.map(x => `${x.nombre} x${x.cant}`).join(', ')
+   };
+
+   state.ventas.push(venta);
+
+   if (cond === 'Crédito') {
+     state.creditos.push({
+       id: venta.id,
+       cliente: cli,
+       hora,
+       saldoUsd: venta.totalUsd
+     });
+   }
+
+   state.ultimoTicket = [
+     '=== COMPROBANTE INTERNO ===',
+     `Hora: ${hora} | ${mesa}`,
+     `Cliente: ${cli} (${cond})`,
+     `Items: ${venta.detalle}`,
+     `Tasa: ${Number(state.tasa).toFixed(2)} Bs/$`,
+     `Total: ${usd(venta.totalUsd)} / ${bs(venta.totalBs)}`,
+     '==========================='
+   ].join('\n');
+
+   await saveState();
+   wpfLimpiarCarrito();
+   wpfRenderTodo();
+ };
+
+ window.wpfGuardarProducto = async function () {
+   const nombre = document.getElementById('wpfPName').value.trim();
+   const precioUsd = parseFloat(document.getElementById('wpfPUsd').value) || 0;
+   const stock = parseFloat(document.getElementById('wpfPStock').value) || 0;
+   const costoUsd = parseFloat(document.getElementById('wpfPCosto').value) || 0;
+   const varLote = document.getElementById('wpfPVar').value.trim();
+   if (!nombre || precioUsd <= 0) return;
+
+   state.productos.push({ nombre, precioUsd, stock, costoUsd, varLote });
+   await saveState();
+   document.getElementById('wpfPName').value = '';
+   document.getElementById('wpfPUsd').value = '';
+   document.getElementById('wpfPStock').value = '';
+   document.getElementById('wpfPCosto').value = '';
+   document.getElementById('wpfPVar').value = '';
+   wpfRenderTodo();
+ };
+
+ window.wpfCargarCsv = async function () {
+   const raw = document.getElementById('wpfCsvTxt').value.trim();
+   if (!raw) return;
+   raw.split(/\r?\n/).forEach(l => {
+     const c = l.split(',').map(s => s.trim());
+     if (c[0] && parseFloat(c[1]) > 0) {
+       state.productos.push({
+         nombre: c[0],
+         precioUsd: parseFloat(c[1]) || 0,
+         stock: parseFloat(c[2]) || 0,
+         costoUsd: parseFloat(c[3]) || 0,
+         varLote: ''
+       });
+     }
+   });
+   document.getElementById('wpfCsvTxt').value = '';
+   await saveState();
+   wpfRenderTodo();
+ };
+
+ window.wpfAbonarCredito = async function (idx) {
+   const cr = state.creditos[idx];
+   if (!cr) return;
+   cr.saldoUsd = 0;
+   state.creditos.splice(idx, 1);
+   await saveState();
+   wpfRenderTodo();
+ };
+
+ window.wpfAnularVenta = async function (idx) {
+   const v = state.ventas[idx];
+   if (!v) return;
+   state.ventas.splice(idx, 1);
+   await saveState();
+   wpfRenderTodo();
+ };
+
+ window.wpfAddGasto = async function () {
+   const motivo = document.getElementById('wpfGastoMotivo').value.trim();
+   const montoUsd = parseFloat(document.getElementById('wpfGastoMonto').value) || 0;
+   if (!motivo || montoUsd <= 0) return;
+   state.gastos.push({
+     hora: new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' }),
+     motivo,
+     montoUsd: Number(montoUsd.toFixed(2))
+   });
+   document.getElementById('wpfGastoMotivo').value = '';
+   document.getElementById('wpfGastoMonto').value = '';
+   await saveState();
+   wpfRenderTodo();
+ };
+
+ window.wpfHacerCierre = function () {
+   const contado = state.ventas.filter(v => v.cond === 'Contado');
+   const totUsd = contado.reduce((a, b) => a + b.totalUsd, 0);
+   const totBs = contado.reduce((a, b) => a + b.totalBs, 0);
+   const totCred = state.creditos.reduce((a, b) => a + b.saldoUsd, 0);
+   const totGas = state.gastos.reduce((a, b) => a + b.montoUsd, 0);
+   const totCost = contado.reduce((a, b) => a + b.costoUsd, 0);
+   const gan = totUsd - totCost - totGas;
+
+   const lines = [
+     '=== CIERRE DE CAJA ===',
+     `Operaciones: ${state.ventas.length}`,
+     `Ventas contado: ${usd(totUsd)} / ${bs(totBs)}`,
+     `Créditos pendientes: ${usd(totCred)}`
+   ];
+   if (state.rol !== 'Cajero' && state.rol !== 'Almacén') {
+     lines.push(`Gastos: ${usd(totGas)}`);
+     lines.push(`Ganancia bruta est.: ${usd(gan)}`);
+   }
+   const box = document.getElementById('wpfCierreBox');
+   box.style.display = 'block';
+   box.textContent = lines.join('\n');
+ };
+
+ window.wpfExportarCsv = function () {
+   const rows = ['Hora,Mesa,Cliente,Condicion,TotalUSD,TotalBs,Detalle'];
+   state.ventas.forEach(v => {
+     rows.push(`"${v.hora}","${v.mesa}","${v.cliente}","${v.cond}",${v.totalUsd},${v.totalBs},"${v.detalle}"`);
+   });
+   const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+   const url = URL.createObjectURL(blob);
+   const a = document.createElement('a');
+   a.href = url;
+   a.download = 'cierre_pos.csv';
+   a.click();
+   URL.revokeObjectURL(url);
+ };
+
+ window.wpfCerrarTurno = async function () {
+   state.ventas = [];
+   state.gastos = [];
+   state.ultimoTicket = '';
+   document.getElementById('wpfCierreBox').style.display = 'none';
+   await saveState();
+   wpfRenderTodo();
+ };
+
+ function wpfRenderTodo() {
+   document.getElementById('wpfTasa').value = state.tasa;
+   document.getElementById('wpfRol').value = state.rol;
+   wpfActualizarCabecera();
+   wpfRenderGridProductos();
+   wpfRenderCarrito();
+
+   const tk = document.getElementById('wpfTicket');
+   if (state.ultimoTicket) {
+     tk.style.display = 'block';
+     tk.textContent = state.ultimoTicket;
+   } else tk.style.display = 'none';
+
+   const invL = document.getElementById('wpfInvLista');
+   invL.innerHTML = state.productos.length
+     ? state.productos.map(p => `
+         <div class="wpf-item">
+           <div><strong>${p.nombre}</strong> ${p.varLote ? `(${p.varLote})` : ''} · Stock: <b>${p.stock}</b></div>
+           <div>${usd(p.precioUsd)}</div>
+         </div>`).join('')
+     : '<div class="wpf-meta">Sin inventario registrado.</div>';
+
+   const crL = document.getElementById('wpfCredLista');
+   crL.innerHTML = state.creditos.length
+     ? state.creditos.map((c, i) => `
+         <div class="wpf-item">
+           <div><strong>${c.cliente}</strong> (${c.hora}) · Debe: <b>${usd(c.saldoUsd)}</b></div>
+           <button type="button" class="wpf-btn wpf-green" onclick="wpfAbonarCredito(${i})">Saldar</button>
+         </div>`).join('')
+     : '<div class="wpf-meta">Sin créditos pendientes.</div>';
+
+   const vnL = document.getElementById('wpfVentasLista');
+   vnL.innerHTML = state.ventas.length
+     ? state.ventas.map((v, i) => `
+         <div class="wpf-item">
+           <div><strong>${v.hora}</strong> · ${v.detalle} (${v.cond}) · <b>${usd(v.totalUsd)}</b></div>
+           <button type="button" class="wpf-btn wpf-soft" onclick="wpfAnularVenta(${i})">Anular</button>
+         </div>`).join('')
+     : '<div class="wpf-meta">Sin ventas en el turno.</div>';
+
+   const contado = state.ventas.filter(v => v.cond === 'Contado');
+   const totUsd = contado.reduce((a, b) => a + b.totalUsd, 0);
+   const totBs = contado.reduce((a, b) => a + b.totalBs, 0);
+   const totCred = state.creditos.reduce((a, b) => a + b.saldoUsd, 0);
+   const totGas = state.gastos.reduce((a, b) => a + b.montoUsd, 0);
+   const totCost = contado.reduce((a, b) => a + b.costoUsd, 0);
+
+   document.getElementById('wpfKpiUsd').innerText = usd(totUsd);
+   document.getElementById('wpfKpiBs').innerText = bs(totBs);
+   document.getElementById('wpfKpiCred').innerText = usd(totCred);
+   document.getElementById('wpfKpiGan').innerText = `${usd(totGas)} / ${usd(totUsd - totCost - totGas)}`;
+ }
+})();
+</script>
+
