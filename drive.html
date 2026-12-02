@@ -4,54 +4,101 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b0f19">
-<title>YsaPay Driver Offline</title>
+<title>YsaPay Driver Offline + Taxi GPS</title>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/protobufjs@7.2.4/dist/protobuf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
 <script>eruda.init();</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-body{background:#0b0f19;color:#f8fafc;padding:14px;padding-bottom:70px}
-.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid #1e293b;padding-bottom:10px}
-.br{font-size:1.2rem;font-weight:800;color:#38bdf8}
-.bdg{background:#064e3b;color:#34d399;padding:4px 10px;border-radius:20px;font-size:.75rem;font-weight:700}
+body{background:#F8F9FA;color:#f8fafc;padding:14px;padding-bottom:70px}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px}
+.br{font-size:1.2rem;font-weight:800;color:#111827}
+.bdg{background:#F8F9FA;color:#34d399;padding:4px 10px;border-radius:20px;font-size:.75rem;font-weight:700}
 .st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.sc{background:#1e293b;padding:12px;border-radius:12px;text-align:center}
-.sn{font-size:1.5rem;font-weight:800;color:#facc15}
-.sl{font-size:.75rem;color:#94a3b8}
+
+  
+.sc{background:#F8F9FA;padding:12px;border-radius:12px;text-align:center}
+
+  
+.sn{font-size:1.5rem;border-radius:50px;font-weight:800;color:#e8b70f}
+
+
+  
+.sl{font-size:.75rem;color:#6e7882}
+
+  
 .btn{border:none;border-radius:12px;padding:14px;font-weight:700;font-size:1rem;cursor:pointer;width:100%;margin-bottom:10px}
-.btn:active{transform:scale(.98)}
-.qr-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px}
-.qr-row .btn{margin-bottom:0}
-.b-qr{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;font-size:1.05rem}
-.b-gal{background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;width:auto;padding:14px 16px}
+  
+.btn-2{border:none;border-radius:12px;padding:14px;font-weight:700;font-size:1rem;cursor:pointer;width:50%;margin-bottom:10px;}
+
+
+.btn:active { transform: scale(.98); }
+.qr-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 0px;margin-top:0px}
+.qr-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 0px;
+  margin-top: 0px;
+    
+}
+
+.b-qr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  background: #e8b70f;
+  color: #111827;
+  border: none;
+  border-radius: 50%;
+  /* Círculo perfecto y compacto */
+}
+
+
+  
+.b-gal{background:#232e3a16;color:#37bcf417;border:0px solid #36bcf826;width:auto;padding:0px 0px}
+  
 .b-ad{background:#10b981;color:#022c22}
+  
 .b-sm{padding:8px 12px;font-size:.85rem;width:auto;border-radius:8px;margin:0}
-.b-cb{background:#3b82f6;color:#fff}
-.b-rc{background:#eab308;color:#1e293b}
+  
+.b-cb{background:#f8fafc;color:#6e7882;border: 1px solid #1e293b}
+.b-rc{background:#f8fafc;color:#6e7882;border: 1}
+  
 #cam{width:100%;border-radius:12px;overflow:hidden;margin-bottom:12px;display:none;background:#000;border:2px solid #38bdf8}
 video{width:100%;display:block}
 #alt{display:none;padding:14px;border-radius:12px;text-align:center;margin-bottom:14px;font-weight:700}
 .ok{background:#065f46;border:2px solid #10b981;color:#ecfdf5}
 .er{background:#7f1d1d;border:2px solid #ef4444;color:#fef2f2}
 .sb-wrap{position:relative;margin-bottom:14px}
-.sb{width:100%;padding:12px 38px 12px 12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:1rem}
+.sb{width:50%;padding:12px 38px 12px 12px;border-radius:10px;border:1px solid #334155;background:#f8fafc;color:#424651;font-size:1rem}
 .sb-clr{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94a3b8;font-size:1.1rem;cursor:pointer;padding:4px 8px}
-.tt{font-size:.85rem;color:#94a3b8;margin-bottom:8px;text-transform:uppercase}
-.cd{position:relative;background:#1e293b;padding:12px;border-radius:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-left:4px solid #38bdf8}
-.cd.low{border-left-color:#f97316}
-.cd.emp{border-left-color:#ef4444;opacity:.8}
+  
+.tt{font-size:.85rem;color:#334155;margin-bottom:8px;text-transform:uppercase}
+
+  
+  .cd{position:relative;background:#f8fafc;border:1px solid #334155;padding:12px;border-radius:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-left:4px solid #6e7882}
+
+  
+  .cd.low{border-left-color:#6e7882}
+.cd.emp{border-left-color:#6e7882;opacity:.8}
 .cd.found{outline:2px solid #facc15;background:#243044}
 .nm{font-weight:700;font-size:1rem}
 .id{font-size:.8rem;color:#94a3b8;font-family:monospace}
-.cr{font-size:1.05rem;font-weight:800;color:#34d399;margin-top:3px}
-.cr.low{color:#fb923c}
+.cr{font-size:1.05rem;font-weight:800;color:#6e7882;margin-top:3px}
+.cr.low{color:#6e7882}
 .cr.emp{color:#f87171}
+  .cr.emp-2{color:#f87171}
 .ac{display:flex;gap:6px;flex-direction:column;min-width:128px}
-.cob-box{display:flex;gap:4px}
-.m-inp{width:72px;padding:7px 8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:.9rem;font-weight:700}
+.cob-box{display:flex;gap:4px;}
+.m-inp{width:72px;padding:7px 8px;border-radius:8px;border:1px solid #475569;background:#eef0f0;color:#6e7882;font-size:.9rem;font-weight:700}
 .md{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:16px;z-index:50}
 .mc{background:#1e293b;padding:18px;border-radius:16px;width:100%;max-width:380px}
 .mc h3{margin-bottom:12px;color:#38bdf8}
@@ -59,9 +106,165 @@ video{width:100%;display:block}
 .ig label{display:block;font-size:.85rem;color:#cbd5e1;margin-bottom:4px}
 .ig input,.ig select{width:100%;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:1rem}
 .mb{display:flex;gap:10px;margin-top:14px}
-#modRep{z-index:9999;will-change:opacity,transform}
+#modRep{z-index:9999;width:100%;max-width:380px;will-change:opacity,transform}
 .x-esquina{position:absolute;top:5px;left:8px;color:#94a3b8;font-size:.8rem;line-height:1;cursor:pointer;user-select:none;opacity:.6}
 .x-esquina:hover{color:#cbd5e1;opacity:1}
+  .barra-premium {
+    position: fixed !important; /* Se queda anclado a la pantalla física, no al flujo del body */
+     border-top: 1px solid #353e4f1d  !important; 
+ bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    
+    /* IMPORTANTE: Para que puedas hacer clic en el input */
+    
+    /* Efecto para que parezca que la foto sigue debajo */
+    
+    background: #f8fafc !important; /* Color gris idéntico al body */
+    
+    
+  
+    /* Cambiamos a FLEX para los botones */
+    display: flex;
+    justify-content: space-around; /* Reparte los botones con espacio igual */
+    align-items: center;
+    
+    
+    
+}
+
+
+/* --- ESTILOS EXTRAÍDOS DE TAXI / GPS (SIN COBROS DE DRIVTAXI) --- */
+.taxi-box{background:#f8fafc;border:1px solid #6e7882;border-radius:12px;padding:12px;margin-bottom:12px}
+.taxi-switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#6e7882;font-weight:700;font-size:.95rem}
+.taxi-radar-title{color:#facc15;font-size:.9rem;font-weight:800;margin-bottom:8px;text-align:center}
+#radar-contenedor{position:relative;width:100%;height:220px;border-radius:10px;overflow:hidden;background:#0f172a;margin-bottom:10px}
+#radar-foto-preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}
+#mapa-radar{position:relative;z-index:2;width:100%;height:220px;border:0;border-radius:10px;background:transparent}
+.taxi-gps-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.taxi-gps-grid .btn{margin-bottom:0;padding:10px;font-size:.85rem}
+
+:root {
+  --bg-app: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --bg-input: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --accent-gold: #eab308;
+  --accent-green: #10b981;
+  --accent-green-soft: #059669;
+  --shadow-card: 0 6px 20px rgba(15, 23, 42, 0.06);
+  --shadow-btn: 0 3px 10px rgba(15, 23, 42, 0.08);
+  --radius-card: 16px;
+  --radius-btn: 50px;
+}
+
+body {
+  background: var(--bg-app);
+  color: var(--text-main);
+}
+
+/* Tarjetas unificadas (estadísticas, interruptor, pasajero y modales) */
+.barra-premium,
+.sc,
+.taxi-box,
+.cd,
+.mc {
+  background: var(--bg-card);
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.cd {
+  border-left: none;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+
+/* Números y acentos */
+.sn {
+  color: var(--accent-gold);
+}
+
+.bdg {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--accent-green-soft);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-radius: 999px;
+}
+
+.cr {
+  color: var(--accent-green-soft);
+}
+
+/* Inputs unificados */
+.sb,
+.m-inp,
+.ig input,
+.ig select {
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-btn);
+}
+
+.sb:focus,
+.m-inp:focus,
+.ig input:focus,
+.ig select:focus {
+  outline: none;
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.18);
+}
+
+/* Botones unificados */
+.btn {
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-btn);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+}
+
+.btn:active {
+  transform: scale(0.97);
+  filter: brightness(0.97);
+}
+
+/* Botón principal amarillo (QR / acción destacada) */
+.b-qr,
+.b-rc {
+  background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+  color: #0f172a;
+  border-color: #eab308;
+  font-weight: 800;
+}
+
+/* Botón secundario verde (Registro / confirmar) */
+.b-ad {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  border-color: #059669;
+  font-weight: 800;
+}
+
+/* Botón de cobro en superficie clara con acento verde/dorado */
+.b-cb {
+  background: var(--bg-elevated);
+  color: var(--accent-green-soft);
+  border: 1px solid rgba(5, 150, 105, 0.28);
+}
+
+.b-gal {
+  background: var(--bg-elevated);
+  color: #a16207;
+  border: 1px solid rgba(234, 179, 8, 0.35);
+  border-radius: var(--radius-btn);
+  }
+  
 </style>
 </head>
 <body>
@@ -70,39 +273,63 @@ video{width:100%;display:block}
   <div class="sc"><div class="sn" id="sv">0</div><div class="sl">Pasajes Hoy</div></div>
   <div class="sc"><div class="sn" id="su">0</div><div class="sl">Afiliados</div></div>
 </div>
+  <!-- =====
+=============== BLOQUE TAXI Y GPS (SIN COBROS) ==================== -->
+<div class="taxi-box">
+  <label class="taxi-switch-row">
+    <span>🚕 TaxiDriver Disponible</span>
+    <span style="display:flex;align-items:center;gap:6px;font-size:.8rem;color:#6e7882">
+      Activar
+      <input type="checkbox" id="switchTaxista" onchange="manejarModoTaxista(this)" style="width:22px;height:22px;accent-color:#facc15;cursor:pointer">
+      Desactivar
+    </span>
+  </label>
+</div>
 <div id="alt"></div>
 
-<div class="qr-row">
-  <button class="btn b-qr" onclick="toggleCam()">📷 Escanear QR Pasajero</button>
-  <button class="btn b-gal" onclick="document.getElementById('qrGaleria').click()" title="Leer QR desde imagen">🖼️</button>
+
+
+
+
+
+
+
+
+
+
+  
+  <button class="btn b-gal" onclick="document.getElementById('qrGaleria').click()" title="Leer QR desde imagen"></button>
   <input type="file" id="qrGaleria" accept="image/*" style="display:none" onchange="procesarQRGaleria(this)">
 </div>
 
 <div id="cam"><video id="vid" playsinline></video></div>
-<button class="btn b-ad" onclick="abrirModal()">+ Registrar ID / Vender 30 Días</button>
-<button class="btn" style="background:#334155;color:#f8fafc" onclick="abrirReporteRecargas()">📊 Reporte Creditos por Cliente</button>
+
+  
+<!-- ===================================================================== -->
 
 <div class="sb-wrap">
-  <input type="text" id="bus" class="sb" placeholder="🔍 Buscar por ID (ej: l8dvkxkcz5) o nombre..." oninput="render()">
+  <input type="text" id="bus" class="sb" placeholder="🔍 Buscar por ID ej: l8dvkxkcz5 o nombre..." oninput="render()">
   <button type="button" class="sb-clr" onclick="limpiarBusqueda()" title="Limpiar búsqueda">✕</button>
 </div>
 
-<div class="tt">Cartera de Pasajeros (Créditos en tu unidad)</div>
-<div id="lst"></div>
+<div class="tt" id="ttLista" style="display:none"></div>
+  
+  
+  <div id="lst"></div>
 
 <div class="md" id="mod">
   <div class="mc">
     <h3 id="mt">Registrar Pasajero</h3>
-    <div class="ig"><label>ID Tarjeta (Ej: l8dvkxkcz5)</label><input type="text" id="iid" placeholder="YSA-104"></div>
+    <div class="ig"><label>ID Tarjeta Ej: l8dvkxkcz5</label><input type="text" id="iid" placeholder="YSA-104"></div>
     <div class="ig"><label>Nombre Pasajero</label><input type="text" id="inm" placeholder="Carlos Pérez"></div>
     <div class="ig">
       <label>Tipo de recarga</label>
       <select id="itipo">
-        <option value="DRIVER">Recarga Driver (Saldo por monto)</option>
-        <option value="PASAJES">Pasajes / Viajes (-1 Viaje)</option>
+        <option value="DRIVER">Creditos Driver</option>
+        <option value="PASAJES">Creditos Pasajes / Viajes</option>
       </select>
     </div>
-    <div class="ig"><label>Cantidad / Monto a cargar (30 días = 60)</label><input type="number" step="any" id="icr" value="60"></div>
+    <div class="ig"><label>Cantidad / Monto a cargar (30 o 60)</label><input type="number" step="any" id="icr" value="60"></div>
     <div class="mb">
       <button class="btn" style="background:#475569;color:#fff;margin:0" onclick="cerrarModal()">Cancelar</button>
       <button class="btn" style="background:#10b981;color:#022c22;margin:0" onclick="guardarPas()">Guardar</button>
@@ -112,13 +339,54 @@ video{width:100%;display:block}
 
 <div class="md" id="modRep" onclick="if(event.target===this)cerrarReporteRecargas()">
   <div class="mc" style="max-height:85vh;overflow-y:auto">
-    <h3>📊 Creditos Clientes</h3>
+    <h3>Creditos Clientes</h3>
     <div id="repBody" style="font-size:.9rem;color:#e2e8f0"></div>
     <div class="mb">
       <button class="btn" style="background:#475569;color:#fff;margin:0" onclick="cerrarReporteRecargas()">Cerrar</button>
     </div>
   </div>
 </div>
+  
+  <div class="barra-premium">
+
+<div style="display: flex; gap: 10px; align-items: center;">
+  <button class="btn-2 b-ad" style="background: var(--bg-card);color:#0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);" onclick="abrirModal()">Registro</button>
+
+  
+<div class
+="qr-row">
+  <button class="btn b-qr" onclick="toggleCam()" aria-label="Escanear QR">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="5" height="5" x="3" y="3" rx="1"/>
+      <rect width="5" height="5" x="16" y="3" rx="1"/>
+      <rect width="5" height="5" x="3" y="16" rx="1"/>
+      <path d="M21 16h-3a2 2 0 0 0-2 2v3"/>
+      <path d="M21 21v.01"/>
+      <path d="M12 7v3a2 2 0 0 1-2 2H7"/>
+      <path d="M3 12h.01"/>
+      <path d="M12 3h.01"/>
+      <path d="M12 16v.01"/>
+      <path d="M16 12h1"/>
+      <path d="M21 12v.01"/>
+      <path d="M12 21v-1"/>
+    </svg>
+  </button>
+  </div>
+
+  <button class="btn-2" style="background: var(--bg-card);
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);" onclick="abrirReporteRecargas()">Reportes</button>
+</div>
+ 
+
+
+    
+</div>
+
 
 <script>
 let db = (JSON.parse(localStorage.getItem('ysapay_db')) || [
@@ -143,6 +411,211 @@ if (!firebase.apps.length) {
     messagingSenderId: "226489002778",
     appId: "1:226489002778:web:6722d21a9e78b33b5b1aa3"
   });
+}
+
+// --- CONEXIÓN SUPABASE PARA TAXI / GPS ---
+const SUPABASE_URL = "https://fcklnjgkwrnunoroseze.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_5hnn7yZwjtyk5ZLTrnO-2Q_8MJ6DPLR";
+if (typeof supabase !== "undefined" && !window.supabaseClient) {
+  window.supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+var supabaseClient = window.supabaseClient;
+
+let intervaloModoTaxi = null;
+
+function calcularDistanciaGPS(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+function manejarModoTaxista(checkbox) {
+  const idConductor = localStorage.getItem('mi_dropis_id');
+  if (!idConductor) {
+    alert("⚠️ No tienes un ID registrado (mi_dropis_id).");
+    checkbox.checked = false;
+    return;
+  }
+  if (checkbox.checked) {
+    activarModoTaxista(idConductor);
+  } else {
+    desactivarModoTaxista(idConductor);
+  }
+}
+
+function activarModoTaxista(idConductor) {
+  alert("🚖 Modo Taxista activado. Transmitiendo ubicación...");
+  const nombreConductor = localStorage.getItem('mi_nombre') || "Conductor Spaxio";
+  const fotoConductor = localStorage.getItem('mi_foto') || "";
+
+  if (intervaloModoTaxi) clearInterval(intervaloModoTaxi);
+
+  intervaloModoTaxi = setInterval(async () => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(async (position) => {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      if (window.supabaseClient) {
+        await window.supabaseClient
+          .from('taxis_activos')
+          .upsert({
+            driver_id: idConductor,
+            nombre: nombreConductor,
+            foto: fotoConductor,
+            latitude: lat,
+            longitude: lon,
+            updated_at: new Date().toISOString()
+          });
+        console.log("🚕 GPS del taxi actualizado:", lat, lon);
+      }
+    }, (error) => {
+      console.error("Error GPS:", error);
+    }, { enableHighAccuracy: true });
+  }, 10000);
+}
+
+function desactivarModoTaxista(idConductor) {
+  if (intervaloModoTaxi) clearInterval(intervaloModoTaxi);
+  if (window.supabaseClient && idConductor) {
+    window.supabaseClient
+      .from('taxis_activos')
+      .delete()
+      .eq('driver_id', idConductor);
+  }
+  alert("Modo Taxista desactivado.");
+}
+
+async function registrarOActualizarTaxi(idConductor, nombre, foto) {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(async (position) => {
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+    if (window.supabaseClient) {
+      await window.supabaseClient
+        .from('taxis_activos')
+        .upsert({
+          driver_id: idConductor,
+          nombre: nombre,
+          foto: foto,
+          latitude: lat,
+          longitude: lon,
+          updated_at: new Date().toISOString()
+        });
+      console.log("🚕 Posición del taxi actualizada en Supabase");
+    }
+  });
+}
+
+async function actualizarRadarTaxis() {
+  if (!window.supabaseClient) {
+    alert("Supabase no está conectado.");
+    return;
+  }
+  if (!navigator.geolocation) {
+    alert("El GPS no es compatible con este navegador.");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(async (position) => {
+    const miLat = position.coords.latitude;
+    const miLon = position.coords.longitude;
+
+    const iframeLocal = document.getElementById('mapa-radar');
+    if (iframeLocal) {
+      iframeLocal.src = `https://maps.google.com/maps?q=${miLat},${miLon}&z=15&output=embed`;
+    }
+
+    const { data: taxis, error } = await window.supabaseClient
+      .from('taxis_activos')
+      .select('*');
+
+    if (error || !taxis || taxis.length === 0) {
+      alert("No hay taxis activos en este momento.");
+      return;
+    }
+
+    let taxiMasCercano = null;
+    let menorDistancia = 999999;
+
+    taxis.forEach(taxi => {
+      const distancia = calcularDistanciaGPS(miLat, miLon, taxi.latitude, taxi.longitude);
+      if (distancia < menorDistancia) {
+        menorDistancia = distancia;
+        taxiMasCercano = taxi;
+      }
+    });
+
+    if (taxiMasCercano) {
+      if (iframeLocal) {
+        iframeLocal.src = `https://maps.google.com/maps?q=${taxiMasCercano.latitude},${taxiMasCercano.longitude}&z=16&output=embed`;
+      }
+      const distanciaMetros = (menorDistancia * 1000).toFixed(0);
+      alert(`🚕 ¡Taxi encontrado!\n${taxiMasCercano.nombre} está a ${distanciaMetros} metros.`);
+    } else {
+      alert("No se encontraron taxis en las cercanías.");
+    }
+  });
+}
+
+async function buscarTaxisCercanosEnVivo() {
+  if (!window.supabaseClient || !navigator.geolocation) return;
+  const { data: taxis, error } = await window.supabaseClient
+    .from('taxis_activos')
+    .select('*');
+  if (error || !taxis) return;
+
+  navigator.geolocation.getCurrentPosition((position) => {
+    const miLat = position.coords.latitude;
+    const miLon = position.coords.longitude;
+    taxis.forEach(taxi => {
+      const distanciaKm = calcularDistanciaGPS(miLat, miLon, taxi.latitude, taxi.longitude);
+      if (distanciaKm <= 3) {
+        console.log(`¡Taxi ${taxi.driver_id} está cerca! A ${(distanciaKm * 1000).toFixed(0)} metros.`);
+      }
+    });
+  });
+}
+
+function trazarRutaHaciaNegocio(lat, lng) {
+  const iframeMapa = document.getElementById('mapa-radar');
+  if (iframeMapa) {
+    iframeMapa.src = `https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`;
+  }
+  const urlNavegacion = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
+  window.open(urlNavegacion, '_blank');
+}
+
+function enviarUbicacionGPS() {
+  if (!navigator.geolocation) {
+    alert("El GPS no es compatible con este navegador.");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      const enlaceGoogleMaps = `https://www.google.com/maps?q=${lat},${lon}`;
+
+      const iframeMapa = document.getElementById('mapa-radar');
+      if (iframeMapa) {
+        iframeMapa.src = `https://maps.google.com/maps?q=${lat},${lon}&z=15&output=embed`;
+      }
+
+      alert(`📍 Ubicación GPS lista:\n${enlaceGoogleMaps}`);
+    },
+    (error) => {
+      console.error("Error al obtener la ubicación:", error);
+      alert("No se pudo obtener la ubicación. Revisa los permisos del GPS.");
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+  );
 }
 
 async function cargarProto() {
@@ -174,16 +647,50 @@ function save(){
 function render(){
   const f = document.getElementById('bus').value.trim().toLowerCase();
   const l = document.getElementById('lst');
+  const tt = document.getElementById('ttLista');
   l.innerHTML = '';
   document.getElementById('sv').innerText = fmtMonto(hoy);
   document.getElementById('su').innerText = db.length;
+
+  // Sin búsqueda ni QR: muestra 1 tarjeta de la lista sin ID ni nombre, pero con lo demás
+  if (!f) {
+    if (tt) tt.style.display = 'none';
+    if (db.length > 0) {
+      const p = db[0];
+      const c = (p.creditos <= 0 && p.saldoCobro <= 0) ? 'emp' : (p.creditos <= 3 ? 'low' : '');
+      const safeId = String(p.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+      l.innerHTML = `
+        <div class="cd ${c}" id="card_${safeId}">
+          <div>
+            <div class="nm">Cliente</div>
+            <div class="id">ID: yi8rrrhE  ${p.tipoRecarga || 'DRIVER'}</div>
+            <div class="cr-2 ${c}">${fmtMonto(p.creditos =0)} Viajes · 
+          Cr Taxi ${fmtMonto(p.saldoCobro)}</div>
+          </div>
+          <div class="ac">
+            
+            <div class="cob-box">
+              <input type="number" step="any" min="0.01" class="m-inp" id="m_${safeId}" placeholder="100">
+    <button class="btn b-sm b-cb" onclick="cobrarMonto('${p}', '${safeId}')">Cobro</button>
+  </div>
+
+  <div class="par-btns">
+    <button class="btn b-sm b-rc" onclick="recargar('${p}')">+ Cr</button>
+    <button class="btn b-sm b-cb" onclick="cobrar('${p}')">-1 Viaje</button>
+  </div>
+        </div>`;
+    }
+    return;
+  }
+
+  if (tt) tt.style.display = 'block';
 
   const filtrados = db.filter(p =>
     String(p.id).toLowerCase().includes(f) || String(p.nombre).toLowerCase().includes(f)
   );
 
   if (filtrados.length === 0) {
-    l.innerHTML = `<div class="cd"><div><div class="nm">Sin resultados para "${f}"</div><div class="id">Puedes registrarlo con el botón verde</div></div></div>`;
+    l.innerHTML = `<div class="cd"><div><div class="nm">Sin resultados para "${f}"</div><div class="id">Id no registrado ir a registro</div></div></div>`;
     return;
   }
 
@@ -194,23 +701,27 @@ function render(){
     l.innerHTML += `
       <div class="cd ${c} ${esEncontrado ? 'found' : ''}" id="card_${safeId}">
         <div>
-          <span class="x-esquina" onclick="eliminarCli('${p.id}')" title="Eliminar">✕</span>
+          <span
+ class="x-esquina" onclick="eliminarCli('${p.id}')" title="Eliminar">✕</span>
           <div class="nm">${p.nombre}</div>
-          <div class="id">ID: ${p.id} · Tipo: ${p.tipoRecarga || 'DRIVER'}</div>
-          <div class="cr ${c}">${fmtMonto(p.creditos)} pasajes · Saldo Driver: ${fmtMonto(p.saldoCobro)}</div>
+          <div class="id">ID: ${p.id}</div>
+          <div class="cr ${c}">${fmtMonto(p.creditos)} Viajes · 
+          Cr Taxi ${fmtMonto(p.saldoCobro)}</div>
         </div>
+        
         <div class="ac">
-          <button class="btn b-sm b-cb" onclick="cobrar('${p.id}')">-1 Viaje</button>
-          <div class="cob-box">
-            <input type="number" step="any" min="0.01" class="m-inp" id="m_${safeId}" placeholder="120">
-            <button class="btn b-sm b-cb" onclick="cobrarMonto('${p.id}', '${safeId}')">Cobrar</button>
-          </div>
-          <button class="btn b-sm b-rc" onclick="recargar('${p.id}')">+ Recargar</button>
-        </div>
+  <div class="cob-box">
+    <input type="number" step="any" min="0.01" class="m-inp" id="m_${safeId}" placeholder="100">
+    <button class="btn b-sm b-cb" onclick="cobrarMonto('${p.id}', '${safeId}')">Cobro</button>
+  </div>
+
+  <div class="par-btns">
+    <button class="btn b-sm b-rc" onclick="recargar('${p.id}')">+ Cr</button>
+    <button class="btn b-sm b-cb" onclick="cobrar('${p.id}')">-1 Viaje</button>
+  </div>
       </div>`;
   });
 }
-
 function eliminarCli(rawId){
   const id = String(rawId || '').trim();
   const i = db.findIndex(p => String(p.id).trim() === id);
@@ -284,7 +795,11 @@ function cobrar(rawId){
   db[i].creditos = Number((db[i].creditos - 1).toFixed(2));
   hoy = Number((hoy + 1).toFixed(2));
   save();
-
+idResaltado = '';
+  const inpBus = document.getElementById('bus');
+  if (inpBus) inpBus.value = '';
+  save();
+  if (inpBus) inpBus.value = '';
   enviarAvisoSaldoPorCanalFirebase(id, 'PASAJE', 1);
   alertar(`✅ COBRADO (-1 Viaje): ${db[i].nombre}<br>Pasajes restantes: <b>${fmtMonto(db[i].creditos)}</b>${db[i].creditos <= 3 ? '<br>⚠️ ¡Por vencer!' : ''}`, true);
 
@@ -315,7 +830,12 @@ function cobrarMonto(rawId, safeId){
   db[i].saldoCobro = Number((db[i].saldoCobro - monto).toFixed(2));
   hoy = Number((hoy + monto).toFixed(2));
   save();
-
+if (inp) inp.value = '';
+  idResaltado = '';
+  const inpBus = document.getElementById('bus');
+  if (inpBus) inpBus.value = '';
+  save();
+  if (inpBus) inpBus.value = '';
   enviarAvisoSaldoPorCanalFirebase(id, 'COBRO', monto);
   alertar(`✅ COBRADO ${fmtMonto(monto)} a ${db[i].nombre}<br>Saldo Driver restante: <b>${fmtMonto(db[i].saldoCobro)}</b>`, true);
 
@@ -403,7 +923,7 @@ function procesarQRGaleria(input){
 }
 
 function abrirModal(){
-  document.getElementById('mt').innerText = 'Registrar ID / Vender Mes';
+  document.getElementById('mt').innerText = 'Registrar Clientes';
   document.getElementById('iid').value = '';
   document.getElementById('iid').disabled = false;
   document.getElementById('inm').value = '';
