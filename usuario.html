@@ -2467,9 +2467,64 @@ function leerRegistroUsuario() {
   }
 }
 
+function esMovimientoRealYsaPay(texto) {
+  const t = String(texto || '').toUpperCase();
+  return (
+    t.includes('|SPA_SUMA|') ||
+    t.includes('|SPA_SUMA_PASAJES|') ||
+    t.includes('|SPA_COBRO|') ||
+    t.includes('|SPA_PASAJE|') ||
+    t.includes('|SPA_CANJE|') ||
+    t.includes('|SPA_PAGO|') ||
+    t.includes('RECARGA') ||
+    t.includes('COBRADO') ||
+    t.includes('COBRO') ||
+    t.includes('DESCONT') ||
+    t.includes('PASAJE') ||
+    t.includes('CANJE')
+  );
+}
+
+function asegurarContenedorRegistroUsuario() {
+  if (document.getElementById('registro-ysapay-usuario')) return;
+
+  const ancla = document.getElementById('seccion-spaxiocard-integrada') || document.body;
+  const caja = document.createElement('div');
+  caja.id = 'registro-ysapay-usuario';
+  caja.style.cssText = 'background:#202732;border:1px solid rgba(255,215,0,0.35);border-radius:12px;padding:12px;margin:12px 5px;color:#fff;';
+  caja.innerHTML = `
+    <div style="font-weight:bold;color:#ffd700;font-size:13px;margin-bottom:8px;">📋 Registro de Recargas y Cobros</div>
+    <div id="lista-registro-ysapay"></div>
+  `;
+
+  if (ancla.id === 'seccion-spaxiocard-integrada') {
+    ancla.prepend(caja);
+  } else {
+    ancla.appendChild(caja);
+  }
+}
+
+function obtenerClaveRegistroUsuario() {
+  const idPropio = String(localStorage.getItem('mi_dropis_id') || 'SPAXIO-USER').trim();
+  return `ysapay_registro_usuario_${idPropio}`;
+}
+
+function leerRegistroUsuario() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(obtenerClaveRegistroUsuario()) || '[]');
+    const filtrados = Array.isArray(raw) ? raw.filter(item => item && esMovimientoRealYsaPay(item.mensaje)) : [];
+    if (Array.isArray(raw) && filtrados.length !== raw.length) {
+      localStorage.setItem(obtenerClaveRegistroUsuario(), JSON.stringify(filtrados));
+    }
+    return filtrados;
+  } catch (e) {
+    return [];
+  }
+}
+
 function guardarRegistroEnUsuario(textoMensaje, emisor = '') {
   const texto = String(textoMensaje || '').trim();
-  if (!texto) return;
+  if (!texto || !esMovimientoRealYsaPay(texto)) return;
 
   const lista = leerRegistroUsuario();
   lista.unshift({
@@ -2501,48 +2556,15 @@ function pintarRegistroUsuario() {
   `).join('');
 }
 
-pintarRegistroUsuario(); 
-              
-              
-              function recuperarSaldoDesdeNube() {
-  const idUsuario = String(localStorage.getItem("mi_dropis_id") || "").trim();
-  if (typeof db === "undefined" || !idUsuario) return;
+pintarRegistroUsuario();
 
-  db.ref("spaxio_saldo_actual/" + idUsuario).once("value").then((snap) => {
-    if (snap.exists()) {
-      const data = snap.val();
-      const saldoNube = Number(typeof data === "object" ? data.saldo : data) || 0;
-
-      localStorage.setItem("spaxio_saldo_actual", String(saldoNube));
-      localStorage.setItem("saldo_principal", String(saldoNube));
-
-      const elBalance = document.getElementById("balanceVisual");
-      if (elBalance) {
-        elBalance.textContent = "Cr. " + saldoNube.toFixed(2);
-      }
-    }
-  });
-}
-
-function sincronizarSaldoNube(nuevoSaldo) {
-  const valorLimpio = Number(nuevoSaldo) || 0;
-  localStorage.setItem("spaxio_saldo_actual", String(valorLimpio));
-  localStorage.setItem("saldo_principal", String(valorLimpio));
-
-  const idUsuario = String(localStorage.getItem("mi_dropis_id") || "").trim();
-  if (typeof db !== "undefined" && idUsuario) {
-    db.ref("spaxio_saldo_actual/" + idUsuario).update({
-      saldo: valorLimpio,
-      actualizadoEn: Date.now()
-    });
+function abrirModalSpaceCard() {
+  const menu = document.getElementById('seccion-spaxiocard-integrada');
+  if (menu) {
+    menu.classList.toggle('abierto');
   }
               }
-      function abrirModalSpaceCard() {
-    const menu = document.getElementById('seccion-spaxiocard-integrada');
-    if (a) {
-        a.classList.toggle('abierto');
-    }
-              }  
+
               
               // Función para enfocar el mapa GPS en el negocio seleccionado y dar la opción de pedir taxi
 
