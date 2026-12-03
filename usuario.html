@@ -4035,92 +4035,67 @@ const chatAbiertoActualmente = document.querySelector('#target-id')?.value || ""
   // Dentro de activarAntena(), justo después de decodificar el textoReal:
 
 guardarRegistroEnUsuario(textoReal, emisorID);
-            // 🛰️ INTERCEPTOR DE MENSAJES SATELITALES ACTUALIZADO
-if (textoReal.includes('|SPA_SUMA|') || textoReal.includes('|SPA_CANJE|') || textoReal.includes('|SPA_PASAJE|') || textoReal.includes('|SPA_PAGO|') || textoReal.includes('|SPA_COBRO|')) {
-    try {
-        let tipoOperacion = '';
-        let montoOperacion = 0;
-        let partes = [];
+            
+        // 🛰️ INTERCEPTOR DE MENSAJES SATELITALES ACTUALIZADO
+            const matchSatelital = textoReal.match(/\|SPA_(SUMA|CANJE|PASAJE|PAGO|COBRO)\|(-?\d+(?:\.\d+)?)\|/i);
+            if (matchSatelital) {
+                try {
+                    const tipoOperacion = matchSatelital[1].toUpperCase();
+                    const montoOperacion = parseFloat(matchSatelital[2]);
 
-        let textoVisual = textoReal; // Variable para limpiar la etiqueta de la burbuja
+                    if (!Number.isFinite(montoOperacion) || montoOperacion <= 0) {
+                        throw new Error("Monto satelital inválido");
+                    }
 
-        if (textoReal.includes('|SPA_SUMA|')) {
-            tipoOperacion = 'SUMA';
-            partes = textoReal.split('|SPA_SUMA|')[1].split('|');
-            textoVisual = textoReal.split('|SPA_SUMA|')[0].trim();
-        } else if (textoReal.includes('|SPA_CANJE|')) {
-            tipoOperacion = 'CANJE';
-            partes = textoReal.split('|SPA_CANJE|')[1].split('|');
-            textoVisual = textoReal.split('|SPA_CANJE|')[0].trim();
-        } else if (textoReal.includes('|SPA_PASAJE|')) {
-            tipoOperacion = 'PASAJE';
-            partes = textoReal.split('|SPA_PASAJE|')[1].split('|');
-            textoVisual = textoReal.split('|SPA_PASAJE|')[0].trim();
-        } else if (textoReal.includes('|SPA_PAGO|')) {
-            tipoOperacion = 'PAGO'; // Al receptor le entra dinero
-            partes = textoReal.split('|SPA_PAGO|')[1].split('|');
-            textoVisual = textoReal.split('|SPA_PAGO|')[0].trim();
-        } else if (textoReal.includes('|SPA_COBRO|')) {
-            tipoOperacion = 'COBRO'; // Al cliente le descuentan el cobro del comercio
-            partes = textoReal.split('|SPA_COBRO|')[1].split('|');
-            textoVisual = textoReal.split('|SPA_COBRO|')[0].trim();
-        }
+                    const miUsuarioPropio = localStorage.getItem('mi_dropis_id') || '';
+                    const claveSaldoPropio = miUsuarioPropio ? `spaxio_saldo_${miUsuarioPropio}` : 'spaxio_saldo_actual';
 
-        montoOperacion = parseFloat(partes[0]) || 0;
+                    let saldoActual = parseFloat(localStorage.getItem(claveSaldoPropio) ?? localStorage.getItem('spaxio_saldo_actual'));
+                    if (isNaN(saldoActual)) saldoActual = 0.00;
 
-const miUsuarioPropio = localStorage.getItem('mi_dropis_id') || '';
-const claveSaldoPropio = miUsuarioPropio ? `spaxio_saldo_${miUsuarioPropio}` : 'spaxio_saldo_actual';
+                    if (tipoOperacion === 'SUMA' || tipoOperacion === 'PAGO') {
+                        saldoActual = Number((saldoActual + montoOperacion).toFixed(2));
+                    } else if (tipoOperacion === 'CANJE' || tipoOperacion === 'PASAJE' || tipoOperacion === 'COBRO') {
+                        saldoActual = Math.max(0, Number((saldoActual - montoOperacion).toFixed(2)));
+                    }
 
-let saldoActual = parseFloat(localStorage.getItem(claveSaldoPropio) ?? localStorage.getItem('spaxio_saldo_actual'));
-if (isNaN(saldoActual)) saldoActual = 0.00;
+                    localStorage.setItem(claveSaldoPropio, saldoActual.toFixed(2));
+                    localStorage.setItem('spaxio_saldo_actual', saldoActual.toFixed(2));
+                    localStorage.setItem('saldo_principal', saldoActual.toFixed(2));
 
-if (tipoOperacion === 'SUMA' || tipoOperacion === 'PAGO') {
-  saldoActual = Number((saldoActual + montoOperacion).toFixed(2));
-} else if (tipoOperacion === 'CANJE' || tipoOperacion === 'PASAJE' || tipoOperacion === 'COBRO') {
-  saldoActual = Math.max(0, Number((saldoActual - montoOperacion).toFixed(2)));
-}
+                    if (miUsuarioPropio) {
+                        let tarjetas = JSON.parse(localStorage.getItem('user_tarjetas') || '[]');
+                        let encontrada = false;
+                        tarjetas = tarjetas.map(t => {
+                            if (String(t.id || '').trim() === miUsuarioPropio) {
+                                t.saldo = saldoActual.toFixed(2);
+                                encontrada = true;
+                            }
+                            return t;
+                        });
+                        if (!encontrada) {
+                            tarjetas.push({ id: miUsuarioPropio, saldo: saldoActual.toFixed(2) });
+                        }
+                        localStorage.setItem('user_tarjetas', JSON.stringify(tarjetas));
+                    }
 
-localStorage.setItem(claveSaldoPropio, saldoActual.toFixed(2));
-localStorage.setItem('spaxio_saldo_actual', saldoActual.toFixed(2));
-localStorage.setItem('saldo_principal', saldoActual.toFixed(2));
+                    const elBalance = document.getElementById('balanceVisual');
+                    if (elBalance) {
+                        elBalance.innerText = "Cr. " + saldoActual.toLocaleString('es-VE', { minimumFractionDigits: 2 });
+                    }
+                    if (typeof sincronizarSaldoNube === "function") {
+                        sincronizarSaldoNube(saldoActual);
+                    }
 
-if (miUsuarioPropio) {
-  let tarjetas = JSON.parse(localStorage.getItem('user_tarjetas') || '[]');
-  let encontrada = false;
-  tarjetas = tarjetas.map(t => {
-    if (String(t.id || '').trim() === miUsuarioPropio) {
-      t.saldo = saldoActual.toFixed(2);
-      encontrada = true;
-    }
-    return t;
-  });
-  if (!encontrada) {
-    tarjetas.push({ id: miUsuarioPropio, saldo: saldoActual.toFixed(2) });
-  }
-  localStorage.setItem('user_tarjetas', JSON.stringify(tarjetas));
-}
-
-const elBalance = document.getElementById('balanceVisual');
-if (elBalance) {
-  elBalance.innerText = "Cr. " + saldoActual.toLocaleString('es', { minimumFractionDigits: 2 });
-}
-if (typeof sincronizarSaldoNube === "function") {
-  sincronizarSaldoNube(saldoActual);
+                    const avisoSaldo = (tipoOperacion === 'SUMA' || tipoOperacion === 'PAGO')
+                        ? `💳 Te recargaron ${montoOperacion.toFixed(2)}. Nuevo saldo: ${saldoActual.toFixed(2)}`
+                        : `🧾 Te cobraron ${montoOperacion.toFixed(2)}. Nuevo saldo: ${saldoActual.toFixed(2)}`;
+                    console.log(avisoSaldo);
+                    alert(avisoSaldo);
+                } catch (err) {
+                    console.error("Error procesando la operación satelital:", err);
+                }
               }
-const avisoSaldo = tipoOperacion === 'SUMA'
-  ? `💳 Te recargaron ${montoOperacion.toFixed(2)}. Nuevo saldo: Cr. ${saldoActual.toFixed(2)}`
-  : `🧾 Te cobraron ${montoOperacion.toFixed(2)}. Nuevo saldo: Cr. ${saldoActual.toFixed(2)}`;
-console.log(avisoSaldo);
-alert(avisoSaldo);
-        
-
-    } catch (err) {
-        console.error("Error procesando la operación satelital:", err);
-    }
-}
-        
-
-        
      
     
             // 🚗 BLOQUE NUEVO: Auto-registro de emergencia para desconocidos o taxistas
