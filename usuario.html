@@ -1804,32 +1804,22 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
     <div><strong>F:</strong> <span id="card-fecha-primer-saldo">--/----</span></div>
   </div>
   <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
-  <button type="button" onclick="togglePanelSaldosTarjeta()" style="background:#202732;color:#ffd700;border:1px solid rgba(255,215,0,0.45);border-radius:8px;padding:6px 10px;font-size:11px;font-weight:bold;cursor:pointer;">
-  Dusponibles
-  </button>
-  <button type="button" onclick="toggleRegistroTarjeta()" style="background:#202732;color:#00ffcc;border:1px solid rgba(0,255,204,0.4);border-radius:8px;padding:6px 10px;font-size:11px;font-weight:bold;cursor:pointer;">
-    Actividad
+
+  <button type="button" onclick="toggleRegistroTarjeta()" style="background:#202732;color:#ffd700;border:1px solid rgba(255,215,0,0.45);border-radius:8px;padding:6px 10px;font-size:11px;font-weight:bold;cursor:pointer;">
+    Movimientos
   </button>
 </div>
 
 
 </div>
-    <div id="panel-saldos-extras-tarjeta" style="display:none;background:#161b22;border:1px solid rgba(255,215,0,0.35);border-radius:12px;padding:12px;margin:10px 5px;color:#fff;font-size:12px;">
-  <div style="font-weight:bold;color:#ffd700;margin-bottom:8px;">Creditos Disponibles</div>
-  <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
-    <span> Comercio:</span>
-    <strong id="saldo-rol-comercio" style="color:#ffd700;">0.00</strong>
-  </div>
-  <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
-    <span>Driver:</span>
-    <strong id="saldo-rol-driver" style="color:#ffd700;">0.00</strong>
-  </div>
-  <div style="display:flex;justify-content:space-between;padding:4px 0;">
-    <span>Pasajes:</span>
-    <strong id="saldo-rol-pasajes" style="color:#00ffcc;">0</strong>
-  </div>
-
-    </div>              <!-- REGISTRO DE RECARGAS Y COBROS EN USUARIO -->
+    
+           <!-- Reemplaza el bloque fijo de Comercio / Driver / Pasajes por este contenedor -->
+<div id="panel-saldos-extras-tarjeta" style="display:block; margin-top:10px;">
+  <div style="font-size:12px; color:#8696a0; margin-bottom:6px;">Bolsillos Disponibles por Comercio / Driver</div>
+  <div id="lista-bolsillos-ysapay"></div>
+</div>
+       
+                  <!-- REGISTRO DE RECARGAS Y COBROS EN USUARIO -->
 <div id="registro-ysapay-usuario" style="background:#161b22;border:1px solid #30363d;border-radius:12px;padding:12px;margin:10px 0;color:#f8fafc;">
   <div style="font-weight:700;color:#facc15;margin-bottom:8px;">Recargas y Consumos</div>
   <div id="lista-registro-ysapay"></div>
@@ -1849,103 +1839,89 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
 
        <!-- ==================== SECCIÓN: SPAXIOSHOPPING ==================== -->
 <div style="width: 100%; margin-top: 20px; text-align: left; padding: 0 5px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-        <span style="font-size: 13px; font-weight: bold; color: #ffd700; text-transform: uppercase; letter-spacing: 1px;">🛍️ SpaceShopping</span>
-        <span style="font-size: 10px; color: #8696a0;">Comercios Afiliados</span>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+    <span style="font-size: 13px; font-weight: bold; color: #ffd700; text-transform: uppercase; letter-spacing: 1px;">🛍️ SpaceShopping</span>
+    <span style="font-size: 10px; color: #8696a0;">Comercios Afiliados</span>
+  </div>
+
+  <!-- Fila 1 deslizable -->
+  <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none;">
+    <div style="min-width: 140px; max-width: 140px; background: #202732; border: 1px solid rgba(255, 215, 0, 0.18); border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer;">
+      <img src="https://picsum.photos/200/120?random=11" alt="Café Galaxia" style="width: 100%; height: 85px; object-fit: cover; display: block;">
+      <div style="padding: 8px; text-align: center;">
+        <div style="font-size: 20px; margin-bottom: 3px;">☕</div>
+        <div style="font-size: 12px; color: #f8fafc; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Café Galaxia</div>
+        <div style="font-size: 10px; color: #34d399; margin-top: 2px;">Promo con Ysa</div>
+      </div>
     </div>
 
-    <!-- Contenedor deslizable de productos/comercios -->
-    <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: none;">
-        
-        <!-- Tarjeta de Comercio 1 -->
-        <div style="min-width: 140px; max-width: 140px; background: #1b1b2813; border: 1px solid rgba(255, 215, 0, 0.15); border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer; transition: transform 0.2s;">
-                    <img src="https://picsum.photos/200/120?random=11" alt="Café Galaxia" style="width: 100%; height: 85px; object-fit: cover;">
-                    <div style="padding: 8px; text-align: center;">   <div style="font-size: 22px; margin-bottom: 4px;">☕</div>
-                        <div style="font-size: 12px; color: #fff; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Café Galaxia</div>
-            
-            <div style="font-size: 10px; color: #00ffcc; margin-top: 2px;">-10% Puntos</div>
-        </div></div>
-
-        <!-- Tarjeta de Comercio 2 -->
-        <div style="min-width: 140px; max-width: 140px; background: #1b1b2813; border: 1px solid rgba(255, 215, 0, 0.15); border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer; transition: transform 0.2s;">
-                    <img src="https://picsum.photos/200/120?random=12" alt="Café Galaxia" style="width: 100%; height: 85px; object-fit: cover;">
-                    <div style="padding: 8px; text-align: center;">   <div style="font-size: 22px; margin-bottom: 4px;">🍔</div>
-                        <div style="font-size: 12px; color: #fff; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Space Burger</div>
-            
-            <div style="font-size: 10px; color: #00ffcc; margin-top: 2px;">-10% Puntos</div>
-        </div></div>
-
-        <!-- Tarjeta de Comercio 3 -->
-        <div style="min-width: 140px; max-width: 140px; background: #1b1b2813; border: 1px solid rgba(255, 215, 0, 0.15); border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer; transition: transform 0.2s;">
-                    <img src="https://picsum.photos/200/120?random=13" alt="Café Galaxia" style="width: 100%; height: 85px; object-fit: cover;">
-                    <div style="padding: 8px; text-align: center;">   <div style="font-size: 22px; margin-bottom: 4px;">🛒</div>
-                        <div style="font-size: 12px; color: #fff; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Market Express</div>
-            
-            <div style="font-size: 10px; color: #00ffcc; margin-top: 2px;">-10% Puntos</div>
-        </div></div>
-<!-- Tarjeta de Comercio 4 -->
-        <div style="min-width: 140px; max-width: 140px; background: #1b1b2813; border: 1px solid rgba(255, 215, 0, 0.15); border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer; transition: transform 0.2s;">
-                    <img src="https://picsum.photos/200/120?random=11" alt="Café Galaxia" style="width: 100%; height: 85px; object-fit: cover;">
-                    <div style="padding: 8px; text-align: center;">   <div style="font-size: 22px; margin-bottom: 4px;">🍔</div>
-                        <div style="font-size: 12px; color: #fff; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Space Burger</div>
-            
-            <div style="font-size: 10px; color: #00ffcc; margin-top: 2px;">-10% Puntos</div>
-        </div></div>
-        </div>
+    <div style="min-width: 140px; max-width: 140px; background: #202732; border: 1px solid rgba(255, 215, 0, 0.18); border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer;">
+      <img src="https://picsum.photos/200/120?random=12" alt="Space Burger" style="width: 100%; height: 85px; object-fit: cover; display: block;">
+      <div style="padding: 8px; text-align: center;">
+        <div style="font-size: 20px; margin-bottom: 3px;">🍔</div>
+        <div style="font-size: 12px; color: #f8fafc; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Space Burger</div>
+        <div style="font-size: 10px; color: #34d399; margin-top: 2px;">2x1 · 15 Cr.</div>
+      </div>
     </div>
-</div>      
 
-  <div style="width: 100%; margin-top: 20px; text-align: left; padding: 0 5px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-    <!-- Contenedor deslizable de productos/comercios -->
-    <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: none;">
-        
-        <!-- Tarjeta de Comercio 1 -->
-        <div style="min-width: 140px; max-width: 140px; background: #1b1b2813; border: 1px solid rgba(255, 215, 0, 0.15); border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer; transition: transform 0.2s;">
-                    <img src="https://picsum.photos/200/120?random=13" alt="Café Galaxia" style="width: 100%; height: 85px; object-fit: cover;">
-                    <div style="padding: 8px; text-align: center;">   <div style="font-size: 22px; margin-bottom: 4px;">🛒</div>
-                        <div style="font-size: 12px; color: #fff; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Market Express</div>
-            
-            <div style="font-size: 10px; color: #00ffcc; margin-top: 2px;">-10% Puntos</div>
-        </div></div>
-
-        <!-- Tarjeta de Comercio 2 -->
-        <div style
-="min-width: 140px; max-width: 140px; background: #1b1b2813; border: 1px solid rgba(255, 215, 0, 0.15); border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer; transition: transform 0.2s;">
-                    <img src="https://picsum.photos/200/120?random=11" alt="Café Galaxia" style="width: 100%; height: 85px; object-fit: cover;">
-                    <div style="padding: 8px; text-align: center;">   <div style="font-size: 22px; margin-bottom: 4px;">☕</div>
-                        <div style="font-size: 12px; color: #fff; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Café Galaxia</div>
-            
-            <div style="font-size: 10px; color: #00ffcc; margin-top: 2px;">-10% Puntos</div>
-        </div></div>
-
-        <!-- Tarjeta de Comercio 3 -->
-        <div
- style="min-width: 140px; max-width: 140px; background: #1b1b2813; border: 1px solid rgba(255, 215, 0, 0.15); border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer; transition: transform 0.2s;">
-                    <img src="https://picsum.photos/200/120?random=11" alt="Café Galaxia" style="width: 100%; height: 85px; object-fit: cover;">
-                    <div style="padding: 8px; text-align: center;">   <div style="font-size: 22px; margin-bottom: 4px;">🍔</div>
-                        <div style="font-size: 12px; color: #fff; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Space Burger</div>
-            
-            <div style="font-size: 10px; color: #00ffcc; margin-top: 2px;">-10% Puntos</div>
-        </div></div>
-<!-- Tarjeta de Comercio 4 -->
-        <div style="min-width: 140px; max-width: 140px; background: #1b1b2813; border: 1px solid rgba(255, 215, 0, 0.15); border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer; transition: transform 0.2s;">
-                    <img src="https://picsum.photos/200/120?random=11" alt="Café Galaxia" style="width: 100%; height: 85px; object-fit: cover;">
-                    <div style="padding: 8px; text-align: center;">   <div style="font-size: 22px; margin-bottom: 4px;">🍔</div>
-                        <div style="font-size: 12px; color: #fff; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Space Burger</div>
-            
-            <div style="font-size: 10px; color: #00ffcc; margin-top: 2px;">-10% Puntos</div>
-        </div>
-      
-
+    <div style="min-width: 140px; max-width: 140px; background: #202732; border: 1px solid rgba(255, 215, 0, 0.18); border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer;">
+      <img src="https://picsum.photos/200/120?random=13" alt="Market Express" style="width: 100%; height: 85px; object-fit: cover; display: block;">
+      <div style="padding: 8px; text-align: center;">
+        <div style="font-size: 20px; margin-bottom: 3px;">🛒</div>
+        <div style="font-size: 12px; color: #f8fafc; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Market Express</div>
+        <div style="font-size: 10px; color: #34d399; margin-top: 2px;">-10% Puntos</div>
+      </div>
     </div>
-</div>     
-   
-        
-      
 
+    <div style="min-width: 140px; max-width: 140px; background: #202732; border: 1px solid rgba(255, 215, 0, 0.18); border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer;">
+      <img src="https://picsum.photos/200/120?random=14" alt="Pizza Rápida" style="width: 100%; height: 85px; object-fit: cover; display: block;">
+      <div style="padding: 8px; text-align: center;">
+        <div style="font-size: 20px; margin-bottom: 3px;">🍕</div>
+        <div style="font-size: 12px; color: #f8fafc; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Pizza Rápida</div>
+        <div style="font-size: 10px; color: #34d399; margin-top: 2px;">Combo Ysa</div>
+      </div>
     </div>
-</div>     
+  </div>
+
+  <!-- Fila 2 deslizable -->
+  <div style="display: flex; gap: 10px; overflow-x: auto; padding-top: 8px; padding-bottom: 5px; scrollbar-width: none;">
+    <div style="min-width: 140px; max-width: 140px; background: #202732; border: 1px solid rgba(255, 215, 0, 0.18); border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer;">
+      <img src="https://picsum.photos/200/120?random=15" alt="Pollo Express" style="width: 100%; height: 85px; object-fit: cover; display: block;">
+      <div style="padding: 8px; text-align: center;">
+        <div style="font-size: 20px; margin-bottom: 3px;">🍗</div>
+        <div style="font-size: 12px; color: #f8fafc; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Pollo Express</div>
+        <div style="font-size: 10px; color: #34d399; margin-top: 2px;">Promo con Ysa</div>
+      </div>
+    </div>
+
+    <div style="min-width: 140px; max-width: 140px; background: #202732; border: 1px solid rgba(255, 215, 0, 0.18); border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer;">
+      <img src="https://picsum.photos/200/120?random=16" alt="Helados Centro" style="width: 100%; height: 85px; object-fit: cover; display: block;">
+      <div style="padding: 8px; text-align: center;">
+        <div style="font-size: 20px; margin-bottom: 3px;">🍨</div>
+        <div style="font-size: 12px; color: #f8fafc; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Helados Centro</div>
+        <div style="font-size: 10px; color: #34d399; margin-top: 2px;">2x1 · 10 Cr.</div>
+      </div>
+    </div>
+
+    <div style="min-width: 140px; max-width: 140px; background: #202732; border: 1px solid rgba(255, 215, 0, 0.18); border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer;">
+      <img src="https://picsum.photos/200/120?random=17" alt="Tacos & Más" style="width: 100%; height: 85px; object-fit: cover; display: block;">
+      <div style="padding: 8px; text-align: center;">
+        <div style="font-size: 20px; margin-bottom: 3px;">🌮</div>
+        <div style="font-size: 12px; color: #f8fafc; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Tacos &amp; Más</div>
+        <div style="font-size: 10px; color: #34d399; margin-top: 2px;">-15% Puntos</div>
+      </div>
+    </div>
+
+    <div style="min-width: 140px; max-width: 140px; background: #202732; border: 1px solid rgba(255, 215, 0, 0.18); border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer;">
+      <img src="https://picsum.photos/200/120?random=18" alt="Donas & Café" style="width: 100%; height: 85px; object-fit: cover; display: block;">
+      <div style="padding: 8px; text-align: center;">
+        <div style="font-size: 20px; margin-bottom: 3px;">🍩</div>
+        <div style="font-size: 12px; color: #f8fafc; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Donas &amp; Café</div>
+        <div style="font-size: 10px; color: #34d399; margin-top: 2px;">Promo con Ysa</div>
+      </div>
+    </div>
+  </div>
+</div>  
   <div class="barra-flotante-premium">
 
         
@@ -2216,6 +2192,94 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
     alert("🚨 ERROR DETECTADO:\n\n" + message + "\n\nArchivo: " + source + "\nLínea: " + lineno);
     return false;
 };
+
+// 1. Pinta la lista de bolsillos separados dentro de la tarjeta
+function actualizarSaldosRolesTarjeta() {
+  const cont = document.getElementById('lista-bolsillos-ysapay');
+  if (!cont) return;
+
+  const miID = String(localStorage.getItem('mi_dropis_id') || 'SPAXIO-USER').trim();
+  let bolsillos = {};
+  try {
+    bolsillos = JSON.parse(localStorage.getItem(`ysapay_bolsillos_${miID}`) || '{}');
+  } catch (e) {
+    bolsillos = {};
+  }
+
+  // Filtrar solo los comercios/drivers con saldo mayor a 0
+  const emisores = Object.keys(bolsillos).filter(id => parseFloat(bolsillos[id]) > 0);
+
+  if (!emisores.length) {
+    cont.innerHTML = `<div style="color:#8696a0; font-size:12px; padding:6px 0;">Aún no tienes recargas en ningún comercio o driver.</div>`;
+    return;
+  }
+
+  cont.innerHTML = emisores.map(emisorID => {
+    const saldo = parseFloat(bolsillos[emisorID]).toFixed(2);
+    return `
+      <div style="display:flex; justify-content:space-between; align-items:center; background:#161b22; padding:8px 10px; border-radius:8px; margin-bottom:6px;">
+        <span style="color:#e9edef; font-size:13px;">🏪 ${emisorID}</span>
+        <strong style="color:#00a884; font-size:13px;">${saldo} Cr.</strong>
+      </div>
+    `;
+  }).join('');
+}
+
+// 2. Sincroniza el bolsillo específico en localStorage y Firebase
+function sincronizarBolsilloNube(emisorID, nuevoSaldoBolsillo) {
+  const idUsuario = String(localStorage.getItem("mi_dropis_id") || "").trim();
+  if (!idUsuario || !emisorID) return;
+
+  const claveLocal = `ysapay_bolsillos_${idUsuario}`;
+  let bolsillos = {};
+  try {
+    bolsillos = JSON.parse(localStorage.getItem(claveLocal) || "{}");
+  } catch (e) {
+    bolsillos = {};
+  }
+
+  bolsillos[emisorID] = Number(Math.max(0, nuevoSaldoBolsillo).toFixed(2));
+  localStorage.setItem(claveLocal, JSON.stringify(bolsillos));
+
+  // Actualizar el total general en la tarjeta (#balanceVisual)
+  const totalGeneral = Object.values(bolsillos).reduce((acc, val) => acc + (Number(val) || 0), 0);
+  const elBalance = document.getElementById("balanceVisual");
+  if (elBalance) {
+    elBalance.innerText = "Cr. " + totalGeneral.toLocaleString("es", { minimumFractionDigits: 2 });
+  }
+
+  // Refrescar la lista visual si está abierta
+  actualizarSaldosRolesTarjeta();
+
+  // Respaldar en Firebase bajo el ID del emisor
+  if (typeof db !== "undefined") {
+    db.ref(`spaxio_bolsillos/${idUsuario}/${emisorID}`).set(bolsillos[emisorID]);
+  }
+}
+
+// 3. Cargar bolsillos desde Firebase al abrir la app
+function recuperarSaldoDesdeNube() {
+  const idUsuario = String(localStorage.getItem("mi_dropis_id") || "").trim();
+  if (typeof db === "undefined" || !idUsuario) return;
+
+  db.ref("spaxio_bolsillos/" + idUsuario).once("value").then((snap) => {
+    const bolsillos = snap.exists() ? snap.val() : {};
+    localStorage.setItem(`ysapay_bolsillos_${idUsuario}`, JSON.stringify(bolsillos));
+
+    const totalGeneral = Object.values(bolsillos).reduce((acc, val) => acc + (Number(val) || 0), 0);
+    const elBalance = document.getElementById("balanceVisual");
+    if (elBalance) {
+      elBalance.innerText = "Cr. " + totalGeneral.toLocaleString("es", { minimumFractionDigits: 2 });
+    }
+    actualizarSaldosRolesTarjeta();
+  });
+}
+window.addEventListener('online', () => {
+  if (typeof recuperarSaldoDesdeNube === "function") recuperarSaldoDesdeNube();
+  if (typeof activarAntena === "function") activarAntena();
+});
+
+              
 (function habilitarListasPorCategoriaEnSaldos() {
   const saldosBox = document.getElementById('panel-saldos-extras-tarjeta');
   if (!saldosBox) return;
@@ -2400,19 +2464,72 @@ function leerRegistroUsuario() {
 }
 
 function guardarRegistroEnUsuario(textoMensaje, fromID = '') {
-  const texto = String(textoMensaje || '').trim();
-  if (!texto) return;
+  const textoCrudo = String(textoMensaje || '').trim();
+  const emisor = String(fromID || '').trim();
+  if (!textoCrudo) return;
+
+  let monto = 0;
+  let esSuma = false;
+  let esResta = false;
+  let categoria = 'COMERCIO';
+
+  // 1. Detectar etiqueta y monto
+  const matchTag = textoCrudo.match(/\|(SPA_[A-Z_]+)\|([0-9.]+)/);
+
+  if (matchTag) {
+    const tag = matchTag[1];
+    monto = parseFloat(matchTag[2]) || 0;
+
+    if (tag === 'SPA_SUMA' || tag === 'SPA_SUMA_PASAJES' || tag === 'SPA_PAGO') esSuma = true;
+    if (tag === 'SPA_COBRO' || tag === 'SPA_CANJE' || tag === 'SPA_PASAJE') esResta = true;
+
+    // 2. Identificar el bolsillo (Pasajes, Driver o Comercio)
+    const textoLower = textoCrudo.toLowerCase();
+    if (tag === 'SPA_SUMA_PASAJES' || tag === 'SPA_PASAJE' || textoLower.includes('pasajes')) {
+      categoria = 'PASAJES';
+    } else if (textoLower.includes('driver')) {
+      categoria = 'DRIVER';
+    } else {
+      categoria = 'COMERCIO';
+    }
+  }
 
   const lista = leerRegistroUsuario();
+  const textoLimpio = textoCrudo.split('|SPA_')[0].trim();
+  let mensajeFinal = textoLimpio;
+  let saldoIndividualNuevo = null;
+
+  if ((esSuma || esResta) && emisor) {
+    // Busca el último movimiento de ESTE emisor Y de ESTA categoría
+    const ultimoDeEsteBolsillo = lista.find(
+      item => item.from === emisor && item.categoria === categoria && typeof item.saldoIndividual === 'number'
+    );
+    const saldoAnterior = ultimoDeEsteBolsillo ? ultimoDeEsteBolsillo.saldoIndividual : 0;
+
+    if (esSuma) {
+      saldoIndividualNuevo = Number((saldoAnterior + monto).toFixed(2));
+      mensajeFinal = `💳 Cr Recibidos ${monto.toFixed(2)} de ${emisor} (${categoria})\n` +
+                     `Saldo Disponible: ${saldoIndividualNuevo.toFixed(2)}`;
+    } else {
+      saldoIndividualNuevo = Math.max(0, Number((saldoAnterior - monto).toFixed(2)));
+      mensajeFinal = `🧾 Cr Descontados ${monto.toFixed(2)} en ${emisor} (${categoria})\n` +
+                     `Saldo Disponible : ${saldoIndividualNuevo.toFixed(2)}`;
+    }
+  }
+
   lista.unshift({
-    from: String(fromID || '').trim(),
-    mensaje: texto,
+    from: emisor,
+    categoria: categoria,
+    mensaje: mensajeFinal,
+    saldoIndividual: saldoIndividualNuevo,
     fecha: new Date().toLocaleString()
   });
 
   localStorage.setItem(obtenerClaveRegistroUsuario(), JSON.stringify(lista));
   pintarRegistroUsuario();
 }
+
+
 
 function pintarRegistroUsuario() {
   const cont = document.getElementById('lista-registro-ysapay');
@@ -2424,12 +2541,13 @@ function pintarRegistroUsuario() {
     return;
   }
 
-  cont.innerHTML = lista.map(item => `
-    <div style="background:#202732;border-radius:8px;padding:8px;margin-bottom:6px;font-size:.85rem;">
-      <div>${item.mensaje}</div>
-      <div style="color:#94a3b8;font-size:.75rem;margin-top:2px;">${item.from ? 'De: ' + item.from + ' · ' : ''}${item.fecha}</div>
+    cont.innerHTML = lista.map(item => `
+    <div style="background:#161b22;border-radius:8px;padding:8px;margin-bottom:6px;font-size:12px;">
+      <div style="color:#fff;white-space:pre-line;">${item.mensaje}</div>
+      <div style="color:#8696a0;font-size:10px;margin-top:4px;">${item.from ? 'ID: ' + item.from + ' · ' : ''}${item.fecha}</div>
     </div>
   `).join('');
+
 }
 
 pintarRegistroUsuario();
@@ -2454,54 +2572,7 @@ pintarRegistroUsuario();
   }
 }
 
-function obtenerClaveRegistroUsuario() {
-  const idPropio = String(localStorage.getItem('mi_dropis_id') || 'SPAXIO-USER').trim();
-  return `ysapay_registro_usuario_${idPropio}`;
-}
 
-function leerRegistroUsuario() {
-  try {
-    return JSON.parse(localStorage.getItem(obtenerClaveRegistroUsuario()) || '[]');
-  } catch (e) {
-    return [];
-  }
-}
-
-function guardarRegistroEnUsuario(textoMensaje, emisor = '') {
-  const texto = String(textoMensaje || '').trim();
-  if (!texto) return;
-
-  const lista = leerRegistroUsuario();
-  lista.unshift({
-    from: String(emisor || '').trim(),
-    mensaje: texto,
-    fecha: new Date().toLocaleString()
-  });
-
-  localStorage.setItem(obtenerClaveRegistroUsuario(), JSON.stringify(lista));
-  pintarRegistroUsuario();
-}
-
-function pintarRegistroUsuario() {
-  asegurarContenedorRegistroUsuario();
-  const cont = document.getElementById('lista-registro-ysapay');
-  if (!cont) return;
-
-  const lista = leerRegistroUsuario();
-  if (!lista.length) {
-    cont.innerHTML = `<div style="color:#8696a0;font-size:12px;">Sin movimientos registrados aún.</div>`;
-    return;
-  }
-
-  cont.innerHTML = lista.map(item => `
-    <div style="background:#161b22;border-radius:8px;padding:8px;margin-bottom:6px;font-size:12px;">
-      <div style="color:#fff;">${item.mensaje}</div>
-      <div style="color:#8696a0;font-size:10px;margin-top:3px;">${item.from ? 'De: ' + item.from + ' · ' : ''}${item.fecha}</div>
-    </div>
-  `).join('');
-}
-
-pintarRegistroUsuario(); 
               
               
               function recuperarSaldoDesdeNube() {
@@ -4119,7 +4190,6 @@ alert(avisoSaldo);
     }
 }
         
-
         
      
     
