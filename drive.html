@@ -1284,7 +1284,7 @@ async function enviarAvisoSaldoPorCanalFirebase(idDestino, tipo, monto, refCodig
   const textoAviso = tipo === 'SUMA'
     ? `💳 ¡Recarga recibida (${tipoRecarga})! Te cargaron ${fmtMonto(valor)} (Ref: ${codigo}) ${etiqueta}`
     : (tipo === 'PASAJE'
-        ? `🚖 ¡Viaje cobrado! Se descontó ${fmtMonto(valor)} pasaje (Ref: ${codigo}) ${etiqueta}`
+        ? `🚌 ¡Viaje cobrado! Se descontó ${fmtMonto(valor)} pasaje (Ref: ${codigo}) ${etiqueta}`
         : `🧾 ¡Cobro Driver! Se descontaron ${fmtMonto(valor)} (Ref: ${codigo}) ${etiqueta}`);
 
   const msgId = "msg_saldo_" + Date.now();
