@@ -272,6 +272,32 @@
     
     
 <script>
+    let toquesAdmin = 0;
+
+function dispararAccesoAdminOculto() {
+  toquesAdmin++;
+  if (toquesAdmin < 5) return;
+  toquesAdmin = 0;
+
+  abrirGeneradorAdminConClave();
+}
+
+async function abrirGeneradorAdminConClave() {
+  const miID = String(localStorage.getItem('mi_dropis_id') || '').trim();
+  const claveIngresada = prompt('Clave de administrador:');
+  if (!miID || !claveIngresada || typeof db === 'undefined') return;
+
+  const snap = await db.ref('usuarios/' + miID).once('value');
+  const datos = snap.exists() ? snap.val() : null;
+
+  if (!datos || datos.rol !== 'admin' || datos.claveAdmin !== claveIngresada.trim()) {
+    return alert('Acceso denegado.');
+  }
+
+  const btn = document.getElementById('btn-generar-100-tarjetas');
+  if (btn) btn.style.display = 'block';
+  alert('Modo admin activado.');
+}
     const CLAVE_PROMOTOR = "2026"; // Cambia aquí la clave del promotor cuando quieras
     let accionPendientePromotor = null;
 
