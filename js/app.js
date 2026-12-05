@@ -11,9 +11,9 @@ const DB_VERSION = 16;
 
 
 let listenerActivo = null; // Para control de antena
-const CACHE_NAME = 'ysapay-offline-v19';
-const FEED_CACHE_NAME = 'ysapay-feed-v19';
-const MEDIA_CACHE_NAME = 'ysapay-media-v19';
+const CACHE_NAME = 'ysapay-offline-v20';
+const FEED_CACHE_NAME = 'ysapay-feed-v20';
+const MEDIA_CACHE_NAME = 'ysapay-media-v20';
 
 const urlsToCache = [
   './',
