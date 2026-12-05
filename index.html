@@ -12,7 +12,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
     <title>YsaPay</title>
-    
+     <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+<script>eruda.init();</script>
     <style>
         * {
             box-sizing: border-box;
@@ -272,6 +273,54 @@
     
     
 <script>
+
+    async function generarLote100Tarjetas() {
+  const miID = String(localStorage.getItem('mi_dropis_id') || '').trim();
+  if (!miID || typeof db === 'undefined') {
+    return alert('Acceso restringido.');
+  }
+
+  const claveIngresada = prompt('Confirma tu clave de administrador para generar las 100 tarjetas:');
+  if (!claveIngresada) {
+    return alert('Operación cancelada.');
+  }
+
+  try {
+    const snap = await db.ref('usuarios/' + miID).once('value');
+    const datos = snap.exists() ? snap.val() : null;
+
+    if (!datos || datos.rol !== 'admin' || !datos.adminPinHash) {
+      return alert('Acceso restringido.');
+    }
+
+    const hashIngresado = await hashearPIN(claveIngresada);
+    if (hashIngresado !== datos.adminPinHash) {
+      return alert('Clave de administrador incorrecta.');
+    }
+
+    const lote = [];
+    for (let i = 1; i <= 100; i++) {
+      const sufijo = Math.random().toString(36).substring(2, 7).toUpperCase();
+      const tarjetaID = `YSA-${String(i).padStart(3, '0')}-${sufijo}`;
+      lote.push({
+        id_sistema: tarjetaID,
+        lote_creado_por: miID,
+        vinculada: false,
+        creditos: 10,
+        creado_en: Date.now()
+      });
+    }
+
+    for (const t of lote) {
+      await db.ref('tarjetas_lote/' + t.id_sistema).set(t);
+    }
+
+    alert('✅ 100 tarjetas generadas y guardadas en tarjetas_lote.');
+  } catch (err) {
+    console.error('Error al generar lote de 100 tarjetas:', err);
+    alert('❌ No se pudieron generar las 100 tarjetas.');
+  }
+    }
     let toquesAdmin = 0;
 
 function dispararAccesoAdminOculto() {
