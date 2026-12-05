@@ -1302,8 +1302,7 @@ button#btn-enviar:active {
 
 
  
- <div id
-="modal-registro" class="modal" style="display: none; align-items: center; justify-content: center; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #2B3139; z-index: 30000;">
+ <div id="modal-registro" class="modal" style="display: none; align-items: center; justify-content: center; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #2B3139; z-index: 30000;">
   
           <div class="modal-cover" style="position: relative; width: 100vw; height: 100vh; padding: 50px 30px 50px 30px; box-sizing: border-box; background: #1e222b; border-radius: 0px; text-align: center; border: 0px solid #333; box-shadow: 0 0 20px rgba(0,0,0,0.5);">   
 
@@ -1335,22 +1334,56 @@ button#btn-enviar:active {
     onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';" 
     onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
     style="width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
-        <button onclick="ejecutarRegistroCompleto()" 
+      
+            <input type="email" id="reg-correo" placeholder="Correo electrónico (para recuperar cuenta)"
+  onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';"
+  onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
+  style="width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
+
+<input type="password" id="reg-password" placeholder="Contraseña (mín. 6 caracteres)"
+  onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';"
+  onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
+  style="width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
+            
+            
+            
+            <button onclick="ejecutarRegistroCompleto()" 
             style="width: 100%; padding: 15px; background: #ffd700; border: none; border-radius: 25px; font-weight: bold; color: #000; cursor: pointer; font-size: 16px; margin-bottom: 20px; text-transform: uppercase; box-shadow: 0 0 5px #ffd700;">
             CREAR MI CUENTA 
         </button>
 
 <!-- Texto informativo arriba -->
 <p style="font-size: 14px; color: #ffd700; margin-bottom: 10px; font-family: sans-serif;">
-   ¿Ya tienes tu cuenta Space?
+   ¿Ya tienes tu usurio?
 </p>
 
 <!-- Botón de acción abajo -->
-<button onclick="recuperarCuentaConID()" 
+<button type="button" onclick="alternarOpcionesEntrar()"
     style="width: 25%; padding: 15px; background: #ffd700; border: none; border-radius: 10px; color: #000; cursor: pointer; font-size: 12px; font-weight: bold; text-transform: uppercase; box-shadow: 0 0 5px #ffd700;">
    Entrar
 </button>
-    
+
+<div id="panel-opciones-entrar" style="display: none; margin-top: 12px; gap: 10px; flex-direction: column; align-items: center;">
+  <button type="button" onclick="entrarConCorreoAuth()"
+      style="width: 85%; padding: 12px; background: #ffd700; color: #000; border: none; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer;">
+      ✉️ Entrar con Correo y Clave
+  </button>
+
+  <button type="button" onclick="recuperarCuentaConID()"
+      style="width: 85%; padding: 12px; background: #2a2f3a; color: #ffd700; border: 1px solid #ffd700; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer;">
+      🆔 Entrar con ID y PIN
+  </button>
+
+  <button type="button" onclick="recuperarClaveConAuth()"
+      style="background: transparent; border: none; color: #8696a0; font-size: 12px; text-decoration: underline; cursor: pointer; margin-top: 4px;">
+      ¿Olvidaste tu contraseña? (Enviar enlace)
+  </button>
+
+  <button type="button" onclick="entrarConGoogleAuth()"
+    style="width: 85%; padding: 12px; background: #202732; color: #ffffff; border: 1px solid #ffd700; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer;">
+    G Entrar con Google
+  </button>
+</div>
     </div>
  </div>
  
@@ -2193,6 +2226,196 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
     return false;
 };
 
+async function entrarConGoogleAuth() {
+  if (typeof firebase === "undefined" || !firebase.auth) {
+    return alert("⚠️ Falta incluir firebase-auth-compat.js en el HTML.");
+  }
+
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    const cred = await firebase.auth().signInWithPopup(provider);
+    const uid = cred.user?.uid;
+    const correoGoogle = (cred.user?.email || "").trim().toLowerCase();
+    if (!uid) throw new Error("No se obtuvo el usuario de Google.");
+
+    const snapUid = await db.ref("auth_uids/" + uid).once("value");
+    let idUnico = snapUid.exists() ? String(snapUid.val()).trim() : "";
+
+    if (!idUnico && typeof db !== "undefined") {
+      const snapUsers = await db.ref("usuarios").orderByChild("auth_uid").equalTo(uid).once("value");
+      if (snapUsers.exists()) {
+        snapUsers.forEach((child) => {
+          idUnico = child.key;
+        });
+      }
+    }
+
+    if (!idUnico) {
+      return alert("⚠️ Tu cuenta de Google inició sesión, pero aún no tiene un ID vinculado en la app.");
+    }
+
+    const snapPerfil = await db.ref("usuarios/" + idUnico).once("value");
+    const datos = snapPerfil.exists() ? snapPerfil.val() : {};
+
+    localStorage.setItem("mi_dropis_id", idUnico);
+    if (datos.nombre) localStorage.setItem("mi_nombre", datos.nombre);
+    if (datos.apellido) localStorage.setItem("mi_apellido", datos.apellido);
+    if (datos.rol) {
+      localStorage.setItem("spaxio_rol", datos.rol);
+      localStorage.setItem("spaxio_user_rol", datos.rol);
+    }
+
+    if (typeof guardarLocal === "function") {
+      await guardarLocal("usuario", {
+        id: "perfil_propietario",
+        dropis_id: idUnico,
+        nombre: datos.nombre || "",
+        apellido: datos.apellido || "",
+        identificacion: datos.identificacion || "",
+        correo: correoGoogle || datos.correo || "",
+        rol: datos.rol || localStorage.getItem("spaxio_rol") || "passenger",
+        fcm_token: datos.fcm_token || ""
+      });
+    }
+
+    alert(`✅ Bienvenido ${datos.nombre || ""}. Tu ID es: ${idUnico}`);
+    location.reload();
+  } catch (err) {
+    console.error("Error al entrar con Google:", err);
+    alert("❌ No se pudo entrar con Google: " + (err.message || "Error"));
+  }
+              }
+
+
+              function alternarOpcionesEntrar() {
+  const panel = document.getElementById("panel-opciones-entrar");
+  if (!panel) return;
+  panel.style.display = (panel.style.display === "none" || panel.style.display === "")
+    ? "flex"
+    : "none";
+}
+
+async function registrarEnFirebaseAuthSiAplica(idUnico, perfilExtra = {}) {
+  const correo = document.getElementById("reg-correo")?.value.trim().toLowerCase() || "";
+  const password = document.getElementById("reg-password")?.value || "";
+
+  if (!correo || !password) return null;
+  if (typeof firebase === "undefined" || !firebase.auth) {
+    throw new Error("Falta incluir firebase-auth-compat.js en el HTML.");
+  }
+
+  const cred = await firebase.auth().createUserWithEmailAndPassword(correo, password);
+  const uid = cred.user ? cred.user.uid : "";
+
+  if (uid && typeof db !== "undefined") {
+    await db.ref("auth_uids/" + uid).set(idUnico);
+    await db.ref("usuarios/" + idUnico).update({
+      auth_uid: uid,
+      correo: correo,
+      ...perfilExtra
+    });
+  }
+
+  return uid;
+}
+
+async function entrarConCorreoAuth() {
+  if (typeof firebase === "undefined" || !firebase.auth) {
+    return alert("⚠️ Falta incluir firebase-auth-compat.js en el HTML.");
+  }
+
+  const correoIngresado = (document.getElementById("reg-correo")?.value.trim() || prompt("Escribe tu correo:") || "").trim().toLowerCase();
+  if (!correoIngresado) return;
+
+  const passwordIngresada = document.getElementById("reg-password")?.value || prompt("Escribe tu contraseña:") || "";
+  if (!passwordIngresada) return alert("❌ Debes escribir tu contraseña.");
+
+  try {
+    const cred = await firebase.auth().signInWithEmailAndPassword(correoIngresado, passwordIngresada);
+    const uid = cred.user?.uid;
+    if (!uid) throw new Error("No se obtuvo el usuario de Auth.");
+
+    const snapUid = await db.ref("auth_uids/" + uid).once("value");
+    let idUnico = snapUid.exists() ? String(snapUid.val()).trim() : "";
+
+    if (!idUnico) {
+      const snapUsers = await db.ref("usuarios").orderByChild("auth_uid").equalTo(uid).once("value");
+      if (snapUsers.exists()) {
+        snapUsers.forEach((child) => {
+          idUnico = child.key;
+        });
+      }
+    }
+
+    if (!idUnico) {
+      return alert("⚠️ Tu sesión inició, pero no hay un ID vinculado a esta cuenta.");
+    }
+
+    const snapPerfil = await db.ref("usuarios/" + idUnico).once("value");
+    const datos = snapPerfil.exists() ? snapPerfil.val() : {};
+
+    localStorage.setItem("mi_dropis_id", idUnico);
+    if (datos.nombre) localStorage.setItem("mi_nombre", datos.nombre);
+    if (datos.apellido) localStorage.setItem("mi_apellido", datos.apellido);
+    if (datos.rol) {
+      localStorage.setItem("spaxio_rol", datos.rol);
+      localStorage.setItem("spaxio_user_rol", datos.rol);
+    }
+
+    if (typeof guardarLocal === "function") {
+      await guardarLocal("usuario", {
+        id: "perfil_propietario",
+        dropis_id: idUnico,
+        nombre: datos.nombre || "",
+        apellido: datos.apellido || "",
+        identificacion: datos.identificacion || "",
+        correo: correoIngresado,
+        rol: datos.rol || localStorage.getItem("spaxio_rol") || "passenger",
+        fcm_token: datos.fcm_token || ""
+      });
+    }
+
+    alert(`✅ Bienvenido ${datos.nombre || ""}. Tu ID es: ${idUnico}`);
+    location.reload();
+  } catch (err) {
+    console.error("Error al iniciar sesión:", err);
+    if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
+      alert("❌ Correo o contraseña incorrectos.");
+    } else if (err.code === "auth/user-not-found") {
+      alert("❌ No existe una cuenta con ese correo.");
+    } else if (err.code === "auth/invalid-email") {
+      alert("❌ El formato del correo no es válido.");
+    } else {
+      alert("❌ No se pudo entrar: " + (err.message || "Error"));
+    }
+  }
+}
+
+async function recuperarClaveConAuth() {
+  if (typeof firebase === "undefined" || !firebase.auth) {
+    return alert("⚠️ Falta incluir firebase-auth-compat.js en el HTML.");
+  }
+
+  const correoSugerido = document.getElementById("reg-correo")?.value.trim() || "";
+  const correo = prompt("Escribe tu correo para enviarte el enlace de recuperación:", correoSugerido);
+  if (!correo) return;
+
+  try {
+    await firebase.auth().sendPasswordResetEmail(correo.trim().toLowerCase());
+    alert("✅ Te enviamos un enlace para restablecer tu contraseña. Revisa tu bandeja o spam.");
+  } catch (err) {
+    console.error("Error al enviar enlace de recuperación:", err);
+    if (err.code === "auth/user-not-found") {
+      alert("❌ No hay ninguna cuenta registrada con ese correo.");
+    } else if (err.code === "auth/invalid-email") {
+      alert("❌ El formato del correo no es válido.");
+    } else {
+      alert("❌ No se pudo enviar el enlace: " + (err.message || "Error"));
+    }
+  }
+              }
+
+              
 // 1. Pinta la lista de bolsillos separados dentro de la tarjeta
 function actualizarSaldosRolesTarjeta() {
   const cont = document.getElementById('lista-bolsillos-ysapay');
@@ -4059,6 +4282,12 @@ const pinHash = await hashearPIN(pin);    // 1. GENERACIÓN DEL ID EXACTO (12 ca
             timestamp: firebase.database.ServerValue.TIMESTAMP
         });
 
+      await registrarEnFirebaseAuthSiAplica(idUnico, {
+  nombre: nombre,
+  apellido: apellido,
+  identificacion: identificacion,
+  rol: rolElegido
+});
         console.log("✅ Sincronizado en Firebase: " + idUnico);
         
         // Un pequeño aviso y recarga para confirmar que terminó
