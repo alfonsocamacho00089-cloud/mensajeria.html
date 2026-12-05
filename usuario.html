@@ -1307,35 +1307,18 @@ button#btn-enviar:active {
   
           <div class="modal-cover" style="position: relative; width: 100vw; height: 100vh; padding: 50px 30px 50px 30px; box-sizing: border-box; background: #1e222b; border-radius: 0px; text-align: center; border: 0px solid #333; box-shadow: 0 0 20px rgba(0,0,0,0.5);">   
 
-<img src="assets/imagen-nuevas-logos.png" alt="SpaceChat Logo" 
-     style="width: 80px; height: auto; display: block; margin: 0 auto 15px; position: relative; left: 2px; filter: drop-shadow(0px 4px 8px rgba(255, 215, 0, 0.3));">           
-           
+
            <h3 style="color: #ffd700; margin-bottom: 20px;">Registro</h3>
         
      
      
-        <input type="text" id="reg-nombre" placeholder="Nombre" 
+        <input type="text" id="reg-usuario" placeholder="usuario" 
             onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';" 
             onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
              style="width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
         
-        <input type="text" id="reg-apellido" placeholder="Apellido" 
-            onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';" 
-            onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
-             style="width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
+        
 
-<input type
-="text" id="reg-identificacion" placeholder="Cedula o Rif" 
-            onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';" 
-            onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
-             style="width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
-
-
-           <input type="password" id="reg-pin" placeholder="PIN de seguridad (4-6 dígitos)" inputmode="numeric" maxlength="6"
-    onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';" 
-    onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
-    style="width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
-      
             <input type="email" id="reg-correo" placeholder="Correo electrónico (para recuperar cuenta)"
   onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';"
   onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
@@ -1367,13 +1350,9 @@ button#btn-enviar:active {
 <div id="panel-opciones-entrar" style="display: none; margin-top: 12px; gap: 10px; flex-direction: column; align-items: center;">
   <button type="button" onclick="entrarConCorreoAuth()"
       style="width: 85%; padding: 12px; background: #ffd700; color: #000; border: none; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer;">
-      ✉️ Entrar con Correo y Clave
+      ✉️ Correo y Clave
   </button>
 
-  <button type="button" onclick="recuperarCuentaConID()"
-      style="width: 85%; padding: 12px; background: #2a2f3a; color: #ffd700; border: 1px solid #ffd700; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer;">
-      🆔 Entrar con ID y PIN
-  </button>
 
   <button type="button" onclick="recuperarClaveConAuth()"
       style="background: transparent; border: none; color: #8696a0; font-size: 12px; text-decoration: underline; cursor: pointer; margin-top: 4px;">
@@ -1391,7 +1370,7 @@ button#btn-enviar:active {
 
 <!-- ============================================================== -->
 <!-- PANTALLA / MODAL DE SELECCIÓN DE ROL (POST-REGISTRO) -->
-<!-- ============================================================== -->
+<!-- ============================================================== --
 <div id="modal-seleccion-rol" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100dvh; background: rgba(11, 20, 26, 0.95); background-image: linear-gradient(rgba(11, 20, 26, 0.9), rgba(11, 20, 26, 0.9)), url('./assets/logo.webp'); background-size: cover; background-position: center; z-index: 99999; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; text-align: center;">
     
     <div style="background: rgba(32, 44, 51, 0.85); border: 2px solid #ffd700; border-radius: 20px; padding: 30px; max-width: 380px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.8);">
@@ -1400,19 +1379,19 @@ button#btn-enviar:active {
         <p style="color: #8696a0; font-size: 13px; margin-bottom: 25px;">Elige tu perfil principal para configurar tu espacio:</p>
         
 
-        <!-- Botón Usuario / Pasajero -->
+        <!-- Botón Usuario / Pasajero --
 <button onclick="seleccionarRol('passenger')" style="width: 100%; padding: 14px; background: rgba(255,215,0,0.1); color: #ffd700; border: 1px solid #ffd700; border-radius: 12px; font-weight: bold; font-size: 15px; cursor: pointer; margin-bottom: 20px;">
-    👤 Soy Usuario / Pasajero / Vendedor
+    Soy Usuario / Pasajero / Vendedor
 </button>
 
-<!-- Botón Comerciante -->
+<!-- Botón Comerciante --
 <button onclick="seleccionarRol('merchant')" style="width: 100%; padding: 14px; background: rgba(255,215,0,0.1); color: #ffd700; border: 1px solid #ffd700; border-radius: 12px; font-weight: bold; font-size: 15px; cursor: pointer; margin-bottom: 20px;">
-    🏬 Soy Comerciante
+    Soy Comerciante
 </button>
 
-<!-- Botón Conductor (Driver) -->
+<!-- Botón Conductor (Driver) --
 <button onclick="seleccionarRol('driver')" style="width: 100%; padding: 14px; background: linear-gradient(135deg, #FFD700 0%, #B8860B 100%); color: #000; border: none; border-radius: 12px; font-weight: bold; font-size: 15px; cursor: pointer; margin-bottom: 12px; box-shadow: 0 4px 15px rgba(255,215,0,0.3);">
-    🚖 Soy Driver (Taxi/Deliverys)
+    Soy Driver (Taxi/Deliverys)
 </button>
 
       
@@ -1428,11 +1407,11 @@ button#btn-enviar:active {
 
             <i class="fas fa-search-dollar"></i> Pagos / Creditos
 
-          </a>--->
+          </a>---
         </div>
 
     </div>
-
+---->
 
 <script>
 
@@ -1523,8 +1502,7 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
      
          
      
-     <div     <div
- id="seccion-mi-perfil" style="display: none; padding: 15px; background: #2B3139; border-bottom: 1px solid #202732;">
+     <div id="seccion-mi-perfil" style="display: none; padding: 15px; background: #2B3139; border-bottom: 1px solid #202732;">
             <!-- Modifica el estilo del div que envuelve los inputs y el botón -->
 <div style="display: flex; flex-direction: column; padding-bottom: 15px; margin-top: auto; align-items: center; width: 100%; text-align: center;">
    
@@ -2259,8 +2237,8 @@ async function entrarConGoogleAuth() {
     const datos = snapPerfil.exists() ? snapPerfil.val() : {};
 
     localStorage.setItem("mi_dropis_id", idUnico);
-    if (datos.nombre) localStorage.setItem("mi_nombre", datos.nombre);
-    if (datos.apellido) localStorage.setItem("mi_apellido", datos.apellido);
+    if (datos.usuario) localStorage.setItem("mi_usuario", datos.usuario);
+    
     if (datos.rol) {
       localStorage.setItem("spaxio_rol", datos.rol);
       localStorage.setItem("spaxio_user_rol", datos.rol);
@@ -2270,16 +2248,15 @@ async function entrarConGoogleAuth() {
       await guardarLocal("usuario", {
         id: "perfil_propietario",
         dropis_id: idUnico,
-        nombre: datos.nombre || "",
-        apellido: datos.apellido || "",
-        identificacion: datos.identificacion || "",
+        usuario: datos.usuario || "",
+        
         correo: correoGoogle || datos.correo || "",
         rol: datos.rol || localStorage.getItem("spaxio_rol") || "passenger",
         fcm_token: datos.fcm_token || ""
       });
     }
 
-    alert(`✅ Bienvenido ${datos.nombre || ""}. Tu ID es: ${idUnico}`);
+    alert(`✅ Bienvenido ${datos.usuario || ""}. Tu ID es: ${idUnico}`);
     location.reload();
   } catch (err) {
     console.error("Error al entrar con Google:", err);
@@ -2356,8 +2333,8 @@ async function entrarConCorreoAuth() {
     const datos = snapPerfil.exists() ? snapPerfil.val() : {};
 
     localStorage.setItem("mi_dropis_id", idUnico);
-    if (datos.nombre) localStorage.setItem("mi_nombre", datos.nombre);
-    if (datos.apellido) localStorage.setItem("mi_apellido", datos.apellido);
+    if (datos.usuario) localStorage.setItem("mi_usuario", datos.usuario);
+    
     if (datos.rol) {
       localStorage.setItem("spaxio_rol", datos.rol);
       localStorage.setItem("spaxio_user_rol", datos.rol);
@@ -2367,16 +2344,15 @@ async function entrarConCorreoAuth() {
       await guardarLocal("usuario", {
         id: "perfil_propietario",
         dropis_id: idUnico,
-        nombre: datos.nombre || "",
-        apellido: datos.apellido || "",
-        identificacion: datos.identificacion || "",
+        usuario: datos.usuario || "",
+        
         correo: correoIngresado,
         rol: datos.rol || localStorage.getItem("spaxio_rol") || "passenger",
         fcm_token: datos.fcm_token || ""
       });
     }
 
-    alert(`✅ Bienvenido ${datos.nombre || ""}. Tu ID es: ${idUnico}`);
+    alert(`✅ Bienvenido ${datos.usuario || ""}. Tu ID es: ${idUnico}`);
     location.reload();
   } catch (err) {
     console.error("Error al iniciar sesión:", err);
@@ -4218,28 +4194,24 @@ async function hashearPIN(pinTexto) {
 
              
      async function ejecutarRegistroCompleto() {
-    const nombre = document.getElementById('reg-nombre').value.trim();
-    const apellido = document.getElementById('reg-apellido').value.trim();
-    const identificacion = document.getElementById('reg-identificacion').value.trim();
-    const rolElegido = localStorage.getItem('spaxio_rol') || 'passenger';
+    const usuario = document.getElementById('reg-usuario').value.trim();
+        const rolElegido = localStorage.getItem('spaxio_rol') || 'passenger';
     
-const pin = document.getElementById('reg-pin').value.trim();
-if (!nombre || !apellido || !identificacion || !pin) return alert("Completa los datos");
+if (! usuario) return alert("Completa los datos");
 
 const hash = Math.random().toString(36).substring(2, 7).toUpperCase();
 const idUnico = Math.random().toString(36).substring(2, 9) + hash;
 
-const pinHash = await hashearPIN(pin);    // 1. GENERACIÓN DEL ID EXACTO (12 caracteres)
+   // 1. GENERACIÓN DEL ID EXACTO (12 caracteres)
     
     // 2. GUARDADO LOCAL
     const datosUsuario = { 
         id: 'perfil_propietario', 
         dropis_id: idUnico, 
-        nombre: nombre, 
-        apellido: apellido,
-        identificacion: identificacion,
+        usuario: usuario, 
+        
         rol: rolElegido, // 👈 Guardamos el rol localmente
-       pinHash: pinHash,
+       
 
  fecha: Date.now() 
     };
@@ -4271,11 +4243,10 @@ const pinHash = await hashearPIN(pin);    // 1. GENERACIÓN DEL ID EXACTO (12 ca
         // 5. ENVÍO OBLIGATORIO A FIREBASE
         await db.ref('usuarios/' + idUnico).set({
             id_sistema: idUnico,
-            nombre: nombre,
-            apellido: apellido,
-            identificacion: identificacion,
+            usuario: usuario,
+            
             rol: rolElegido, // 👈 Guardamos el rol localmente
-         pinHash: pinHash,
+         
 
             fcm_token: token || "sin_token",
             estado: "activo",
@@ -4284,15 +4255,14 @@ const pinHash = await hashearPIN(pin);    // 1. GENERACIÓN DEL ID EXACTO (12 ca
         });
 
       await registrarEnFirebaseAuthSiAplica(idUnico, {
-  nombre: nombre,
-  apellido: apellido,
-  identificacion: identificacion,
+  usuario: usuario,
+  
   rol: rolElegido
 });
         console.log("✅ Sincronizado en Firebase: " + idUnico);
         
         // Un pequeño aviso y recarga para confirmar que terminó
-        alert("¡Registro Exitoso!");
+        alert("¡Bienvenido!");
         location.reload();
 
     } catch (error) { 
