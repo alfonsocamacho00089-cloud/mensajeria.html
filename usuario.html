@@ -4818,7 +4818,7 @@ const cuerpoPeticion = {
         
 
      // --- BLOQUE: ENVIAR MENSAJE (NOTIFICAR) ---
-/*if ('serviceWorker' in navigator && Notification.permission === "granted") {
+if ('serviceWorker' in navigator && Notification.permission === "granted") {
     navigator.serviceWorker.ready.then(registration => {
         registration.showNotification("SpaceChat: " + emisorID, {
             body: textoReal,
@@ -4831,7 +4831,7 @@ const cuerpoPeticion = {
     }).catch(err => console.log("Notificación bloqueada o fallida"));
 } else {
     console.log("Notificaciones no permitidas por el usuario.");
-     }*/
+     }
 async function obtenerToken(registration) {
     try {
         const miVapidKey = 'BIrsA9YbBXfIuo4PTMrKRtuktRsK2RbK0XevupuofGGOUDy9w5VZ9yaXbZXsenXppmFsR62-2B7jBOG0Z8RdxvU';
