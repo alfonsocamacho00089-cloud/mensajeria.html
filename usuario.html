@@ -1415,6 +1415,125 @@ button#btn-enviar:active {
 
 <script>
 
+  let toquesAdmin = 0;
+let ultimoLote100IDs = [];
+
+function dispararAccesoAdminOculto() {
+  toquesAdmin++;
+  if (toquesAdmin < 5) return;
+  toquesAdmin = 0;
+  abrirGeneradorAdminConClave();
+}
+
+async function abrirGeneradorAdminConClave() {
+  const miID = String(localStorage.getItem('mi_dropis_id') || '').trim();
+  const claveIngresada = prompt('Clave de administrador:');
+  if (!miID || !claveIngresada || typeof db === 'undefined') return;
+
+  const snap = await db.ref('usuarios/' + miID).once('value');
+  const datos = snap.exists() ? snap.val() : null;
+
+  if (!datos || datos.rol !== 'admin' || !datos.adminPinHash) {
+    return alert('Acceso denegado.');
+  }
+
+  const hashIngresado = await hashearPIN(claveIngresada);
+  if (hashIngresado !== datos.adminPinHash) {
+    return alert('Clave incorrecta.');
+  }
+
+  const btn = document.getElementById('btn-generar-100-tarjetas');
+  if (btn) btn.style.display = 'block';
+  alert('Modo admin activado.');
+}
+
+async function generarLote100Tarjetas() {
+  const miID = String(localStorage.getItem('mi_dropis_id') || '').trim();
+  if (!miID || typeof db === 'undefined') {
+    return alert('Acceso restringido.');
+  }
+
+  const claveIngresada = prompt('Confirma tu clave de administrador para generar los 100 ID y QR:');
+  if (!claveIngresada) {
+    return alert('Operación cancelada.');
+  }
+
+  try {
+    const snap = await db.ref('usuarios/' + miID).once('value');
+    const datos = snap.exists() ? snap.val() : null;
+
+    if (!datos || datos.rol !== 'admin' || !datos.adminPinHash) {
+      return alert('Acceso restringido.');
+    }
+
+    const hashIngresado = await hashearPIN(claveIngresada);
+    if (hashIngresado !== datos.adminPinHash) {
+      return alert('Clave de administrador incorrecta.');
+    }
+
+    const idsGenerados = [];
+    for (let i = 1; i <= 100; i++) {
+      const sufijo = Math.random().toString(36).substring(2, 7).toUpperCase();
+      const idGenerado = `YSA-${String(i).padStart(3, '0')}-${sufijo}`;
+      idsGenerados.push(idGenerado);
+
+      await db.ref('lote_qr_ids/' + idGenerado).set({
+        id: idGenerado,
+        qrData: idGenerado,
+        creado_por: miID,
+        creado_en: Date.now()
+      });
+    }
+
+    ultimoLote100IDs = idsGenerados;
+    renderizar100QR(idsGenerados);
+    alert('✅ 100 ID y QR generados.');
+  } catch (err) {
+    console.error('Error al generar los 100 ID y QR:', err);
+    alert('❌ No se pudieron generar los 100 ID y QR.');
+  }
+}
+
+function renderizar100QR(listaIDs) {
+  let contenedor = document.getElementById('contenedor-100-qr');
+  if (!contenedor) {
+    contenedor = document.createElement('div');
+    contenedor.id = 'contenedor-100-qr';
+    contenedor.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;padding:12px;background:#161b22;border-radius:12px;margin:12px;';
+    const ancla = document.getElementById('seccion-spaxiocard-integrada') || document.body;
+    ancla.appendChild(contenedor);
+  }
+
+  contenedor.innerHTML = '';
+
+  listaIDs.forEach((idItem) => {
+    const card = document.createElement('div');
+    card.style.cssText = 'background:#202732;border:1px solid rgba(255,215,0,0.35);border-radius:10px;padding:8px;text-align:center;color:#fff;';
+
+    const qrBox = document.createElement('div');
+    qrBox.style.cssText = 'background:#fff;padding:6px;border-radius:8px;display:inline-block;';
+
+    const etiqueta = document.createElement('div');
+    etiqueta.textContent = idItem;
+    etiqueta.style.cssText = 'font-size:10px;font-family:monospace;color:#ffd700;margin-top:6px;word-break:break-all;';
+
+    card.appendChild(qrBox);
+    card.appendChild(etiqueta);
+    contenedor.appendChild(card);
+
+    if (typeof QRCode !== 'undefined') {
+      new QRCode(qrBox, {
+        text: idItem,
+        width: 90,
+        height: 90,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+  });
+  }
+
   function descargarLote100JSON() {
   if (!Array.isArray(ultimoLote100IDs) || ultimoLote100IDs.length === 0) {
     return alert('Primero genera los 100 ID y QR.');
@@ -1527,8 +1646,7 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
        <button onclick="toggleMenuHamburguesa()" style="background: transparent; border: none; color: #efece0; font-size: 24px; cursor: pointer; padding: 5px; margin-left: 8px;">
     ☰
        </button>
-       
-            <span style="display: inline-flex; align-items: center; gap: 8px; color: #efece0; text-transform: none !important; font-weight: bold;">YsaPay</span>
+       <span onclick="dispararAccesoAdminOculto()" style="display: inline-flex; align-items: center; gap: 8px; color: #efece0; text-transform: none !important; font-weight: bold; cursor: pointer;">YsaPay</span>
 
 <div class="btn-nav" 
      id="btn-nav-harvis" 
@@ -1664,7 +1782,19 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
         <div class="menu-item-link" onclick="toggleMenuHamburguesa(); lanzarInstalacion();">
             <span>📱</span> <span>Instalar Aplicación (PWA)</span>
         </div>
+<div id="panel-admin-lote-100" style="display: none; padding: 10px 20px; flex-direction: column; gap: 8px;">
+  <button type="button" id="btn-generar-100-tarjetas" onclick="generarLote100Tarjetas()" style="padding: 10px 14px; background: #ffd700; color: #000; border: none; border-radius: 10px; font-weight: bold; cursor: pointer;">
+    🎟️ Generar 100 ID y QR
+  </button>
 
+  <button type="button" id="btn-descargar-json-100" onclick="descargarLote100JSON()" style="padding: 10px 14px; background: #202732; color: #ffd700; border: 1px solid #ffd700; border-radius: 10px; font-weight: bold; cursor: pointer;">
+    📄 Descargar JSON
+  </button>
+
+  <button type="button" id="btn-enviar-wa-100" onclick="enviarLote100PorWhatsApp()" style="padding: 10px 14px; background: #25D366; color: #000; border: none; border-radius: 10px; font-weight: bold; cursor: pointer;">
+    📲 Enviar por WhatsApp
+  </button>
+</div>
     </div>
 </div>
       
