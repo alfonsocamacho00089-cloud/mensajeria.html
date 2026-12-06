@@ -174,7 +174,7 @@
             
             
           <!-- CONTENEDOR DEL ESCUDO Y LAS LETRAS -->
-<div onclick="dispararAccesoAdminOculto()" style="text-align: center; margin-bottom: 6px; cursor: pointer;">
+<div style="text-align: center; margin-bottom: 6px;">
     
     <!-- ESCUDO CSS (Fondo oscuro con borde dorado/verde) -->
     <div style="
@@ -274,79 +274,7 @@
     
 <script>
 
-    async function generarLote100Tarjetas() {
-  const miID = String(localStorage.getItem('mi_dropis_id') || '').trim();
-  if (!miID || typeof db === 'undefined') {
-    return alert('Acceso restringido.');
-  }
-
-  const claveIngresada = prompt('Confirma tu clave de administrador para generar las 100 tarjetas:');
-  if (!claveIngresada) {
-    return alert('Operación cancelada.');
-  }
-
-  try {
-    const snap = await db.ref('usuarios/' + miID).once('value');
-    const datos = snap.exists() ? snap.val() : null;
-
-    if (!datos || datos.rol !== 'admin' || !datos.adminPinHash) {
-      return alert('Acceso restringido.');
-    }
-
-    const hashIngresado = await hashearPIN(claveIngresada);
-    if (hashIngresado !== datos.adminPinHash) {
-      return alert('Clave de administrador incorrecta.');
-    }
-
-    const lote = [];
-    for (let i = 1; i <= 100; i++) {
-      const sufijo = Math.random().toString(36).substring(2, 7).toUpperCase();
-      const tarjetaID = `YSA-${String(i).padStart(3, '0')}-${sufijo}`;
-      lote.push({
-        id_sistema: tarjetaID,
-        lote_creado_por: miID,
-        vinculada: false,
-        creditos: 10,
-        creado_en: Date.now()
-      });
-    }
-
-    for (const t of lote) {
-      await db.ref('tarjetas_lote/' + t.id_sistema).set(t);
-    }
-
-    alert('✅ 100 tarjetas generadas y guardadas en tarjetas_lote.');
-  } catch (err) {
-    console.error('Error al generar lote de 100 tarjetas:', err);
-    alert('❌ No se pudieron generar las 100 tarjetas.');
-  }
-    }
-    let toquesAdmin = 0;
-
-function dispararAccesoAdminOculto() {
-  toquesAdmin++;
-  if (toquesAdmin < 5) return;
-  toquesAdmin = 0;
-
-  abrirGeneradorAdminConClave();
-}
-
-async function abrirGeneradorAdminConClave() {
-  const miID = String(localStorage.getItem('mi_dropis_id') || '').trim();
-  const claveIngresada = prompt('Clave de administrador:');
-  if (!miID || !claveIngresada || typeof db === 'undefined') return;
-
-  const snap = await db.ref('usuarios/' + miID).once('value');
-  const datos = snap.exists() ? snap.val() : null;
-
-  if (!datos || datos.rol !== 'admin' || datos.claveAdmin !== claveIngresada.trim()) {
-    return alert('Acceso denegado.');
-  }
-
-  const btn = document.getElementById('btn-generar-100-tarjetas');
-  if (btn) btn.style.display = 'block';
-  alert('Modo admin activado.');
-}
+    
     const CLAVE_PROMOTOR = "2026"; // Cambia aquí la clave del promotor cuando quieras
     let accionPendientePromotor = null;
 
