@@ -1451,22 +1451,31 @@ async function abrirGeneradorAdminConClave() {
   const claveIngresada = prompt('Clave de administrador:');
   if (!miID || !claveIngresada || typeof db === 'undefined') return;
 
-  const snap = await db.ref('usuarios/' + miID).once('value');
-  const datos = snap.exists() ? snap.val() : null;
+  try {
+    const snap = await db.ref('usuarios/' + miID).once('value');
+    const datos = snap.exists() ? snap.val() : null;
 
-  if (!datos || datos.rol !== 'admin' || !datos.adminPinHash) {
-    return alert('Acceso denegado.');
+    if (!datos || datos.rol !== 'admin' || !datos.adminPinHash) {
+      return alert('Acceso denegado.');
+    }
+
+    const hashIngresado = await hashearPIN(claveIngresada);
+    if (hashIngresado !== datos.adminPinHash) {
+      return alert('Clave incorrecta.');
+    }
+
+    const panelAdmin = document.getElementById('panel-admin-lote-10');
+    if (panelAdmin) panelAdmin.style.display = 'flex';
+
+    const btn = document.getElementById('btn-generar-10-tarjetas');
+    if (btn) btn.style.display = 'block';
+
+    alert('Modo admin activado.');
+  } catch (err) {
+    console.error('Error al validar clave admin:', err);
+    alert('Error al validar acceso.');
   }
-
-  const hashIngresado = await hashearPIN(claveIngresada);
-  if (hashIngresado !== datos.adminPinHash) {
-    return alert('Clave incorrecta.');
   }
-
-  const btn = document.getElementById('btn-generar-10-tarjetas');
-  if (btn) btn.style.display = 'block';
-  alert('Modo admin activado.');
-}
 
 async function generarLote10Tarjetas() {
   const miID = String(localStorage.getItem('mi_dropis_id') || '').trim();
