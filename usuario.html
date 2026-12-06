@@ -4411,7 +4411,7 @@ async function finalizarClaveYCorreoTrasID() {
     });
 
     idRecuperadoPendiente = "";
-    location.reload();
+    
   } catch (err) {
     console.error("Error al guardar correo y clave:", err);
     alert("❌ " + (err.message || "No se pudo completar."));
@@ -4495,7 +4495,7 @@ async function ejecutarRegistroCompleto() {
 
         // Un pequeño aviso y recarga para confirmar que terminó
         alert("¡Registro Exitoso!");
-        location.reload();
+        
 
     } catch (error) {
         console.error("⚠️ Error en el proceso:", error);
