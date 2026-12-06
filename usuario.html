@@ -1317,7 +1317,16 @@ button#btn-enviar:active {
             onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
              style="width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
         
-        
+        <input type="email" id="reg-correo" placeholder="Correo electrónico (para recuperar cuenta)"
+  onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';"
+  onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
+  style="width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
+
+<input type="password" id="reg-password" placeholder="Contraseña (mín. 6 caracteres)"
+  onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';"
+  onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
+  style="width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
+            
 
            
             
@@ -1701,16 +1710,7 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
             onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
              style="width: 80%; padding: 12px; background: #2a2f3a; color: white; border: 1px solid #999; margin: 0 auto 15px auto; display: block; border-radius: 8px; box-sizing: border-box; outline: none;">
 
-<input type="email" id="reg-correo" placeholder="Correo electrónico (para recuperar cuenta)"
-  onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';"
-  onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
-  style="width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
 
-<input type="password" id="reg-password" placeholder="Contraseña (mín. 6 caracteres)"
-  onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';"
-  onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
-  style="width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
-            
        <div style="margin-top: auto; padding-bottom: 120px;">
   <button onclick="guardarCambiosPerfil()" style="width: 50%; padding: 10px; background: #ffd700; border: none; border-radius: 10px; font-weight: bold; color: #000; cursor: pointer; font-size: 16px; margin: 120px auto 0 auto; display: block; text-transform: uppercase; box-shadow: 0 0 5px #ffd700;">
     GUARDAR
