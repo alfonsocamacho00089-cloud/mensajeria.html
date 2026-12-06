@@ -1349,11 +1349,14 @@ button#btn-enviar:active {
 </button>
 
   
-<div style="margin-top: 22px; padding-top: 14px; border-top: 1px solid #30363d; display: flex; flex-direction: column; gap: 10px; align-items: center;">
-  <span style="font-size: 11px; color: #8696a0;">
-    ¿Ya tienes cuenta y cambiaste de equipo o borraste datos? Recupera aquí:
-  </span>
+<!-- Texto clicable (no parece botón) que abre/oculta las opciones -->
+<button type="button" onclick="alternarOpcionesEntrar()"
+    style="background: transparent; border: none; color: #8696a0; font-size: 12px; line-height: 1.4; cursor: pointer; margin-top: 18px; padding: 6px; text-decoration: underline;">
+  Haz clic aquí si ya tienes cuenta y cambiaste o perdiste la información en tu TLF
+</button>
 
+<!-- Panel oculto por defecto que se despliega al tocar el texto -->
+<div id="panel-opciones-entrar" style="display: none; margin-top: 10px; gap: 10px; flex-direction: column; align-items: center;">
   <button type="button" onclick="entrarConGoogleAuth()"
       style="width: 85%; padding: 12px; background: #202732; color: #ffffff; border: 1px solid #ffd700; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer;">
     Continuar con Google
@@ -1366,10 +1369,8 @@ button#btn-enviar:active {
 
   <button type="button" onclick="recuperarClaveConAuth()"
       style="background: transparent; border: none; color: #8696a0; font-size: 12px; text-decoration: underline; cursor: pointer; margin-top: 2px;">
-    ¿Olvidaste tu clave?
+    ¿Olvidaste tu contraseña?
   </button>
-
-  
 </div>
  </div>
  
@@ -2425,7 +2426,7 @@ async function entrarConGoogleAuth() {
   panel.style.display = (panel.style.display === "none" || panel.style.display === "")
     ? "flex"
     : "none";
-}
+              }
 
 async function registrarEnFirebaseAuthSiAplica(idUnico, perfilExtra = {}) {
   const correo = document.getElementById("reg-correo")?.value.trim().toLowerCase() || "";
