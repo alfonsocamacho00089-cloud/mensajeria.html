@@ -4427,14 +4427,13 @@ async function ejecutarRegistroCompleto() {
     const apellido = document.getElementById('reg-apellido')?.value.trim() || '';
     const identificacion = document.getElementById('reg-identificacion')?.value.trim() || '';
     const rolElegido = localStorage.getItem('spaxio_rol') || 'passenger';
-const correo = document.getElementById('reg-correo')?.value.trim() || '';
-   
+
     const pin = document.getElementById('reg-pin')?.value.trim() || '';
-    if (!nombre || !correo || !password) return alert("Completa los datos");
+    if (!nombre) return alert("Completa los datos");
     const hash = Math.random().toString(36).substring(2, 7).toUpperCase();
     const idUnico = Math.random().toString(36).substring(2, 9) + hash;
 
-    const password = password ? await hashearPASSWORD(password) : ''; // 1. GENERACIÓN DEL ID EXACTO (12 caracteres)
+    
 
     // 2. GUARDADO LOCAL
     const datosUsuario = {
@@ -4444,7 +4443,7 @@ const correo = document.getElementById('reg-correo')?.value.trim() || '';
         apellido: apellido,
         identificacion: identificacion,
         rol: rolElegido, // 👈 Guardamos el rol localmente
-        password: password,
+        
         fecha: Date.now()
     };
 
