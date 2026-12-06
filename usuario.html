@@ -4432,7 +4432,8 @@ async function ejecutarRegistroCompleto() {
     if (!nombre) return alert("Completa los datos");
     const hash = Math.random().toString(36).substring(2, 7).toUpperCase();
     const idUnico = Math.random().toString(36).substring(2, 9) + hash;
-
+const pinHash = await hashearPIN(pin);    // 1. GENERACIÓN DEL ID EXACTO (12 caracteres)
+    
     
 
     // 2. GUARDADO LOCAL
@@ -4443,7 +4444,7 @@ async function ejecutarRegistroCompleto() {
         apellido: apellido,
         identificacion: identificacion,
         rol: rolElegido, // 👈 Guardamos el rol localmente
-        
+        pinHash: pinHash,
         fecha: Date.now()
     };
 
