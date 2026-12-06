@@ -1563,7 +1563,46 @@ function renderizar10QR(listaIDs) {
     }
   });
   }
+function descargarLote10JSON() {
+  if (!Array.isArray(ultimoLote10IDs) || ultimoLote10IDs.length === 0) {
+    return alert('Primero genera los 10 ID y QR.');
+  }
 
+  const payloadJSON = {
+    total: ultimoLote10IDs.length,
+    generado_en: new Date().toISOString(),
+    ids: ultimoLote10IDs
+  };
+
+  const blob = new Blob([JSON.stringify(payloadJSON, null, 2)], {
+    type: 'application/json'
+  });
+  const url = URL.createObjectURL(blob);
+
+  const enlace = document.createElement('a');
+  enlace.href = url;
+  enlace.download = `lote_10_qr_ids_${Date.now()}.json`;
+  document.body.appendChild(enlace);
+  enlace.click();
+  document.body.removeChild(enlace);
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function enviarLote10PorWhatsApp() {
+  if (!Array.isArray(ultimoLote10IDs) || ultimoLote10IDs.length === 0) {
+    return alert('Primero genera los 10 ID y QR.');
+  }
+
+  const listaTexto = ultimoLote10IDs
+    .map((id, idx) => `${idx + 1}. ${id}`)
+    .join('\n');
+
+  const mensaje = `🎟️ *Lote de 10 IDs QR YsaPay*\n\n${listaTexto}`;
+  const urlWA = `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
+
+  window.open(urlWA, '_blank', 'noopener,noreferrer');
+  }
 function seleccionarRol(rolElegido) {
  const miID = localStorage.getItem('mi_dropis_id') || "SPAXIO-USER";
  
