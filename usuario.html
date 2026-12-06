@@ -1349,22 +1349,26 @@ button#btn-enviar:active {
 </button>
 
   
-<div id="panel-opciones-entrar" style="display: flex; margin-top: 12px; gap: 10px; flex-direction: column; align-items: center;">
-  
+<div style="margin-top: 22px; padding-top: 14px; border-top: 1px solid #30363d; display: flex; flex-direction: column; gap: 10px; align-items: center;">
+  <span style="font-size: 11px; color: #8696a0;">
+    ¿Ya tienes cuenta y cambiaste de equipo o borraste datos? Recupera aquí:
+  </span>
 
+  <button type="button" onclick="entrarConGoogleAuth()"
+      style="width: 85%; padding: 12px; background: #202732; color: #ffffff; border: 1px solid #ffd700; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer;">
+    Continuar con Google
+  </button>
+
+  <button type="button" onclick="entrarConCorreoAuth()"
+      style="width: 85%; padding: 12px; background: #202732; color: #ffffff; border: 1px solid #ffd700; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer;">
+    Entrar con correo y clave
+  </button>
 
   <button type="button" onclick="recuperarClaveConAuth()"
-      style="background: transparent; border: none; color: #8696a0; font-size: 12px; text-decoration: underline; cursor: pointer; margin-top: 4px;">
-      ¿Nueva Contraseña? 
+      style="background: transparent; border: none; color: #8696a0; font-size: 12px; text-decoration: underline; cursor: pointer; margin-top: 2px;">
+    ¿Olvidaste tu clave?
   </button>
-<button type="button" onclick="entrarConCorreoAuth()"
-      style="width: 85%; padding: 12px; background: #202732; color: #ffffff; border: 1px solid #ffd700; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer;">
-    Correo y Clave Para Recuperar Cuenta 
-</button>
-  <button type="button" onclick="entrarConGoogleAuth()"
-    style="width: 85%; padding: 12px; background: #202732; color: #ffffff; border: 1px solid #ffd700; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer;">
-    Google Para Recuperar Cuenta
-  </button>
+
   
 </div>
  </div>
