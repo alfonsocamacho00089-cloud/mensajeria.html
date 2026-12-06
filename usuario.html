@@ -1309,40 +1309,7 @@ button#btn-enviar:active {
 
 
            <h3 style="color: #ffd700; margin-bottom: 20px;">Registro</h3>
-        
-     
-     
-        <input type="text" id="reg-nombre" placeholder="Usuario" 
-            onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';" 
-            onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
-             style="width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
-        
-        <input type="email" id="reg-correo" placeholder="Correo electrónico (para recuperar cuenta)"
-  onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';"
-  onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
-  style="display: none; width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
-
-<input type="password" id="reg-password" placeholder="Contraseña (mín. 6 caracteres)"
-  onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';"
-  onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
-  style="display: none; width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
-            
-
-           
-            
-            
-            
-            <button onclick="ejecutarRegistroCompleto()" 
-            style="width: 100%; padding: 15px; background: #ffd700; border: none; border-radius: 25px; font-weight: bold; color: #000; cursor: pointer; font-size: 16px; margin-bottom: 20px; text-transform: uppercase; box-shadow: 0 0 5px #ffd700;">
-            CREAR MI CUENTA 
-        </button>
-
-<!-- Texto informativo arriba -->
-<p style="font-size: 14px; color: #ffd700; margin-bottom: 10px; font-family: sans-serif;">
-   ¿Ya tienes tu usurio?
-</p>
-
-<!-- Botón de acción abajo -->
+        <!-- Botón de acción abajo -->
 <button type="button" onclick="recuperarCuentaConID()"
     style="width: 25%; padding: 15px; background: #ffd700; border: none; border-radius: 10px; color: #000; cursor: pointer; font-size: 12px; font-weight: bold; text-transform: uppercase; box-shadow: 0 0 5px #ffd700;">
    Entrar
@@ -1372,6 +1339,39 @@ button#btn-enviar:active {
     ¿Olvidaste tu contraseña?
   </button>
 </div>
+     <input type="email" id="reg-correo" placeholder="Correo electrónico (para recuperar cuenta)"
+  onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';"
+  onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
+  style="width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
+
+<input type="password" id="reg-password" placeholder="Contraseña (mín. 6 caracteres)"
+  onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';"
+  onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
+  style="width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
+
+            
+     
+        <input type="text" id="reg-nombre" placeholder="Usuario" 
+            onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';" 
+            onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
+             style="display: none; width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
+        
+        
+           
+            
+            
+            
+            <button onclick="ejecutarRegistroCompleto()" 
+            style=" display: none; width: 100%; padding: 15px; background: #ffd700; border: none; border-radius: 25px; font-weight: bold; color: #000; cursor: pointer; font-size: 16px; margin-bottom: 20px; text-transform: uppercase; box-shadow: 0 0 5px #ffd700;">
+            CREAR MI CUENTA 
+        </button>
+
+<!-- Texto informativo arriba -->
+<p style="font-size: 14px; color: #ffd700; margin-bottom: 10px; font-family: sans-serif;">
+   ¿BIENBENIDOS?
+</p>
+
+
  </div>
  </div>
  
