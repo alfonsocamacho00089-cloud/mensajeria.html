@@ -1477,132 +1477,98 @@ async function abrirGeneradorAdminConClave() {
   }
   }
 
-async function generarLote10Tarjetas() {
-  const miID = String(localStorage.getItem('mi_dropis_id') || '').trim();
-  if (!miID || typeof db === 'undefined') {
-    return alert('Acceso restringido.');
+function generarIdEstiloApp() {
+  const hash = Math.random().toString(36).substring(2, 7).toUpperCase();
+  return Math.random().toString(36).substring(2, 9) + hash;
+}
+
+async function generarLote10Tarjetas(cantidadManual) {
+  if (typeof db === 'undefined') {
+    return alert('Base de datos no disponible.');
   }
 
-  const claveIngresada = prompt('Confirma tu clave de administrador para generar los 100 ID y QR:');
-  if (!claveIngresada) {
-    return alert('Operación cancelada.');
+  const inputEl = document.getElementById('input-cantidad-tarjetas');
+  const valorCrudo = cantidadManual !== undefined
+    ? cantidadManual
+    : (inputEl && inputEl.value ? inputEl.value : 10);
+
+  const cantidad = parseInt(valorCrudo, 10);
+
+  if (isNaN(cantidad) || cantidad < 1 || cantidad > 500) {
+    return alert('Ingresa una cantidad válida entre 1 y 500.');
+  }
+
+  const loteId = 'LOTE_' + Date.now();
+  const updates = {};
+  const listaTarjetas = [];
+
+  for (let i = 1; i <= cantidad; i++) {
+    const idTarjeta = generarIdEstiloApp();
+
+    const registro = {
+      id: idTarjeta,
+      id_sistema: idTarjeta,
+      correlativo: i,
+      loteId: loteId,
+      rol: 'usuario',
+      estado: 'precreada',
+      vinculada: false,
+      saldo: 0,
+      qrPayload: idTarjeta,
+      creadoEn: Date.now()
+    };
+
+    listaTarjetas.push(registro);
+    updates[`lote_qr_ids/${loteId}/${idTarjeta}`] = registro;
+    updates[`usuarios/${idTarjeta}`] = {
+      id_sistema: idTarjeta,
+      rol: 'usuario',
+      saldo: 0,
+      loteId: loteId,
+      estado: 'precreada',
+      vinculada: false,
+      creadoEn: Date.now()
+    };
   }
 
   try {
-    const snap = await db.ref('usuarios/' + miID).once('value');
-    const datos = snap.exists() ? snap.val() : null;
-
-    if (!datos || datos.rol !== 'admin' || !datos.adminPinHash) {
-      return alert('Acceso restringido.');
-    }
-
-    const hashIngresado = await hashearPIN(claveIngresada);
-    if (hashIngresado !== datos.adminPinHash) {
-      return alert('Clave de administrador incorrecta.');
-    }
-
-    const idsGenerados = [];
-    for (let i = 1; i <= 10; i++) {
-      const sufijo = Math.random().toString(36).substring(2, 7).toUpperCase();
-      const idGenerado = `YSA-${String(i).padStart(3, '0')}-${sufijo}`;
-      idsGenerados.push(idGenerado);
-
-      await db.ref('lote_qr_ids/' + idGenerado).set({
-        id: idGenerado,
-        qrData: idGenerado,
-        creado_por: miID,
-        creado_en: Date.now()
-      });
-    }
-
-    ultimoLote10IDs = idsGenerados;
-    renderizar10QR(idsGenerados);
-    alert('✅ 10 ID y QR generados.');
+    await db.ref().update(updates);
+    window.__ultimoLote = { loteId, total: listaTarjetas.length, tarjetas: listaTarjetas };
+    alert(`✅ Lote ${loteId}: ${cantidad} registros generados con ID de la app.`);
+    return window.__ultimoLote;
   } catch (err) {
-    console.error('Error al generar los 10 ID y QR:', err);
-    alert('❌ No se pudieron generar los 10 ID y QR.');
+    console.error('Error generando lote:', err);
+    alert('Error al generar los registros.');
   }
 }
 
-function renderizar10QR(listaIDs) {
-  let contenedor = document.getElementById('contenedor-10-qr');
-  if (!contenedor) {
-    contenedor = document.createElement('div');
-    contenedor.id = 'contenedor-10-qr';
-    contenedor.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;padding:12px;background:#161b22;border-radius:12px;margin:12px;';
-    const ancla = document.getElementById('seccion-spaxiocard-integrada') || document.body;
-    ancla.appendChild(contenedor);
-  }
-
-  contenedor.innerHTML = '';
-
-  listaIDs.forEach((idItem) => {
-    const card = document.createElement('div');
-    card.style.cssText = 'background:#202732;border:1px solid rgba(255,215,0,0.35);border-radius:10px;padding:8px;text-align:center;color:#fff;';
-
-    const qrBox = document.createElement('div');
-    qrBox.style.cssText = 'background:#fff;padding:6px;border-radius:8px;display:inline-block;';
-
-    const etiqueta = document.createElement('div');
-    etiqueta.textContent = idItem;
-    etiqueta.style.cssText = 'font-size:10px;font-family:monospace;color:#ffd700;margin-top:6px;word-break:break-all;';
-
-    card.appendChild(qrBox);
-    card.appendChild(etiqueta);
-    contenedor.appendChild(card);
-
-    if (typeof QRCode !== 'undefined') {
-      new QRCode(qrBox, {
-        text: idItem,
-        width: 90,
-        height: 90,
-        colorDark: '#000000',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
-      });
-    }
-  });
-  }
 function descargarLote10JSON() {
-  if (!Array.isArray(ultimoLote10IDs) || ultimoLote10IDs.length === 0) {
-    return alert('Primero genera los 10 ID y QR.');
+  const lote = window.__ultimoLote;
+  if (!lote || !Array.isArray(lote.tarjetas) || !lote.tarjetas.length) {
+    return alert('Primero genera un lote de tarjetas.');
   }
 
-  const payloadJSON = {
-    total: ultimoLote10IDs.length,
-    generado_en: new Date().toISOString(),
-    ids: ultimoLote10IDs
-  };
-
-  const blob = new Blob([JSON.stringify(payloadJSON, null, 2)], {
-    type: 'application/json'
-  });
+  const blob = new Blob([JSON.stringify(lote, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
-
-  const enlace = document.createElement('a');
-  enlace.href = url;
-  enlace.download = `lote_10_qr_ids_${Date.now()}.json`;
-  document.body.appendChild(enlace);
-  enlace.click();
-  document.body.removeChild(enlace);
-
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${lote.loteId}_${lote.total}_tarjetas.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 function enviarLote10PorWhatsApp() {
-  if (!Array.isArray(ultimoLote10IDs) || ultimoLote10IDs.length === 0) {
-    return alert('Primero genera los 10 ID y QR.');
+  const lote = window.__ultimoLote;
+  if (!lote || !Array.isArray(lote.tarjetas) || !lote.tarjetas.length) {
+    return alert('Primero genera un lote de tarjetas.');
   }
 
-  const listaTexto = ultimoLote10IDs
-    .map((id, idx) => `${idx + 1}. ${id}`)
-    .join('\n');
-
-  const mensaje = `🎟️ *Lote de 10 IDs QR YsaPay*\n\n${listaTexto}`;
-  const urlWA = `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
-
-  window.open(urlWA, '_blank', 'noopener,noreferrer');
-  }
+  const resumenIDs = lote.tarjetas.map(t => `${t.correlativo}. ${t.id}`).join('\n');
+  const texto = encodeURIComponent(`Lote ${lote.loteId} (${lote.total} tarjetas):\n\n${resumenIDs}`);
+  window.open(`https://wa.me/?text=${texto}`, '_blank');
+                      }
 function seleccionarRol(rolElegido) {
  const miID = localStorage.getItem('mi_dropis_id') || "SPAXIO-USER";
  
@@ -1813,6 +1779,15 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
             <span>📱</span> <span>Instalar Aplicación (PWA)</span>
         </div>
 <div id="panel-admin-lote-10" style="display: none; padding: 10px 20px; flex-direction: column; gap: 8px;">
+  <input 
+  type="number" 
+  id="input-cantidad-tarjetas" 
+  value="10" 
+  min="1" 
+  max="500" 
+  placeholder="Cantidad (ej. 10)"
+  style="background:#202732; color:#fff; border:1px solid #facc15; padding:10px; border-radius:8px; width:100%; margin-bottom:10px;"
+/>
   <button type="button" id="btn-generar-10-tarjetas" onclick="generarLote10Tarjetas()" style="padding: 10px 14px; background: #ffd700; color: #000; border: none; border-radius: 10px; font-weight: bold; cursor: pointer;">
     🎟️ Generar 10 ID y QR
   </button>
