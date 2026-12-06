@@ -1350,21 +1350,22 @@ button#btn-enviar:active {
 
   
 <div id="panel-opciones-entrar" style="display: flex; margin-top: 12px; gap: 10px; flex-direction: column; align-items: center;">
-  <button type="button" onclick="entrarConCorreoAuth()"
-      style="width: 85%; padding: 12px; background: #ffd700; color: #000; border: none; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer;">
-      Correo y Clave
-  </button>
+  
 
 
   <button type="button" onclick="recuperarClaveConAuth()"
       style="background: transparent; border: none; color: #8696a0; font-size: 12px; text-decoration: underline; cursor: pointer; margin-top: 4px;">
-      ¿Olvidaste tu contraseña? (Enviar enlace)
+      ¿Nueva Contraseña? 
   </button>
-
+<button type="button" onclick="entrarConCorreoAuth()"
+      style="width: 85%; padding: 12px; background: #202732; color: #ffffff; border: 1px solid #ffd700; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer;">
+    Correo y Clave Para Recuperar Cuenta 
+</button>
   <button type="button" onclick="entrarConGoogleAuth()"
     style="width: 85%; padding: 12px; background: #202732; color: #ffffff; border: 1px solid #ffd700; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer;">
-    G Entrar con Google
+    Google Para Recuperar Cuenta
   </button>
+  
 </div>
  </div>
  
