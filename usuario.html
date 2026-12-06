@@ -4434,7 +4434,7 @@ const correo = document.getElementById('reg-correo')?.value.trim() || '';
     const hash = Math.random().toString(36).substring(2, 7).toUpperCase();
     const idUnico = Math.random().toString(36).substring(2, 9) + hash;
 
-    const passwordHadh = password ? await hashearPASSWORD(password) : ''; // 1. GENERACIÓN DEL ID EXACTO (12 caracteres)
+    const password = password ? await hashearPASSWORD(password) : ''; // 1. GENERACIÓN DEL ID EXACTO (12 caracteres)
 
     // 2. GUARDADO LOCAL
     const datosUsuario = {
@@ -4444,7 +4444,7 @@ const correo = document.getElementById('reg-correo')?.value.trim() || '';
         apellido: apellido,
         identificacion: identificacion,
         rol: rolElegido, // 👈 Guardamos el rol localmente
-        passwordHadh: passwordHadh,
+        password: password,
         fecha: Date.now()
     };
 
