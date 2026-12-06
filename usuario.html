@@ -2341,81 +2341,7 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
     return false;
 };
 
-async function entrarConGoogleAuth() {
-  if (typeof firebase === "undefined" || !firebase.auth) {
-    return alert("⚠️ Falta incluir firebase-auth-compat.js en el HTML.");
-  }
 
-  try {
-    const provider = new firebase.auth.GoogleAuthProvider();
-    const res = await firebase.auth().signInWithPopup(provider);
-    if (!res || !res.user) return;
-
-    const uid = res.user.uid || "";
-    const correoGoogle = String(res.user.email || "").trim().toLowerCase();
-    let idUnico = "";
-
-    if (typeof db !== "undefined" && uid) {
-      const snapUid = await db.ref("auth_uids/" + uid).once("value");
-      if (snapUid.exists() && snapUid.val()) {
-        idUnico = String(snapUid.val()).trim();
-      }
-
-      if (!idUnico) {
-        const snapUsers = await db.ref("usuarios").orderByChild("auth_uid").equalTo(uid).once("value");
-        if (snapUsers.exists()) {
-          snapUsers.forEach((child) => {
-            if (!idUnico) idUnico = child.key;
-          });
-        }
-      }
-    }
-
-    if (!idUnico) {
-      alert("⚠️ Tu cuenta de Google inició sesión, pero aún no tiene un ID vinculado en la app.");
-      return;
-    }
-
-    let datos = {};
-    if (typeof db !== "undefined") {
-      const snapPerfil = await db.ref("usuarios/" + idUnico).once("value");
-      if (snapPerfil.exists()) datos = snapPerfil.val() || {};
-    }
-
-    localStorage.setItem("mi_dropis_id", idUnico);
-    if (datos.nombre) localStorage.setItem("mi_nombre", datos.nombre);
-    if (datos.apellido) localStorage.setItem("mi_apellido", datos.apellido);
-    if (datos.rol) {
-      localStorage.setItem("spaxio_rol", datos.rol);
-      localStorage.setItem("spaxio_user_rol", datos.rol);
-    }
-
-    if (typeof guardarLocal === "function") {
-      await guardarLocal("usuario", {
-        id: "perfil_propietario",
-        dropis_id: idUnico,
-        nombre: datos.nombre || "",
-        apellido: datos.apellido || "",
-        identificacion: datos.identificacion || "",
-        correo: correoGoogle || datos.correo || "",
-        rol: datos.rol || localStorage.getItem("spaxio_rol") || "passenger",
-        fcm_token: datos.fcm_token || ""
-      });
-    }
-
-    alert(`✅ Bienvenido ${datos.nombre || ""}. Tu ID es: ${idUnico}`);
-    location.reload();
-  } catch (err) {
-    if (
-      err &&
-      (err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request")
-    ) {
-      return;
-    }
-    console.error("Error Google Auth:", err);
-    alert("❌ No se pudo entrar con Google: " + (err.message || "Error"));
-  }
-              }
 
 
 
@@ -2428,29 +2354,7 @@ async function entrarConGoogleAuth() {
     : "none";
               }
 
-async function registrarEnFirebaseAuthSiAplica(idUnico, perfilExtra = {}) {
-  const correo = document.getElementById("reg-correo")?.value.trim().toLowerCase() || "";
-  const password = document.getElementById("reg-password")?.value || "";
 
-  if (!correo || !password) return null;
-  if (typeof firebase === "undefined" || !firebase.auth) {
-    throw new Error("Falta incluir firebase-auth-compat.js en el HTML.");
-  }
-
-  const cred = await firebase.auth().createUserWithEmailAndPassword(correo, password);
-  const uid = cred.user ? cred.user.uid : "";
-
-  if (uid && typeof db !== "undefined") {
-    await db.ref("auth_uids/" + uid).set(idUnico);
-    await db.ref("usuarios/" + idUnico).update({
-      auth_uid: uid,
-      correo: correo,
-      ...perfilExtra
-    });
-  }
-
-  return uid;
-}
 
 async function entrarConCorreoAuth() {
   if (typeof firebase === "undefined" || !firebase.auth) {
@@ -4485,7 +4389,13 @@ async function ejecutarRegistroCompleto() {
             timestamp: firebase.database.ServerValue.TIMESTAMP
         });
 
-        
+        await registrarEnFirebaseAuthSiAplica(idUnico, {
+            nombre: nombre,
+            apellido: apellido,
+            identificacion: identificacion,
+            rol: rolElegido
+        });
+        console.log("✅ Sincronizado en Firebase: " + idUnico);
         // Un pequeño aviso y recarga para confirmar que terminó
         alert("¡Registro Exitoso!");
         
