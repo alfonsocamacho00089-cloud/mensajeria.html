@@ -2364,107 +2364,10 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
     alert("🚨 ERROR DETECTADO:\n\n" + message + "\n\nArchivo: " + source + "\nLínea: " + lineno);
     return false;
 };
-async function procesarResultadoGoogle(cred) {
-  if (!cred || !cred.user) return false;
 
-  const uid = cred.user.uid;
-  const correoGoogle = (cred.user.email || "").trim().toLowerCase();
 
-  let idUnico = "";
-  const snapUid = await db.ref("auth_uids/" + uid).once("value");
-  if (snapUid.exists()) {
-    idUnico = String(snapUid.val()).trim();
-  }
 
-  if (!idUnico && typeof db !== "undefined") {
-    const snapUsers = await db.ref("usuarios").orderByChild("auth_uid").equalTo(uid).once("value");
-    if (snapUsers.exists()) {
-      snapUsers.forEach((child) => {
-        if (!idUnico) idUnico = child.key;
-      });
-    }
-  }
 
-  if (!idUnico && correoGoogle && typeof db !== "undefined") {
-    const snapMail = await db.ref("usuarios").orderByChild("correo").equalTo(correoGoogle).once("value");
-    if (snapMail.exists()) {
-      snapMail.forEach((child) => {
-        if (!idUnico) idUnico = child.key;
-      });
-    }
-  }
-
-  if (!idUnico) {
-    const idLocal = String(localStorage.getItem("mi_dropis_id") || "").trim();
-    if (idLocal) idUnico = idLocal;
-  }
-
-  if (!idUnico) {
-    alert("⚠️ Tu cuenta de Google inició sesión, pero aún no tiene un ID vinculado en la app.");
-    return false;
-  }
-
-  await db.ref("auth_uids/" + uid).set(idUnico);
-  const updates = { auth_uid: uid };
-  if (correoGoogle) updates.correo = correoGoogle;
-  await db.ref("usuarios/" + idUnico).update(updates);
-
-  const snapPerfil = await db.ref("usuarios/" + idUnico).once("value");
-  const datos = snapPerfil.exists() ? snapPerfil.val() : {};
-
-  localStorage.setItem("mi_dropis_id", idUnico);
-  if (datos.nombre) localStorage.setItem("mi_nombre", datos.nombre);
-  if (datos.apellido) localStorage.setItem("mi_apellido", datos.apellido);
-  if (datos.rol) {
-    localStorage.setItem("spaxio_rol", datos.rol);
-    localStorage.setItem("spaxio_user_rol", datos.rol);
-  }
-
-  if (typeof guardarLocal === "function") {
-    await guardarLocal("usuario", {
-      id: "perfil_propietario",
-      dropis_id: idUnico,
-      nombre: datos.nombre || "",
-      apellido: datos.apellido || "",
-      identificacion: datos.identificacion || "",
-      correo: correoGoogle || datos.correo || "",
-      rol: datos.rol || localStorage.getItem("spaxio_rol") || "passenger",
-      fcm_token: datos.fcm_token || ""
-    });
-  }
-
-  alert(`✅ Bienvenido ${datos.nombre || ""}. Tu ID es: ${idUnico}`);
-  location.reload();
-  return true;
-}
-
-async function entrarConGoogleAuth() {
-  if (typeof firebase === "undefined" || !firebase.auth) {
-    return alert("⚠️ Falta incluir firebase-auth-compat.js en el HTML.");
-  }
-
-  try {
-    const provider = new firebase.auth.GoogleAuthProvider();
-    await firebase.auth().signInWithRedirect(provider);
-  } catch (err) {
-    console.error("Error al iniciar redirección con Google:", err);
-    alert("❌ No se pudo abrir Google: " + (err.message || "Error"));
-  }
-}
-
-// Captura automática al volver de Google en móvil / PWA
-if (typeof firebase !== "undefined" && firebase.auth) {
-  firebase.auth().getRedirectResult()
-    .then((cred) => {
-      if (cred && cred.user) {
-        procesarResultadoGoogle(cred);
-      }
-    })
-    .catch((err) => {
-      console.error("Error al regresar de Google:", err);
-      alert("❌ Error con Google: " + (err.message || "No se completó el acceso"));
-    });
-              }
 
 
               function alternarOpcionesEntrar() {
