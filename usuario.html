@@ -4485,14 +4485,7 @@ async function ejecutarRegistroCompleto() {
             timestamp: firebase.database.ServerValue.TIMESTAMP
         });
 
-        await registrarEnFirebaseAuthSiAplica(idUnico, {
-            nombre: nombre,
-            apellido: apellido,
-            identificacion: identificacion,
-            rol: rolElegido
-        });
-        console.log("✅ Sincronizado en Firebase: " + idUnico);
-
+        
         // Un pequeño aviso y recarga para confirmar que terminó
         alert("¡Registro Exitoso!");
         
