@@ -1343,39 +1343,61 @@ button#btn-enviar:active {
 </p>
 
 <!-- Botón de acción abajo -->
-<button type="button" onclick="recuperarCuentaConID()"
+<button type="button" onclick="alternarOpcionesEntrar()"
     style="width: 25%; padding: 15px; background: #ffd700; border: none; border-radius: 10px; color: #000; cursor: pointer; font-size: 12px; font-weight: bold; text-transform: uppercase; box-shadow: 0 0 5px #ffd700;">
    Entrar
 </button>
 
-  
-<!-- Texto clicable (no parece botón) que abre/oculta las opciones -->
-<button type="button" onclick="alternarOpcionesEntrar()"
-    style="background: transparent; border: none; color: #8696a0; font-size: 12px; line-height: 1.4; cursor: pointer; margin-top: 18px; padding: 6px; text-decoration: underline;">
-  Haz clic aquí si ya tienes cuenta y cambiaste o perdiste la información en tu TLF
-</button>
-
-<!-- Panel oculto por defecto que se despliega al tocar el texto -->
-<div id="panel-opciones-entrar" style="display: none; margin-top: 10px; gap: 10px; flex-direction: column; align-items: center;">
-  <button type="button" onclick="entrarConGoogleAuth()"
-      style="width: 85%; padding: 12px; background: #202732; color: #ffffff; border: 1px solid #ffd700; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer;">
-    Continuar con Google
+<div id="panel-opciones-entrar" style="display: none; margin-top: 12px; gap: 10px; flex-direction: column; align-items: center;">
+  <button type="button" onclick="entrarConCorreoAuth()"
+      style="width: 85%; padding: 12px; background: #ffd700; color: #000; border: none; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer;">
+      Correo y Clave
   </button>
 
-  <button type="button" onclick="entrarConCorreoAuth()"
-      style="width: 85%; padding: 12px; background: #202732; color: #ffffff; border: 1px solid #ffd700; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer;">
-    Entrar con correo y clave
+  <button type="button" onclick="recuperarCuentaConID()"
+      style="width: 85%; padding: 12px; background: #2a2f3a; color: #ffd700; border: 1px solid #ffd700; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer;">
+      ID 
   </button>
 
   <button type="button" onclick="recuperarClaveConAuth()"
-      style="background: transparent; border: none; color: #8696a0; font-size: 12px; text-decoration: underline; cursor: pointer; margin-top: 2px;">
-    ¿Olvidaste tu contraseña?
+      style="background: transparent; border: none; color: #8696a0; font-size: 12px; text-decoration: underline; cursor: pointer; margin-top: 4px;">
+      ¿Olvidaste tu contraseña? (Enviar enlace)
+  </button>
+
+  <button type="button" onclick="entrarConGoogleAuth()"
+    style="width: 85%; padding: 12px; background: #202732; color: #ffffff; border: 1px solid #ffd700; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer;">
+    G Entrar con Google
   </button>
 </div>
+    </div>
  </div>
  
 
+<!-- ============================================================== -->
+<!-- PANTALLA / MODAL DE SELECCIÓN DE ROL (POST-REGISTRO) -->
+<!-- ============================================================== -->
+<div id="modal-seleccion-rol" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100dvh; background: rgba(11, 20, 26, 0.95); background-image: linear-gradient(rgba(11, 20, 26, 0.9), rgba(11, 20, 26, 0.9)), url('./assets/logo.webp'); background-size: cover; background-position: center; z-index: 99999; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; text-align: center;">
+    
+    <div style="background: rgba(32, 44, 51, 0.85); border: 2px solid #ffd700; border-radius: 20px; padding: 30px; max-width: 380px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.8);">
+        
+        <h2 style="color: #ffd700; margin-top: 0; font-size: 22px; text-transform: uppercase; letter-spacing: 1px;">YsaPay</h2>
+        <p style="color: #8696a0; font-size: 13px; margin-bottom: 25px;">Elige tu perfil principal para configurar tu espacio:</p>
+        
 
+        <!-- Botón Usuario / Pasajero -->
+<button onclick="seleccionarRol('passenger')" style="width: 100%; padding: 14px; background: rgba(255,215,0,0.1); color: #ffd700; border: 1px solid #ffd700; border-radius: 12px; font-weight: bold; font-size: 15px; cursor: pointer; margin-bottom: 20px;">
+    👤 Soy Usuario / Pasajero / Vendedor
+</button>
+
+<!-- Botón Comerciante -->
+<button onclick="seleccionarRol('merchant')" style="width: 100%; padding: 14px; background: rgba(255,215,0,0.1); color: #ffd700; border: 1px solid #ffd700; border-radius: 12px; font-weight: bold; font-size: 15px; cursor: pointer; margin-bottom: 20px;">
+    🏬 Soy Comerciante
+</button>
+
+<!-- Botón Conductor (Driver) -->
+<button onclick="seleccionarRol('driver')" style="width: 100%; padding: 14px; background: linear-gradient(135deg, #FFD700 0%, #B8860B 100%); color: #000; border: none; border-radius: 12px; font-weight: bold; font-size: 15px; cursor: pointer; margin-bottom: 12px; box-shadow: 0 4px 15px rgba(255,215,0,0.3);">
+    🚖 Soy Driver (Taxi/Deliverys)
+</button>
 
       
         
@@ -1391,7 +1413,9 @@ button#btn-enviar:active {
             <i class="fas fa-search-dollar"></i> Pagos / Creditos
 
           </a>--->
+        </div>
 
+    </div>
 
 
 <script>
@@ -2348,39 +2372,29 @@ async function entrarConGoogleAuth() {
 
   try {
     const provider = new firebase.auth.GoogleAuthProvider();
-    const res = await firebase.auth().signInWithPopup(provider);
-    if (!res || !res.user) return;
+    const cred = await firebase.auth().signInWithPopup(provider);
+    const uid = cred.user?.uid;
+    const correoGoogle = (cred.user?.email || "").trim().toLowerCase();
+    if (!uid) throw new Error("No se obtuvo el usuario de Google.");
 
-    const uid = res.user.uid || "";
-    const correoGoogle = String(res.user.email || "").trim().toLowerCase();
-    let idUnico = "";
+    const snapUid = await db.ref("auth_uids/" + uid).once("value");
+    let idUnico = snapUid.exists() ? String(snapUid.val()).trim() : "";
 
-    if (typeof db !== "undefined" && uid) {
-      const snapUid = await db.ref("auth_uids/" + uid).once("value");
-      if (snapUid.exists() && snapUid.val()) {
-        idUnico = String(snapUid.val()).trim();
-      }
-
-      if (!idUnico) {
-        const snapUsers = await db.ref("usuarios").orderByChild("auth_uid").equalTo(uid).once("value");
-        if (snapUsers.exists()) {
-          snapUsers.forEach((child) => {
-            if (!idUnico) idUnico = child.key;
-          });
-        }
+    if (!idUnico && typeof db !== "undefined") {
+      const snapUsers = await db.ref("usuarios").orderByChild("auth_uid").equalTo(uid).once("value");
+      if (snapUsers.exists()) {
+        snapUsers.forEach((child) => {
+          idUnico = child.key;
+        });
       }
     }
 
     if (!idUnico) {
-      alert("⚠️ Tu cuenta de Google inició sesión, pero aún no tiene un ID vinculado en la app.");
-      return;
+      return alert("⚠️ Tu cuenta de Google inició sesión, pero aún no tiene un ID vinculado en la app.");
     }
 
-    let datos = {};
-    if (typeof db !== "undefined") {
-      const snapPerfil = await db.ref("usuarios/" + idUnico).once("value");
-      if (snapPerfil.exists()) datos = snapPerfil.val() || {};
-    }
+    const snapPerfil = await db.ref("usuarios/" + idUnico).once("value");
+    const datos = snapPerfil.exists() ? snapPerfil.val() : {};
 
     localStorage.setItem("mi_dropis_id", idUnico);
     if (datos.nombre) localStorage.setItem("mi_nombre", datos.nombre);
@@ -2406,18 +2420,10 @@ async function entrarConGoogleAuth() {
     alert(`✅ Bienvenido ${datos.nombre || ""}. Tu ID es: ${idUnico}`);
     location.reload();
   } catch (err) {
-    if (
-      err &&
-      (err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request")
-    ) {
-      return;
-    }
-    console.error("Error Google Auth:", err);
+    console.error("Error al entrar con Google:", err);
     alert("❌ No se pudo entrar con Google: " + (err.message || "Error"));
   }
               }
-
-
 
 
               function alternarOpcionesEntrar() {
@@ -2426,7 +2432,7 @@ async function entrarConGoogleAuth() {
   panel.style.display = (panel.style.display === "none" || panel.style.display === "")
     ? "flex"
     : "none";
-              }
+}
 
 async function registrarEnFirebaseAuthSiAplica(idUnico, perfilExtra = {}) {
   const correo = document.getElementById("reg-correo")?.value.trim().toLowerCase() || "";
@@ -4306,118 +4312,47 @@ async function obtenerTodo(tabla) {
  * Recupera cuenta desde Firebase.
  */
 
-let idRecuperadoPendiente = "";
-
 async function recuperarCuentaConID() {
-  if (typeof db === "undefined") {
-    return alert("⚠️ Base de datos no disponible.");
-  }
+    const idParaRecuperar = prompt("Escribe tu ID Space:");
+    if (!idParaRecuperar) return;
 
-  const idIngresado = (prompt("Escribe tu ID:") || "").trim();
-  if (!idIngresado) return;
+    const pinIngresado = prompt("Escribe tu PIN de seguridad:");
+    if (!pinIngresado) return alert("❌ Debes ingresar tu PIN.");
 
-  try {
-    const snap = await db.ref("usuarios/" + idIngresado).once("value");
-    if (!snap.exists()) {
-      return alert("❌ ID no encontrado.");
-    }
-
-    const datos = snap.val() || {};
-    idRecuperadoPendiente = idIngresado;
-
-    localStorage.setItem("mi_dropis_id", idIngresado);
-    if (datos.nombre) localStorage.setItem("mi_nombre", datos.nombre);
-    if (datos.apellido) localStorage.setItem("mi_apellido", datos.apellido);
-    if (datos.rol) {
-      localStorage.setItem("spaxio_rol", datos.rol);
-      localStorage.setItem("spaxio_user_rol", datos.rol);
-    }
-
-    if (typeof guardarLocal === "function") {
-      await guardarLocal("usuario", {
-        id: "perfil_propietario",
-        dropis_id: idIngresado,
-        nombre: datos.nombre || "",
-        apellido: datos.apellido || "",
-        identificacion: datos.identificacion || "",
-        correo: datos.correo || "",
-        rol: datos.rol || localStorage.getItem("spaxio_rol") || "passenger",
-        fcm_token: datos.fcm_token || ""
-      });
-    }
-
-    // Antes de entrar a la app, mostramos tus campos existentes para generar correo y clave
-    const inputCorreo = document.getElementById("reg-correo");
-    const inputPass = document.getElementById("reg-password");
-    if (inputCorreo) {
-      inputCorreo.style.display = "block";
-      if (datos.correo) inputCorreo.value = datos.correo;
-      inputCorreo.focus();
-    }
-    if (inputPass) {
-      inputPass.style.display = "block";
-      inputPass.value = "";
-    }
-
-    let btnListo = document.getElementById("btn-listo-auth-id");
-    if (!btnListo && inputPass) {
-      btnListo = document.createElement("button");
-      btnListo.id = "btn-listo-auth-id";
-      btnListo.type = "button";
-      btnListo.textContent = "Guardar Correo y Clave y Entrar";
-      btnListo.style.cssText =
-        "width:100%;padding:14px;margin-bottom:15px;background:#ffd700;border:none;border-radius:20px;font-weight:bold;color:#000;cursor:pointer;font-size:14px;";
-      btnListo.onclick = finalizarClaveYCorreoTrasID;
-      inputPass.insertAdjacentElement("afterend", btnListo);
-    }
-
-    alert(`✅ Cuenta recuperada (${idIngresado}). Crea tu clave y correo antes de entrar.`);
-  } catch (err) {
-    console.error("Error al recuperar con ID:", err);
-    alert("❌ No se pudo recuperar la cuenta.");
-  }
-}
-
-async function finalizarClaveYCorreoTrasID() {
-  const idCuenta = String(idRecuperadoPendiente || localStorage.getItem("mi_dropis_id") || "").trim();
-  const correo = (document.getElementById("reg-correo")?.value || "").trim().toLowerCase();
-  const clave = document.getElementById("reg-password")?.value || "";
-
-  if (!idCuenta) return alert("⚠️ Primero recupera tu cuenta con tu ID.");
-  if (!correo || !clave) return alert("❌ Escribe tu correo y tu clave.");
-  if (typeof firebase === "undefined" || !firebase.auth) {
-    return alert("⚠️ Falta Firebase Auth.");
-  }
-
-  try {
-    let cred;
     try {
-      cred = await firebase.auth().createUserWithEmailAndPassword(correo, clave);
-    } catch (err) {
-      if (err.code === "auth/email-already-in-use") {
-        cred = await firebase.auth().signInWithEmailAndPassword(correo, clave);
-      } else {
-        throw err;
-      }
+        const snapshot = await firebase.database().ref('usuarios/' + idParaRecuperar.trim()).once('value');
+        if (!snapshot.exists()) {
+            return alert("❌ ID no encontrado.");
+        }
+
+        const datos = snapshot.val();
+        if (!datos.pinHash || datos.pinHash !== await hashearPIN(pinIngresado)) {
+    return alert("❌ PIN incorrecto. No se puede recuperar la cuenta.");
+ }
+
+        localStorage.setItem('mi_dropis_id', idParaRecuperar.trim());
+        await guardarLocal('usuario', {
+            id: 'perfil_propietario',
+            dropis_id: idParaRecuperar.trim(),
+            nombre: datos.nombre,
+            apellido: datos.apellido,
+            identificacion: datos.identificacion,
+            fcm_token: datos.fcm_token || ''
+        });
+
+        alert(`✅ Bienvenido ${datos.nombre}.`);
+        location.reload();
+    } catch (e) {
+        alert("Error de conexión.");
     }
-
-    const uid = cred.user?.uid;
-    if (!uid) throw new Error("No se obtuvo UID.");
-
-    await db.ref("auth_uids/" + uid).set(idCuenta);
-    await db.ref("usuarios/" + idCuenta).update({
-      auth_uid: uid,
-      correo: correo
-    });
-
-    idRecuperadoPendiente = "";
-    location.reload();
-  } catch (err) {
-    console.error("Error al guardar correo y clave:", err);
-    alert("❌ " + (err.message || "No se pudo completar."));
-  }
 }
-
+async function hashearPIN(pinTexto) {
+  const data = new TextEncoder().encode(String(pinTexto).trim());
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hashBuffer))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+             }
 
              
 async function ejecutarRegistroCompleto() {
