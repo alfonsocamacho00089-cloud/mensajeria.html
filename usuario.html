@@ -1464,11 +1464,14 @@ async function generarLote10Tarjetas(cantidadManual) {
   const listaTarjetas = [];
 
   for (let i = 1; i <= cantidad; i++) {
-    const idTarjeta = generarIdEstiloApp();
+    
+const idTarjeta = generarIdEstiloApp();
+    const claveSecundaria = generarClaveSecundariaTarjeta();
 
     const registro = {
       id: idTarjeta,
       id_sistema: idTarjeta,
+      claveAcceso: claveSecundaria, // 👈 Clave / ID secundario para entrar
       correlativo: i,
       loteId: loteId,
       rol: 'usuario',
@@ -1478,7 +1481,6 @@ async function generarLote10Tarjetas(cantidadManual) {
       qrPayload: idTarjeta,
       creadoEn: Date.now()
     };
-
     listaTarjetas.push(registro);
     updates[`lote_qr_ids/${loteId}/${idTarjeta}`] = registro;
     updates[`usuarios/${idTarjeta}`] = {
@@ -2343,6 +2345,10 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
     return false;
 };
 
+    function generarClaveSecundariaTarjeta() {
+  return Math.random().toString(36).substring(2, 8).toUpperCase();
+              }
+              
 async function entrarConGoogleAuth() {
   if (typeof firebase === "undefined" || !firebase.auth) {
     return alert("⚠️ Falta incluir firebase-auth-compat.js en el HTML.");
@@ -4315,8 +4321,11 @@ async function recuperarCuentaConID() {
     return alert("⚠️ Base de datos no disponible.");
   }
 
-  const idIngresado = (prompt("Escribe tu ID:") || "").trim();
+  const idIngresado = (prompt("Escribe tu ID de tarjeta:") || "").trim();
   if (!idIngresado) return;
+
+  const claveIngresada = (prompt("Escribe la clave / código de tu tarjeta:") || "").trim().toUpperCase();
+  if (!claveIngresada) return alert("❌ Debes escribir la clave de la tarjeta.");
 
   try {
     const snap = await db.ref("usuarios/" + idIngresado).once("value");
@@ -4325,6 +4334,12 @@ async function recuperarCuentaConID() {
     }
 
     const datos = snap.val() || {};
+
+    // Si la tarjeta tiene claveAcceso asignada, exigimos que coincida
+    if (datos.claveAcceso && String(datos.claveAcceso).trim().toUpperCase() !== claveIngresada) {
+      return alert("❌ Clave incorrecta para este ID.");
+    }
+
     idRecuperadoPendiente = idIngresado;
 
     localStorage.setItem("mi_dropis_id", idIngresado);
@@ -4348,7 +4363,6 @@ async function recuperarCuentaConID() {
       });
     }
 
-    // Antes de entrar a la app, mostramos tus campos existentes para generar correo y clave
     const inputCorreo = document.getElementById("reg-correo");
     const inputPass = document.getElementById("reg-password");
     if (inputCorreo) {
@@ -4373,12 +4387,14 @@ async function recuperarCuentaConID() {
       inputPass.insertAdjacentElement("afterend", btnListo);
     }
 
-    alert(`✅ Cuenta recuperada (${idIngresado}). Crea tu clave y correo antes de entrar.`);
+    alert(`✅ Tarjeta validada (${idIngresado}). Ingresa tu correo y crea tu contraseña.`);
   } catch (err) {
     console.error("Error al recuperar con ID:", err);
     alert("❌ No se pudo recuperar la cuenta.");
   }
-}
+              }
+
+
 
 async function finalizarClaveYCorreoTrasID() {
   const idCuenta = String(idRecuperadoPendiente || localStorage.getItem("mi_dropis_id") || "").trim();
