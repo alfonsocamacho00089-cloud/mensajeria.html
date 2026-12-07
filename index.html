@@ -16,155 +16,168 @@
 <script>eruda.init();</script>
     <style>
         * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
 
-        body {
-            font-family: sans-serif;
-            margin: 0;
-            padding: 0;
-            width: 100vw;
-            height: 100vh;
-            background: #ffffff;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+body {
+    font-family: sans-serif;
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100dvh;
+    background: #ffffff;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
 
-        /* Mantenemos tu diseño intacto */
-        .pantalla-roles {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100dvh;
-            background: rgba(11, 20, 26, 0.95);
-            background-image: linear-gradient(rgba(11, 20, 26, 0.9), rgba(11, 20, 26, 0.9)), url('./assets/logo.webp');
-            background-size: cover;
-            background-position: center;
-            z-index: 99999;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            box-sizing: border-box;
-            text-align: center;
-        }
+/* Pantalla de inicio a pantalla completa y tema blanco */
+.pantalla-roles {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    background-color: #ffffff;
+    /* Marca de agua sutil con tu logo sobre fondo blanco */
+    background-image: linear-gradient(rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.94)), url('./assets/logo.webp');
+    background-size: cover;
+    background-position: center;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    overflow-y: auto;
+}
 
-        .tarjeta-roles {
-            background: rgba(32, 44, 51, 0.85);
-            border: 2px solid #ffd700;
-            border-radius: 20px;
-            padding: 30px;
-            max-width: 380px;
-            width: 100%;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-        }
+/* Contenedor sin bordes ni sombras para que ocupe toda la pantalla */
+.tarjeta-roles {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 10px 0;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
 
-        .btn-rol {
-            width: 100%;
-            padding: 14px;
-            background: rgba(255,215,0,0.1);
-            color: #ffd700;
-            border: 1px solid #ffd700;
-            border-radius: 12px;
-            font-weight: bold;
-            font-size: 15px;
-            cursor: pointer;
-            margin-bottom: 20px;
-            transition: transform 0.1s ease, background 0.2s ease;
-        }
+/* Botones de roles estilo claro (igual a tus tarjetas/inputs blancos) */
+.btn-rol {
+    width: 100%;
+    padding: 15px;
+    background: #f4f5f7;
+    color: #111827;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 14px;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    margin-bottom: 14px;
+    transition: transform 0.1s ease, background 0.2s ease, border-color 0.2s ease;
+}
 
-        .btn-rol:active {
-            transform: scale(0.98);
-            background: rgba(255,215,0,0.25);
-        }
+.btn-rol:active {
+    transform: scale(0.98);
+    background: #fef9c3;
+    border-color: #facc15;
+}
 
-        .btn-driver {
-            background: linear-gradient(135deg, #FFD700 0%, #B8860B 100%);
-            color: #000;
-            border: none;
-            margin-bottom: 12px;
-            box-shadow: 0 4px 15px rgba(255,215,0,0.3);
-        }
+/* Botón Driver destacado en amarillo vibrante como en el resto de tu app */
+.btn-driver {
+    background: #facc15;
+    color: #000000;
+    border: none;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(250, 204, 21, 0.35);
+}
 
-        .btn-driver:active {
-            opacity: 0.9;
-        }
+.btn-driver:active {
+    opacity: 0.9;
+    background: #eab308;
+}
 
-        /* Cuadrito de clave de activación */
-        #modalClavePromotor {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.82);
-            z-index: 100000;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
+/* Modal de clave de activación adaptado a modo claro */
+#modalClavePromotor {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 100000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
 
-        .caja-clave-promotor {
-            background: #1b262c;
-            border: 2px solid #ffd700;
-            border-radius: 16px;
-            padding: 22px;
-            width: 100%;
-            max-width: 320px;
-            text-align: center;
-            color: #fff;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.7);
-        }
+.caja-clave-promotor {
+    background: #ffffff;
+    border: 2px solid #facc15;
+    border-radius: 20px;
+    padding: 24px;
+    width: 100%;
+    max-width: 330px;
+    text-align: center;
+    color: #111827;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+}
 
-        .caja-clave-promotor input {
-            width: 100%;
-            padding: 12px;
-            margin: 14px 0 10px;
-            border-radius: 10px;
-            border: 1px solid #ffd700;
-            background: #0b141a;
-            color: #ffd700;
-            font-size: 16px;
-            text-align: center;
-            outline: none;
-        }
+.caja-clave-promotor input {
+    width: 100%;
+    padding: 12px;
+    margin: 14px 0 10px;
+    border-radius: 12px;
+    border: 1.5px solid #d1d5db;
+    background: #f3f4f6;
+    color: #111827;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    outline: none;
+}
 
-        .botones-clave-promotor {
-            display: flex;
-            gap: 10px;
-            margin-top: 10px;
-        }
+.caja-clave-promotor input:focus {
+    border-color: #facc15;
+    background: #ffffff;
+}
 
-        .botones-clave-promotor button {
-            flex: 1;
-            padding: 11px;
-            border-radius: 10px;
-            font-weight: bold;
-            cursor: pointer;
-            border: none;
-        }
+.botones-clave-promotor {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
 
-        #btnConfirmarClave {
-            background: #ffd700;
-            color: #000;
-        }
+.botones-clave-promotor button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+}
 
-        #btnCancelarClave {
-            background: #334155;
-            color: #fff;
-        }
+#btnConfirmarClave {
+    background: #facc15;
+    color: #000000;
+}
 
-        #errorClavePromotor {
-            color: #ff6b6b;
-            font-size: 12px;
-            min-height: 16px;
-            margin-bottom: 4px;
-        }
+#btnCancelarClave {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+#errorClavePromotor {
+    color: #dc2626;
+    font-size: 12px;
+    min-height: 16px;
+    margin-bottom: 4px;
+}
     </style>
 </head>
 <body>
