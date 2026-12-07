@@ -177,7 +177,7 @@ button[style*="green"],
     gap: 5px;
     position: relative; /* Necesario para el fondo */
     
-    background: #2B3139;
+    background: #ffffff;
  
   
     touch-action: pan-y; /* Permite scroll solo de arriba a abajo */
@@ -196,7 +196,7 @@ button[style*="green"],
     height: 100vh;
      
     /* Un degradado radial que simula el centro iluminado y los bordes oscuros de tu referencia */
-    background: radial-gradient(circle at center, #f5f7fb 0%, #2B3139 100%);
+    background: radial-gradient(circle at center, #ffffff 0%, #ffffff 100%);
     background-attachment: fixed;
     
     
@@ -231,24 +231,23 @@ button[style*="green"],
     border: 2px solid rgba(255, 215, 0, 0.0); 
     /* Efecto para que parezca que la foto sigue debajo */
     
-    backdrop-filter: blur(5px); /* Opcional: desenfoca un poco para legibilidad */
-    -webkit-backdrop-filter: blur(5px);
+    
 }
       
  .input-wrapper {
     flex: 1;
     display: flex;
     align-items: center;
-    background: rgba(32, 44, 51, 0.9); /* Fondo gris */
+    background: ffffff;
     border-radius: 25px;
-    padding: 5px 10px;
+    padding: 10px 10px;
     border: 1px; 
     box-shadow: 0 10px 30px rgba(0,0,0,0.5);
  }
      
 .barra-flotante-premium {
     position: fixed !important; /* Se queda anclado a la pantalla física, no al flujo del body */
-     border-top: 1px solid #38404f  !important; 
+     
  bottom: 0;
     left: 0;
     width: 100%;
@@ -261,7 +260,7 @@ button[style*="green"],
     
     /* Efecto para que parezca que la foto sigue debajo */
     
-    background: #2B3139 !important; /* Color gris idéntico al body */
+    background: #ffffff !important;
     
     
   
@@ -280,7 +279,7 @@ button[style*="green"],
    
 /* --- HEADER ESTILO WHATSAPP --- */
 .header { 
-    background: #2B3139; /* Bajamos de 0.9 a 0.7 para que sea más claro */
+    background: #ffffff; /* Bajamos de 0.9 a 0.7 para que sea más claro */
    
     padding: 0 20px;    
     display: flex;
@@ -293,10 +292,7 @@ button[style*="green"],
  
     z-index: 10;
     position: relative;
- /* LA MAGIA DEL CRISTAL */
-    backdrop-filter: blur(5px); 
-    -webkit-backdrop-filter: blur(10px); /* OBLIGATORIO para iPhone y muchos Android */
-    
+ 
 }
 
 
@@ -326,14 +322,13 @@ button[style*="green"],
 }
 
 #nombre-dueño-header {
- background: rgba(26, 26, 26, 0.3); 
+ background:ffffff ; 
     font-size: 16px;
     font-weight: 500;
     margin: 0;
-    color: white;
+    color: black;
     line-height: 1.2;
-     backdrop-filter: blur(5px); 
-    -webkit-backdrop-filter: blur(10px);
+     
 }
     
 .user-status {
@@ -413,7 +408,7 @@ button#btn-enviar:active {
  
 .msg-derecha { 
     align-self: flex-end; 
-    background: linear-gradient(135deg, rgba(0, 92, 75, 0.8) 0%, rgba(0, 77, 64, 0.8) 100%);
+    background: linear-gradient(135deg, rgba(0, 92, 75, 0.1) 0%, rgba(0, 77, 64, 0.1) 100%);
     color: #ffffff; 
 
     border-bottom-right-radius: 15px; 
@@ -422,7 +417,7 @@ button#btn-enviar:active {
 
 .msg-izquierda { 
     align-self: flex-start; 
-    background: rgba(32, 44, 51, 0.6); 
+    background: rgba(32, 44, 51, 0.1); 
     color: #ffffff; 
     border-bottom-left-radius: 20px; 
     
@@ -498,7 +493,7 @@ button#btn-enviar:active {
 }
 
 .modal-content { 
-    background: #2B3139 !important;
+    background: #ffffff !important;
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -655,7 +650,7 @@ button#btn-enviar:active {
 
 /* 1. La plantilla original SE QUEDA OCULTA para que no flote abajo */
 .encriptado-box {
-    background-color: rgba(28, 28, 28, 0.9);
+    background: ffffff;
     border-radius: 10px;
     padding: 12px;
     margin: 70px auto 0px auto;
@@ -997,8 +992,7 @@ button#btn-enviar:active {
     width: 100vw !important; /* Ocupa todo el ancho en móviles para que no quede flotando a medias */
     max-width: 400px !important;
     height: 100dvh !important;
-    background: #2B3139 !important;
-    background-image: linear-gradient(rgba(11, 20, 26, 0.95), rgba(11, 20, 26, 0.95)), url('./assets/logo.webp');
+    background: #ffffff !important;
     background-size: cover;
     background-position: center;
     border-left: 1px;
@@ -1020,7 +1014,7 @@ button#btn-enviar:active {
     width: 100vw !important; /* Ocupa todo el ancho en móviles para que no quede flotando a medias */
     max-width: 400px !important;
     height: 100dvh !important;
-    background: #2B3139 !important;
+    background: #ffffff !important;
     
     background-size: cover;
     background-position: center;
@@ -1062,7 +1056,7 @@ button#btn-enviar:active {
       /* --- PANEL LATERAL PARA LA CALCULADORA (IGUAL QUE CONTACTOS) --- */
 
       /* --- ESTILOS CALCULADORA / DROPISAPP --- */
-        .calc-body { padding: 10px; background: #2B3139; flex: 1; overflow-y: auto; }
+        .calc-body { padding: 10px; background: #ffffff; flex: 1; overflow-y: auto; }
         .top-wrapper { display: flex; justify-content: center; width: 100%; margin-bottom: 15px; }
         .top-box { background-color: rgba(255,255,255,0.08); width: 100%; max-width: 400px; padding: 15px; border-radius: 20px; border: 1px solid rgba(255,215,0,0.2); }
         .input-wrapper-main { width: 100%; position: relative; display: flex; align-items: center; margin-top: 5px; }
@@ -1077,7 +1071,7 @@ button#btn-enviar:active {
         .field-top { width: 100%; position: relative; height: 45px; }
         .field-top input { width: 100%; padding: 8px 8px 8px 35px; border-radius: 25px; border: none; font-weight: bold; font-size: 1em; text-align: center; background-color: #6b8e23; color: white; }
 
-        .container-calc { max-width: 400px; margin: 0 auto; background-color: rgba(26,26,26,0.9); padding: 20px; border-radius: 20px; border: 1px solid rgba(255,215,0,0.2); }
+        .container-calc { max-width: 400px; margin: 0 auto; background-color: ffffff; padding: 20px; border-radius: 20px; border: 1px solid rgba(255,215,0,0.2); }
         .field { margin-bottom: 15px; }
         .field label { display: block; margin-bottom: 5px; font-size: 0.75em; color: #ffd700; font-weight: bold; text-transform: uppercase; }
         .field input { width: 100%; padding: 12px; border-radius: 12px; border: none; text-align: center; font-size: 1.1em; background-color: #fff; color: #000; outline: none; font-weight: bold; }
@@ -1104,7 +1098,7 @@ button#btn-enviar:active {
     width: 100vw !important; 
     max-width: 400px !important;
     height: 100dvh !important;
-    background: #2B3139 !important;
+    background: #ffffff !important;
     
     
     z-index: 60000 !important; 
@@ -1151,13 +1145,12 @@ button#btn-enviar:active {
     align-items: center;
     gap: 15px;
     padding: 15px 20px;
-    color: #fff;
+    color: #2a2f3a;
     text-decoration: none;
     font-size: 15px;
     font-weight: bold;
     border-bottom: 0px;
-    transition: background 0.3s ease;
-    cursor: pointer;
+    transition: background 0.3s ease; cursor: pointer;
 }
 
 .menu-item-link:hover {
@@ -1257,7 +1250,7 @@ button#btn-enviar:active {
 <div class="header" id="chat-header">
     <div class="header-content" onclick="abrirPerfilContacto()" style="cursor: pointer;">
         <button onclick="manejarBotonIdentidad(); event.stopPropagation();" class="btn-back-clean">
-            <span style="display: inline-block; transform: scaleX(-1);">➔</span>
+            <span style="display: inline-block; background: #2a2f3a; transform: scaleX(-1);">➔</span>
         </button>
         <img src="https://via.placeholder.com/40" id="foto-perfil-header" class="foto-perfil">
         
@@ -1300,8 +1293,8 @@ button#btn-enviar:active {
  <div id="aviso-seguridad" class="encriptado-box">
     <p>
         <i class="fas fa-lock"></i> 
-        Las mensajes en este chat están cifrados de extremo a extremo. Solo las personas en este chat pueden leerlos. 
-        <span class="resaltado-oro">Más información.</span>
+        Las mensajes en este chat están cifrados 🔒 de extremo a extremo. Solo las personas en este chat pueden leerlos. 
+        
     </p>
  </div>
 
@@ -1668,12 +1661,12 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
 <div id="modal-qr" class="modal">
     <div class="modal-content" style="display: flex; flex-direction: column; height: 100dvh; position: relative; background-image: linear-gradient(rgba(11, 20, 26, 0.3), rgba(11, 20, 26, 0.3)), url('./assets/logo.webp'); background-size: cover; background-position: center; background-attachment: fixed;">      
    
-     <div id="nombre-dueño-header-lista" style="background: #2B3139; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(15px); color: #ffffff; padding: 1px; font-weight: 350; text-transform: uppercase; text-align: left; border-bottom: opx solid #333; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1001;">
-       <button onclick="toggleMenuHamburguesa()" style="background: transparent; border: none; color: #efece0; font-size: 24px; cursor: pointer; padding: 5px; margin-left: 8px;">
+     <div id="nombre-dueño-header-lista" style="background: #ffffff; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(15px); color: #ffffff; padding: 1px; font-weight: 350; text-transform: uppercase; text-align: left; border-bottom: opx solid #333; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1001;">
+       <button onclick="toggleMenuHamburguesa()" style="background: transparent; border: none; color: #2a2f3a; font-size: 24px; cursor: pointer; padding: 5px; margin-left: 8px;">
     ☰
        </button>
        
-            <span onclick="dispararAccesoAdminOculto()" style="display: inline-flex; align-items: center; gap: 8px; color: #efece0; text-transform: none !important; font-weight: bold; cursor: pointer;">YsaPay</span>
+            <span onclick="dispararAccesoAdminOculto()" style="display: inline-flex; align-items: center; gap: 8px; color: #2a2f3a; text-transform: none !important; font-weight: bold; cursor: pointer;">YsaPay</span>
 
 <div class="btn-nav" 
      id="btn-nav-harvis" 
@@ -1688,8 +1681,7 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
      
          
      
-     <div     <div
- id="seccion-mi-perfil" style="display: none; padding: 15px; background: #2B3139; border-bottom: 1px solid #202732;">
+     <div id="seccion-mi-perfil" style="display: none; padding: 15px; background: #fffff; border-bottom: 1px solid #202732;">
             <!-- Modifica el estilo del div que envuelve los inputs y el botón -->
 <div style="display: flex; flex-direction: column; padding-bottom: 15px; margin-top: auto; align-items: center; width: 100%; text-align: center;">
    
@@ -1839,7 +1831,7 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
 <div id="seccion-panel-taxi-lateral">
 
     <!-- Cabecera del Panel con tu flechita exacta -->
-    <div style="background: #2B3139; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(15px); color: #ffffff; padding: 15px; font-weight: 900; text-transform: uppercase; text-align: left; border-bottom: 1px solid #444; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10;">
+    <div style="background: #ffffff; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(15px); color: #ffffff; padding: 15px; font-weight: 900; text-transform: uppercase; text-align: left;  display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10;">
         <div style="display: flex; align-items: center; gap: 12px;">
             <button onclick="togglePanelTaxiLateral()" style="background: transparent; border: none; color: white; font-size: 20px; cursor: pointer; padding: 0;">
                 <span style="display: inline-block; transform: scaleX(-1);">➔</span>
@@ -1891,7 +1883,7 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
             <div id="carrusel-negocios-gps" style="display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch;">
                 
                 <!-- Negocio 1 -->
-                <div class="tarjeta-negocio-gps" onclick="trazarRutaHaciaNegocio(10.3428692, -67.0362434, 'Space Burger')" style="min-width: 140px; max-width: 140px; background: #1b1b2813; border: 1px solid #444; border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer; transition: transform 0.2s;">
+                <div class="tarjeta-negocio-gps" onclick="trazarRutaHaciaNegocio(10.3428692, -67.0362434, 'Space Burger')" style="min-width: 140px; max-width: 140px; background: #1b1b2813; border: 1px trasparent; border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer; transition: transform 0.2s;">
                     <img src="https://share.google/9aKTQOnE7WQrg3NGu" alt="Space Burger" style="width: 100%; height: 85px; object-fit: cover;">
                     <div style="padding: 8px; text-align: center;">
                         <div style="font-size: 12px; color: #fff; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Space Burger</div>
@@ -1900,16 +1892,16 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
                 </div>
 
                 <!-- Negocio 2 -->
-                <div class="tarjeta-negocio-gps" onclick="trazarRutaHaciaNegocio(10.481, -66.898, 'Café Galaxia')" style="min-width: 140px; max-width: 140px; background: #1b1b2813; border: 1px solid #444; border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer; transition: transform 0.2s;">
+                <div class="tarjeta-negocio-gps" onclick="trazarRutaHaciaNegocio(10.481, -66.898, 'Café Galaxia')" style="min-width: 140px; max-width: 140px; background: #1b1b2813; border: 1px trasparent; border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer; transition: transform 0.2s;">
                     <img src="https://picsum.photos/200/120?random=11" alt="Café Galaxia" style="width: 100%; height: 85px; object-fit: cover;">
                     <div style="padding: 8px; text-align: center;">
                         <div style="font-size: 12px; color: #fff; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Café Galaxia</div>
-                        <div style="font-size: 10px; color: #444; margin-top: 2px;">☕ Toca para ir</div>
+                        <div style="font-size: 10px; color: #ffd700; margin-top: 2px;">☕ Toca para ir</div>
                     </div>
                 </div>
 
                 <!-- Negocio 3 -->
-                <div class="tarjeta-negocio-gps" onclick="trazarRutaHaciaNegocio(10.3428692, -67.0362434, 'Market Express')" style="min-width: 140px; max-width: 140px; background: #1b1b2813; border: 1px solid #444; border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer; transition: transform 0.2s;">
+                <div class="tarjeta-negocio-gps" onclick="trazarRutaHaciaNegocio(10.3428692, -67.0362434, 'Market Express')" style="min-width: 140px; max-width: 140px; background: #1b1b2813; border: 1px trasparent; border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer; transition: transform 0.2s;">
                     <img src="https://picsum.photos/200/120?random=12" alt="Market Express" style="width: 100%; height: 85px; object-fit: cover;">
                     <div style="padding: 8px; text-align: center;">
                         <div style="font-size: 12px; color: #fff; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Market Express</div>
@@ -1918,7 +1910,7 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
                 </div>
 
                 <!-- Negocio 4 -->
-                <div class="tarjeta-negocio-gps" onclick="trazarRutaHaciaNegocio(10.490, -66.890, 'Abasto Tio San')" style="min-width: 140px; max-width: 140px; background: #1b1b2813; border: 1px solid #444; border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer; transition: transform 0.2s;">
+                <div class="tarjeta-negocio-gps" onclick="trazarRutaHaciaNegocio(10.490, -66.890, 'Abasto Tio San')" style="min-width: 140px; max-width: 140px; background: #1b1b2813; border: 1px trasparent; border-radius: 12px; overflow: hidden; flex-shrink: 0; cursor: pointer; transition: transform 0.2s;">
                     <img src="https://picsum.photos/200/120?random=13" alt="Abasto Tio San" style="width: 100%; height: 85px; object-fit: cover;">
                     <div style="padding: 8px; text-align: center;">
                         <div style="font-size: 12px; color: #fff; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Abasto Tio San</div>
@@ -2005,7 +1997,7 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
 
   
                 <!-- Tarjeta Visual --->
-                <div class="tarjeta-space" style="margin-bottom: 20px; text-align: left; padding: 10px; background: #745b08; border: 1px solid #444;  border-radius: 12px; width: 85%;">
+                <div class="tarjeta-space" style="margin-bottom: 20px; text-align: left; padding: 10px; background: #ffffff; border: 1px solid #fff;  border-radius: 12px; width: 85%;">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <span style="font-size: 12px; color: #1d1e23; text-transform: uppercase;">My Cards Prepagada
                         </span> 
@@ -2169,7 +2161,7 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
 <div id="seccion-panel-contactos-lateral">
     <!-- Cabecera del Panel de Contactos con tu Flechita exacta -->
     <div    <div style
-="background: #2B3139 !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(15px); color: #ffffff; padding: 15px; font-weight: 900; text-transform: uppercase; text-align: left; display: flex; justify-content: space-between; align-items: center;">
+="background: #ffffff !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(15px); color: #ffffff; padding: 15px; font-weight: 900; text-transform: uppercase; text-align: left; display: flex; justify-content: space-between; align-items: center;">
         <div style="display: flex; align-items: center; gap: 12px;">
             <!-- Tu flechita reutilizada para cerrar/deslizar -->
             <button onclick="togglePanelContactosLateral()" style="background: transparent; border: none; color: white; font-size: 20px; cursor: pointer; padding: 0;">
@@ -2177,7 +2169,7 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
             </button>
             <span style="color: #ffd700; font-size: 15px;">Space Chat </span>
         </div>
-        <div onclick="abrirModalNuevoContacto()" style="cursor: pointer; color: #ffd700; font-size: 24px; padding: 0 5px;" title="Nuevo Contacto">+</div>
+        
     </div>
 
     
@@ -2212,9 +2204,9 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
 
 
      
- <div id="modal-nuevocontacto" class="modal" style="display: none; align-items: center; justify-content: center; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #2B3139; z-index: 30000;">
+ <div id="modal-nuevocontacto" class="modal" style="display: none; align-items: center; justify-content: center; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #ffffff; z-index: 30000;">
     
-          <div class="modal-cover" style="position: relative; width: 100vw; height: 100vh; padding: 50px 30px 50px 30px; box-sizing: border-box; background: #2B3139; border-radius: 0px; text-align: center; border: 0px solid #333; box-shadow: 0 0 20px rgba(0,0,0,0.5);">                                                
+          <div class="modal-cover" style="position: relative; width: 100vw; height: 100vh; padding: 50px 30px 50px 30px; box-sizing: border-box; background: #ffffff; border-radius: 0px; text-align: center; border: 0px solid #333; box-shadow: 0 0 20px rgba(0,0,0,0.5);">                                                
         
 <div style="display: flex; align-items: center;justify-content: flex-start; margin-left: 20px; gap: 15px; margin-bottom: 20px;">
     
@@ -2229,7 +2221,7 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
         <input type="text" id="nuevo-nombre" placeholder="Nombre" 
             onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';" 
             onblur="this.style.boxShadow='none'; this.style.borderColor='#999';"
-             style="width: 100%; padding: 18px; margin-bottom: 15px; background: #2a2f3a; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
+             style="width: 100%; padding: 18px; margin-bottom: 15px; background: #ffffff; color: white; border: 1px solid #999; border-radius: 8px; box-sizing: border-box; outline: none;">
         
         <input type="text" id="nuevo-apellido-contacto" placeholder="Apellido"
         onfocus="this.style.boxShadow='0 0 5px #ffd700'; this.style.borderColor='#ffd700';" 
@@ -2260,7 +2252,7 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
 <div id="seccion-calculadora-integrada">
     
     <!-- Cabecera del Panel con tu Flechita exacta -->
-    <div style="background: #2B3139 !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(15px); color: #ffffff; padding: 15px; font-weight: 900; text-transform: uppercase; text-align: left; border-bottom: 0px solid #333; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10;">
+    <div style="background: #ffffff !important; color: #ffffff; padding: 15px; font-weight: 900; text-transform: uppercase; text-align: left; border-bottom: 0px solid #333; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10;">
         <div style="display: flex; align-items: center; gap: 12px;">
             <!-- Tu flechita reutilizada para cerrar/deslizar -->
             <button onclick="cerrarCalculadora()" style="background: transparent; border: none; color: white; font-size: 20px; cursor: pointer; padding: 0;">
@@ -2273,7 +2265,7 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
 
     <!-- Contenido interno de la calculadora -->
     <div style="padding: 10px; flex-grow: 1;">
-        <p style="color: #7b838f; margin: 0 0 15px 0; text-align: center; font-size: 11px;">Cálculo de Tasas / BCV / EURO / USDT / P2P Referencial Binance</p>
+        <p style="color: #ffffff; margin: 0 0 15px 0; text-align: center; font-size: 11px;">Cálculo de Tasas / BCV / EURO / USDT / P2P Referencial Binance</p>
 
         <div class="calc-body" style="color: white;">
             <!-- 1. Primero las tarjetas de tasas (P2P, BCV, Euro) -->
@@ -2366,7 +2358,7 @@ const rolGuardado = localStorage.getItem('spaxio_rol');
 
       
 
-<div style="background: rgba(0, 0, 0, 0); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(15px); color: #ffffff; padding: 15px; font-weight: 900; text-transform: uppercase; text-align: left; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10;">
+<div style="background: rgba(0, 0, 0, 0); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(15px); color: #ffffff; padding: 15px; font-weight: 900; text-transform: uppercase; text-align: left; border-bottom: 1px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10;">
     <div style="display: flex; align-items: center; gap: 12px;">
         <!-- Botón para cerrar la agenda -->
         <button onclick="document.getElementById('modal-agenda-completa').style.display='none'" style="background: transparent; border: none; color: white; font-size: 20px; cursor: pointer; padding: 0; display: flex; align-items: center;">
