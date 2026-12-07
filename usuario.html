@@ -77,21 +77,90 @@ body {
     overflow: hidden;
     position: fixed; /* Evita que el navegador desplace toda la pantalla */
 }
-/* 1. Define los colores globales */
+
+       /* === TEMA BLANCO MAESTRO (YSAPAY / YOUSPAXIO) === */
 :root {
-    --bg-principal: #ffffff;
-    --bg-tarjeta: #f0f2f5;
-    --texto-color: #000000;
+  --bg-principal: #ffffff;
+  --bg-secundario: #f3f4f6;
+  --texto-principal: #111827;
+  --texto-secundario: #4b5563;
+  --borde-suave: #e5e7eb;
 }
 
-/* 2. Cuando el teléfono activa modo oscuro, cambia las variables */
-@media (prefers-color-scheme: dark) {
-    :root {
-        --bg-principal: #2B3139; /* El gris oscuro de tu captura */
-        --bg-tarjeta: #2B3139;
-        --texto-color: #ffffff;
-    }
+body,
+html,
+.app-container,
+.modal-cover,
+#modal-registro,
+#modal-perfil,
+#modal-qr,
+#seccion-panel-contactos-lateral,
+#seccion-calculadora-integrada,
+#seccion-panel-taxi-lateral,
+#seccion-menu-hamburguesa {
+  background-color: #ffffff !important;
+  background: #ffffff !important;
+  color: #111827 !important;
 }
+
+/* Tarjetas, contenedores internos y cajas */
+.card,
+.panel,
+.box,
+.tarjeta-saldo,
+.item-lista,
+[style*="background: #161b22"],
+[style*="background:#161b22"],
+[style*="background: #202732"],
+[style*="background:#202732"],
+[style*="background: #2B3139"],
+[style*="background:#2B3139"],
+[style*="background: #2a2f3a"],
+[style*="background:#2a2f3a"] {
+  background-color: #f8fafc !important;
+  background: #f8fafc !important;
+  color: #111827 !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* Inputs de texto, correo y contraseña */
+input,
+select,
+textarea {
+  background-color: #f3f4f6 !important;
+  color: #111827 !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #6b7280 !important;
+}
+
+/* Textos blancos sueltos */
+[style*="color: white"],
+[style*="color:white"],
+[style*="color: #fff"],
+[style*="color:#fff"],
+[style*="color: #ffffff"],
+[style*="color:#ffffff"] {
+  color: #111827 !important;
+}
+
+/* Conservar contraste en botones amarillos y verdes */
+button[style*="#ffd700"],
+.btn-amarillo {
+  background-color: #ffd700 !important;
+  color: #000000 !important;
+  border: 1px solid #eab308 !important;
+}
+
+button[style*="#22c55e"],
+button[style*="#16a34a"],
+button[style*="green"],
+.btn-verde {
+  color: #ffffff !important;
+       }
 
 
     
@@ -4317,43 +4386,123 @@ async function obtenerTodo(tabla) {
 let idRecuperadoPendiente = "";
 
 async function recuperarCuentaConID() {
-    const idParaRecuperar = prompt("Escribe tu ID Space:");
-    if (!idParaRecuperar) return;
+  if (typeof db === "undefined") {
+    return alert("⚠️ Base de datos no disponible.");
+  }
 
-    const pinIngresado = prompt("Escribe tu PIN de seguridad:");
-    if (!pinIngresado) return alert("❌ Debes ingresar tu PIN.");
+  const idIngresado = (prompt("Escribe tu ID de tarjeta:") || "").trim();
+  if (!idIngresado) return;
 
-    try {
-        const snapshot = await firebase.database().ref('usuarios/' + idParaRecuperar.trim()).once('value');
-        if (!snapshot.exists()) {
-            return alert("❌ ID no encontrado.");
-        }
+  const claveIngresada = (prompt("Escribe la clave / código de tu tarjeta:") || "").trim().toUpperCase();
+  if (!claveIngresada) return alert("❌ Debes escribir la clave de la tarjeta.");
 
-        const datos = snapshot.val();
-        if (!datos.pinHash || datos.pinHash !== await hashearPIN(pinIngresado)) {
-    return alert("❌ PIN incorrecto. No se puede recuperar la cuenta.");
- }
-
-        localStorage.setItem('mi_dropis_id', idParaRecuperar.trim());
-        await guardarLocal('usuario', {
-            id: 'perfil_propietario',
-            dropis_id: idParaRecuperar.trim(),
-            nombre: datos.nombre,
-            apellido: datos.apellido,
-            identificacion: datos.identificacion,
-            fcm_token: datos.fcm_token || ''
-        });
-
-        alert(`✅ Bienvenido ${datos.nombre}.`);
-        location.reload();
-    } catch (e) {
-        alert("Error de conexión.");
+  try {
+    const snap = await db.ref("usuarios/" + idIngresado).once("value");
+    if (!snap.exists()) {
+      return alert("❌ ID no encontrado.");
     }
+
+    const datos = snap.val() || {};
+
+    // Si la tarjeta tiene claveAcceso asignada, exigimos que coincida
+    if (datos.claveAcceso && String(datos.claveAcceso).trim().toUpperCase() !== claveIngresada) {
+      return alert("❌ Clave incorrecta para este ID.");
+    }
+
+    idRecuperadoPendiente = idIngresado;
+
+    localStorage.setItem("mi_dropis_id", idIngresado);
+    if (datos.nombre) localStorage.setItem("mi_nombre", datos.nombre);
+    if (datos.apellido) localStorage.setItem("mi_apellido", datos.apellido);
+    if (datos.rol) {
+      localStorage.setItem("spaxio_rol", datos.rol);
+      localStorage.setItem("spaxio_user_rol", datos.rol);
+    }
+
+    if (typeof guardarLocal === "function") {
+      await guardarLocal("usuario", {
+        id: "perfil_propietario",
+        dropis_id: idIngresado,
+        nombre: datos.nombre || "",
+        apellido: datos.apellido || "",
+        identificacion: datos.identificacion || "",
+        correo: datos.correo || "",
+        rol: datos.rol || localStorage.getItem("spaxio_rol") || "passenger",
+        fcm_token: datos.fcm_token || ""
+      });
+    }
+
+    const inputCorreo = document.getElementById("reg-correo");
+    const inputPass = document.getElementById("reg-password");
+    if (inputCorreo) {
+      inputCorreo.style.display = "block";
+      if (datos.correo) inputCorreo.value = datos.correo;
+      inputCorreo.focus();
+    }
+    if (inputPass) {
+      inputPass.style.display = "block";
+      inputPass.value = "";
+    }
+
+    let btnListo = document.getElementById("btn-listo-auth-id");
+    if (!btnListo && inputPass) {
+      btnListo = document.createElement("button");
+      btnListo.id = "btn-listo-auth-id";
+      btnListo.type = "button";
+      btnListo.textContent = "Guardar Correo y Clave y Entrar";
+      btnListo.style.cssText =
+        "width:100%;padding:14px;margin-bottom:15px;background:#ffd700;border:none;border-radius:20px;font-weight:bold;color:#000;cursor:pointer;font-size:14px;";
+      btnListo.onclick = finalizarClaveYCorreoTrasID;
+      inputPass.insertAdjacentElement("afterend", btnListo);
+    }
+
+    alert(`✅ Tarjeta validada (${idIngresado}). Ingresa tu correo y crea tu contraseña.`);
+  } catch (err) {
+    console.error("Error al recuperar con ID:", err);
+    alert("❌ No se pudo recuperar la cuenta.");
+  }
               }
 
+async function finalizarClaveYCorreoTrasID() {
+  const idCuenta = String(idRecuperadoPendiente || localStorage.getItem("mi_dropis_id") || "").trim();
+  const correo = (document.getElementById("reg-correo")?.value || "").trim().toLowerCase();
+  const clave = document.getElementById("reg-password")?.value || "";
 
+  if (!idCuenta) return alert("⚠️ Primero recupera tu cuenta con tu ID.");
+  if (!correo || !clave) return alert("❌ Escribe tu correo y tu clave.");
+  if (typeof firebase === "undefined" || !firebase.auth) {
+    return alert("⚠️ Falta Firebase Auth.");
+  }
 
+  try {
+    let cred;
+    try {
+      cred = await firebase.auth().createUserWithEmailAndPassword(correo, clave);
+    } catch (err) {
+      if (err.code === "auth/email-already-in-use") {
+        cred = await firebase.auth().signInWithEmailAndPassword(correo, clave);
+      } else {
+        throw err;
+      }
+    }
 
+    const uid = cred.user?.uid;
+    if (!uid) throw new Error("No se obtuvo UID.");
+
+    await db.ref("auth_uids/" + uid).set(idCuenta);
+    await db.ref("usuarios/" + idCuenta).update({
+      auth_uid: uid,
+      correo: correo
+    });
+
+    idRecuperadoPendiente = "";
+    location.reload();
+  } catch (err) {
+    console.error("Error al guardar correo y clave:", err);
+    alert("❌ " + (err.message || "No se pudo completar."));
+  }
+}
+  
 async function hashearPIN(pinTexto) {
   const data = new TextEncoder().encode(String(pinTexto).trim());
   const hashBuffer = await crypto.subtle.digest('SHA-256', data);
