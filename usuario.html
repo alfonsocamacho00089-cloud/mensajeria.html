@@ -4317,124 +4317,42 @@ async function obtenerTodo(tabla) {
 let idRecuperadoPendiente = "";
 
 async function recuperarCuentaConID() {
-  if (typeof db === "undefined") {
-    return alert("⚠️ Base de datos no disponible.");
-  }
+    const idParaRecuperar = prompt("Escribe tu ID Space:");
+    if (!idParaRecuperar) return;
 
-  const idIngresado = (prompt("Escribe tu ID de tarjeta:") || "").trim();
-  if (!idIngresado) return;
+    const pinIngresado = prompt("Escribe tu PIN de seguridad:");
+    if (!pinIngresado) return alert("❌ Debes ingresar tu PIN.");
 
-  const claveIngresada = (prompt("Escribe la clave / código de tu tarjeta:") || "").trim().toUpperCase();
-  if (!claveIngresada) return alert("❌ Debes escribir la clave de la tarjeta.");
+    try {
+        const snapshot = await firebase.database().ref('usuarios/' + idParaRecuperar.trim()).once('value');
+        if (!snapshot.exists()) {
+            return alert("❌ ID no encontrado.");
+        }
 
-  try {
-    const snap = await db.ref("usuarios/" + idIngresado).once("value");
-    if (!snap.exists()) {
-      return alert("❌ ID no encontrado.");
+        const datos = snapshot.val();
+        if (!datos.pinHash || datos.pinHash !== await hashearPIN(pinIngresado)) {
+    return alert("❌ PIN incorrecto. No se puede recuperar la cuenta.");
+ }
+
+        localStorage.setItem('mi_dropis_id', idParaRecuperar.trim());
+        await guardarLocal('usuario', {
+            id: 'perfil_propietario',
+            dropis_id: idParaRecuperar.trim(),
+            nombre: datos.nombre,
+            apellido: datos.apellido,
+            identificacion: datos.identificacion,
+            fcm_token: datos.fcm_token || ''
+        });
+
+        alert(`✅ Bienvenido ${datos.nombre}.`);
+        location.reload();
+    } catch (e) {
+        alert("Error de conexión.");
     }
-
-    const datos = snap.val() || {};
-
-    // Si la tarjeta tiene claveAcceso asignada, exigimos que coincida
-    if (datos.claveAcceso && String(datos.claveAcceso).trim().toUpperCase() !== claveIngresada) {
-      return alert("❌ Clave incorrecta para este ID.");
-    }
-
-    idRecuperadoPendiente = idIngresado;
-
-    localStorage.setItem("mi_dropis_id", idIngresado);
-    if (datos.nombre) localStorage.setItem("mi_nombre", datos.nombre);
-    if (datos.apellido) localStorage.setItem("mi_apellido", datos.apellido);
-    if (datos.rol) {
-      localStorage.setItem("spaxio_rol", datos.rol);
-      localStorage.setItem("spaxio_user_rol", datos.rol);
-    }
-
-    if (typeof guardarLocal === "function") {
-      await guardarLocal("usuario", {
-        id: "perfil_propietario",
-        dropis_id: idIngresado,
-        nombre: datos.nombre || "",
-        apellido: datos.apellido || "",
-        identificacion: datos.identificacion || "",
-        correo: datos.correo || "",
-        rol: datos.rol || localStorage.getItem("spaxio_rol") || "passenger",
-        fcm_token: datos.fcm_token || ""
-      });
-    }
-
-    const inputCorreo = document.getElementById("reg-correo");
-    const inputPass = document.getElementById("reg-password");
-    if (inputCorreo) {
-      inputCorreo.style.display = "block";
-      if (datos.correo) inputCorreo.value = datos.correo;
-      inputCorreo.focus();
-    }
-    if (inputPass) {
-      inputPass.style.display = "block";
-      inputPass.value = "";
-    }
-
-    let btnListo = document.getElementById("btn-listo-auth-id");
-    if (!btnListo && inputPass) {
-      btnListo = document.createElement("button");
-      btnListo.id = "btn-listo-auth-id";
-      btnListo.type = "button";
-      btnListo.textContent = "Guardar Correo y Clave y Entrar";
-      btnListo.style.cssText =
-        "width:100%;padding:14px;margin-bottom:15px;background:#ffd700;border:none;border-radius:20px;font-weight:bold;color:#000;cursor:pointer;font-size:14px;";
-      btnListo.onclick = finalizarClaveYCorreoTrasID;
-      inputPass.insertAdjacentElement("afterend", btnListo);
-    }
-
-    alert(`✅ Tarjeta validada (${idIngresado}). Ingresa tu correo y crea tu contraseña.`);
-  } catch (err) {
-    console.error("Error al recuperar con ID:", err);
-    alert("❌ No se pudo recuperar la cuenta.");
-  }
               }
 
 
 
-async function finalizarClaveYCorreoTrasID() {
-  const idCuenta = String(idRecuperadoPendiente || localStorage.getItem("mi_dropis_id") || "").trim();
-  const correo = (document.getElementById("reg-correo")?.value || "").trim().toLowerCase();
-  const clave = document.getElementById("reg-password")?.value || "";
-
-  if (!idCuenta) return alert("⚠️ Primero recupera tu cuenta con tu ID.");
-  if (!correo || !clave) return alert("❌ Escribe tu correo y tu clave.");
-  if (typeof firebase === "undefined" || !firebase.auth) {
-    return alert("⚠️ Falta Firebase Auth.");
-  }
-
-  try {
-    let cred;
-    try {
-      cred = await firebase.auth().createUserWithEmailAndPassword(correo, clave);
-    } catch (err) {
-      if (err.code === "auth/email-already-in-use") {
-        cred = await firebase.auth().signInWithEmailAndPassword(correo, clave);
-      } else {
-        throw err;
-      }
-    }
-
-    const uid = cred.user?.uid;
-    if (!uid) throw new Error("No se obtuvo UID.");
-
-    await db.ref("auth_uids/" + uid).set(idCuenta);
-    await db.ref("usuarios/" + idCuenta).update({
-      auth_uid: uid,
-      correo: correo
-    });
-
-    idRecuperadoPendiente = "";
-    location.reload();
-  } catch (err) {
-    console.error("Error al guardar correo y clave:", err);
-    alert("❌ " + (err.message || "No se pudo completar."));
-  }
-}
 
 async function hashearPIN(pinTexto) {
   const data = new TextEncoder().encode(String(pinTexto).trim());
