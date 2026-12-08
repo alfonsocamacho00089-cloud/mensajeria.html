@@ -3647,7 +3647,9 @@ function aplicarFotoCapa(id, src) {
  
 // Reemplaza el bloque final por este:
 
-     window.onload = async () => {
+     
+            window.onload = async () => {
+    // 1. Ocultar pantalla de carga rápido
     const splash = document.getElementById('pantalla-carga');
     if (splash) {
         setTimeout(() => {
@@ -3658,88 +3660,83 @@ function aplicarFotoCapa(id, src) {
         }, 100);
     }
 
-    const id = localStorage.getItem('mi_dropis_id');
-    const configTema = await obtenerLocal('usuario', 'ajustes_tema');
-    if (configTema && configTema.urlFondo) {
-        document.body.style.backgroundImage = `url('${configTema.urlFondo}')`;
-        document.body.style.backgroundSize = "cover";
+    // 2. Aplicar fondo/tema guardado si existe
+    try {
+        if (typeof obtenerLocal === 'function') {
+            const configTema = await obtenerLocal('usuario', 'ajustes_tema');
+            if (configTema && configTema.urlFondo) {
+                document.body.style.backgroundImage = `url('${configTema.urlFondo}')`;
+                document.body.style.backgroundSize = "cover";
+            }
+        }
+    } catch (e) {
+        console.warn("No se pudo cargar el tema local:", e);
     }
 
-    const flowLocalRaw = await obtenerItemsSpaxioFlowLocal();
-        const flowLocal = Array.isArray(flowLocalRaw) ? flowLocalRaw.slice(0, 20) : [];
-        if (flowLocal.length > 0 && typeof renderizarMiniaturasSpaxioFlow === "function") {
-            renderizarMiniaturasSpaxioFlow(flowLocal);
-        }
-
-        const instaLocalRaw = await obtenerPostsInstanewLocal();
-        const instaLocal = Array.isArray(instaLocalRaw) ? instaLocalRaw.slice(0, 20) : [];
-        if (instaLocal.length > 0 && typeof renderizarSpaxioFlowStories === "function") {
-            renderizarSpaxioFlowStories(instaLocal);
-        }
-
+    // 3. Sincronización social general (sin Espacio Flow)
+    try {
         if (navigator.onLine && typeof sincronizarSocialSiHayRed === "function") {
             await sincronizarSocialSiHayRed();
-             }
+        }
+    } catch (e) {
+        console.warn("Error al sincronizar red:", e);
+    }
 
-    if (id) {
-        const miPerfil = await obtenerLocal('perfiles', id);
-        if (miPerfil && miPerfil.foto) {
-            const headerFoto = document.getElementById('foto-perfil-header');
-            if (headerFoto) headerFoto.src = miPerfil.foto;
+    // 4. Obtener ID o asignar uno invitado automático para entrar directo
+    let id = localStorage.getItem('mi_dropis_id');
+    if (!id) {
+        id = 'invitado_' + Date.now();
+        localStorage.setItem('mi_dropis_id', id);
+    }
 
-            localStorage.setItem('spaxio_mi_foto_oficial', miPerfil.foto);
+    // Asegurar que el modal de registro permanezca oculto
+    const modalRegistro = document.getElementById('modal-registro');
+    if (modalRegistro) {
+        modalRegistro.style.display = 'none';
+    }
 
-            const imgStory = document.getElementById('story-mi-foto-perfil');
-            if (imgStory) imgStory.src = miPerfil.foto;
+    // 5. Cargar perfil local y remoto si aplica
+    try {
+        if (typeof obtenerLocal === 'function') {
+            const miPerfil = await obtenerLocal('perfiles', id);
+            if (miPerfil && miPerfil.foto) {
+                const headerFoto = document.getElementById('foto-perfil-header');
+                if (headerFoto) headerFoto.src = miPerfil.foto;
+
+                localStorage.setItem('spaxio_mi_foto_oficial', miPerfil.foto);
+
+                const imgStory = document.getElementById('story-mi-foto-perfil');
+                if (imgStory) imgStory.src = miPerfil.foto;
+            }
         }
 
-        if (navigator.onLine) {
+        if (navigator.onLine && typeof db !== 'undefined' && db?.ref) {
             db.ref('usuarios/' + id).once('value').then(snapshot => {
                 const data = snapshot.val();
-                if (data && data.foto) {
-                    guardarLocal('perfiles', { id: id, foto: data.foto, nombre: data.nombre });
+                if (data && data.foto && typeof guardarLocal === 'function') {
+                    guardarLocal('perfiles', {
+                        id: id,
+                        foto: data.foto,
+                        nombre: data.nombre || 'Usuario'
+                    });
                 }
             }).catch(() => {});
-
-            if (typeof activarAntena === "function") activarAntena();
-
-             }
-
-        togglePanelTaxiLateral();
-        manejarBotonIdentidad();
-
-        if (typeof iniciarRealtimeSpaxioFlow === 'function') iniciarRealtimeSpaxioFlow("26fmetp4Q4WJ");
-        if (typeof iniciarRealtimeInstanew === 'function') iniciarRealtimeInstanew("26fmetp4Q4WJ");
-    } else {
-        const modalRegistro = document.getElementById('modal-registro');
-        if (modalRegistro) modalRegistro.style.display = 'flex';
-
-        if ('Notification' in window) {
-            Notification.requestPermission().then(permiso => {
-                console.log("📡 H.A.R.V.I.S.: Respuesta del usuario para notificaciones:", permiso);
-
-                if (permiso === 'granted') {
-                    console.log("✅ ¡Permiso concedido! Generando token de enganche...");
-
-                    if (typeof messaging !== 'undefined') {
-                        messaging.getToken({ vapidKey: 'TU_LLAVE_PUBLICA_VAPID_DE_FIREBASE' })
-                        .then((tokenActual) => {
-                            if (tokenActual) {
-                                console.log("🔑 Token generado con éxito:", tokenActual);
-                                localStorage.setItem('mi_token_push', tokenActual);
-                                window.tokenTemporalPush = tokenActual;
-                            } else {
-                                console.log('❌ No se pudo obtener el token de notificación.');
-                            }
-                        }).catch((err) => {
-                            console.error('❌ Error al recuperar token FCM:', err);
-                        });
-                    }
-                }
-            });
         }
+    } catch (e) {
+        console.warn("Error cargando perfil:", e);
     }
-};          
+
+    // 6. Activar módulos restantes de forma segura
+    if (navigator.onLine && typeof activarAntena === "function") {
+        activarAntena();
+    }
+    if (typeof togglePanelTaxiLateral === "function") {
+        togglePanelTaxiLateral();
+    }
+    if (typeof manejarBotonIdentidad === "function") {
+        manejarBotonIdentidad();
+    }
+};
  
              // <--- ¡AQUÍ ESTÁ! Esta es la llave y el paréntesis que faltaban para cerrar el onload
 document.addEventListener("DOMContentLoaded", function() {
