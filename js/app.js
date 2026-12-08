@@ -11,9 +11,9 @@ const DB_VERSION = 16;
 
 
 let listenerActivo = null; // Para control de antena
-const CACHE_NAME = 'ysapay-offline-v20';
-const FEED_CACHE_NAME = 'ysapay-feed-v20';
-const MEDIA_CACHE_NAME = 'ysapay-media-v20';
+const CACHE_NAME = 'ysapay-offline-v21';
+const FEED_CACHE_NAME = 'ysapay-feed-v21';
+const MEDIA_CACHE_NAME = 'ysapay-media-v21';
 
 const urlsToCache = [
   './',
@@ -26,7 +26,7 @@ const urlsToCache = [
   './ysapayp2p.html',
   './drive.html',
   './manifest.json',
-  './assets/imagen-logos-nuevos.png'
+  './assets/icon-512.png'
 ];
 
 const MEDIA_EXTENSIONS = /\.(jpg|jpeg|png|webp|gif|avif|mp4|webm|mov|m4v)(\?.*)?$/i;
