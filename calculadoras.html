@@ -1375,7 +1375,13 @@ function seleccionarRol(rolElegido) {
     </div>
 
 
-
+<!-- ÚNICA FUNCIÓN DE TOGGLE PARA ABRIR/CERRAR DESDE TU APP -->
+<script>
+    function toggleP2PPanel() {
+        const panel = document.getElementById('p2pSidePanel');
+        panel.classList.toggle('abierto');
+    }
+</script>
 
   
     
@@ -3721,9 +3727,10 @@ function aplicarFotoCapa(id, src) {
     // 6. Activar módulos restantes de forma segura
     if (navigator.onLine && typeof activarAntena === "function") {
         activarAntena();
+     
     }
-    if (typeof togglePanelTaxiLateral === "function") {
-        togglePanelTaxiLateral();
+    if (typeof toggleP2PPanel === "function") {
+        toggleP2PPanel();
     }
     if (typeof manejarBotonIdentidad === "function") {
         manejarBotonIdentidad();
