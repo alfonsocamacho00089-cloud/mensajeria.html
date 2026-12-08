@@ -201,17 +201,15 @@ body {
         position: relative;
         box-shadow: 0 12px 26px rgba(4, 120, 87, 0.35), inset 0 1px 1px rgba(255,255,255,0.18);
     ">
-        <!-- MONOGRAMA YP ENTRELAZADO CON RELIEVE -->
+        <!-- MONOGRAMA YP ENTRELAZADO LIMPIO -->
         <svg width="84" height="84" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="overflow: visible;">
             <defs>
-                <!-- Degradado Marfil / Blanco Cálido para la Y -->
                 <linearGradient id="gradY" x1="15%" y1="10%" x2="85%" y2="90%">
                     <stop offset="0%" stop-color="#ffffff"/>
                     <stop offset="55%" stop-color="#fefce8"/>
                     <stop offset="100%" stop-color="#fef08a"/>
                 </linearGradient>
 
-                <!-- Degradado Dorado Metálico para la P -->
                 <linearGradient id="gradP" x1="20%" y1="15%" x2="85%" y2="85%">
                     <stop offset="0%" stop-color="#facc15"/>
                     <stop offset="45%" stop-color="#eab308"/>
@@ -219,18 +217,17 @@ body {
                     <stop offset="100%" stop-color="#f59e0b"/>
                 </linearGradient>
 
-                <!-- Sombra realista de profundidad -->
                 <filter id="sombra3D" x="-20%" y="-20%" width="140%" height="140%">
                     <feDropShadow dx="1" dy="4" stdDeviation="3" flood-color="#022c22" flood-opacity="0.45"/>
                 </filter>
             </defs>
 
-            <!-- LETRA P DORADA (VA DETRÁS) -->
+            <!-- LETRA P DORADA (RECORTADA ARRIBA PARA NO ASOMAR EN LA V DE LA Y) -->
             <g filter="url(#sombra3D)">
-                <path d="M44 22H65C79.5 22 89 30.5 89 43.5C89 56.5 79.5 65 65 65H55V83C55 84.7 53.7 86 52 86H40C38.3 86 37 84.7 37 83V25C37 23.3 38.3 22 40 22H44ZM55 35V52H64C70.5 52 74.5 48.8 74.5 43.5C74.5 38.2 70.5 35 64 35H55Z" fill="url(#gradP)"/>
+                <path d="M51 22H65C79.5 22 89 30.5 89 43.5C89 56.5 79.5 65 65 65H55V83C55 84.7 53.7 86 52 86H40C38.3 86 37 84.7 37 83V52L51 22ZM55 35V52H64C70.5 52 74.5 48.8 74.5 43.5C74.5 38.2 70.5 35 64 35H55Z" fill="url(#gradP)"/>
             </g>
 
-            <!-- LETRA Y MARFIL/BLANCA (VA AL FRENTE SUPERPUESTA) -->
+            <!-- LETRA Y MARFIL/BLANCA (AL FRENTE) -->
             <g filter="url(#sombra3D)">
                 <path d="M13 21C11.8 21 11 22.2 11.6 23.3L28 53.5V77C28 78.7 29.3 80 31 80H43C44.7 80 46 78.7 46 77V53.5L62.4 23.3C63 22.2 62.2 21 61 21H48.5C47.4 21 46.4 21.6 45.9 22.6L37 40.5L28.1 22.6C27.6 21.6 26.6 21 25.5 21H13Z" fill="url(#gradY)"/>
             </g>
@@ -238,7 +235,6 @@ body {
     </div>
 
 </div>
-
 <!-- TÍTULO YSAPAY Y SUBTÍTULO YOUGLASS/SPACEAPP -->
 <div style="text-align: center; margin-top: 10px; margin-bottom: 25px;">
         <!-- Título Principal -->
