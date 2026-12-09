@@ -1425,7 +1425,7 @@ function seleccionarRol(rolElegido) {
 
     /* Tus estilos originales adaptados al ámbito del panel */
     #p2pSidePanel * { box-sizing: border-box; }
-    #p2pSidePanel .header-bar { height:40px; background-color:#556b2f; width:100%; display:flex; align-items:center; justify-content: space-between; padding: 0 15px; position:fixed; top:0; z-index:100; }
+    #p2pSidePanel .header-bar { height:40px; background-color:#1a1a1a; width:100%; display:flex; align-items:center; justify-content: space-between; padding: 0 15px; position:fixed; top:0; z-index:100; }
     #p2pSidePanel .brand-title { color:white; font-size:20px; font-weight:bold; text-transform:uppercase; }
     #p2pSidePanel .header-icons-right { display: flex; align-items: center; gap: 20px; }
     #p2pSidePanel .icon-btn { color: white; font-size: 1.3em; cursor: pointer; text-decoration: none; display: flex; align-items: center; }
@@ -1435,23 +1435,34 @@ function seleccionarRol(rolElegido) {
     #p2pSidePanel .tab-link { padding: 15px 10px; color: #888; cursor: pointer; font-size: 0.65em; font-weight: bold; text-transform: uppercase; flex: 1; text-align: center; }
     #p2pSidePanel .tab-link.active { color: white; background: rgba(107, 142, 35, 0.2); border-bottom: 3px solid #6b8e23; }
     
-    #p2pSidePanel .main-content { flex: 1; padding-top: 20px; padding-bottom: 100px; }
-    #p2pSidePanel .top-wrapper { display:flex; justify-content:center; width:100%; margin-bottom: 20px; }
+    #p2pSidePanel .main-content { flex: 1; padding-top: 5px; padding-bottom: 100px; }
+    #p2pSidePanel .top-wrapper { display:flex; justify-content:center; width:100%; margin-bottom: 5px; }
     #p2pSidePanel .top-box { background-color:rgba(255,255,255,0.1); width:90%; max-width:380px; padding:15px; border-radius:24px; }
-    #p2pSidePanel .tasa-usdt { text-align:center; margin-bottom:15px; display: flex; flex-direction: column; align-items: center; }
+    #p2pSidePanel .tasa-usdt { text-align:center; margin-bottom:1px; display: flex; flex-direction: column; align-items: center; }
+
+
+
+  
     #p2pSidePanel .input-wrapper-main { width: 180px; position:relative; display:flex; align-items:center; margin: 0 auto; }
     #p2pSidePanel .input-wrapper { position:relative; display:flex; align-items:center; }
     #p2pSidePanel .input-wrapper input, #p2pSidePanel .input-wrapper-main input { width:100%; padding:10px 10px 10px 40px; border-radius:50px; border:none; background-color:#ffd700; font-weight:bold; font-size:1.1em; color:#000; outline:none; text-align:center; }
     #p2pSidePanel .bs-inside { position:absolute; left:6px; background:#000; color:#fff; font-size:10px; width:26px; height:26px; display:flex; align-items:center; justify-content:center; border-radius:50%; font-weight:bold; z-index:2; }
     
     #p2pSidePanel .bottom-row { display:flex; justify-content:space-between; gap:15px; perspective: 1000px; }
-    #p2pSidePanel .card-wrapper { width: 48%; display: flex; flex-direction: column; background-color: rgba(255, 255, 255, 0.1); align-items: center; cursor: pointer; padding: 5px; border-radius: 15px; transition: 0.3s; }
-    #p2pSidePanel .card-wrapper.selected { background-color: rgba(107, 142, 35, 0.4); border: 1px solid #6b8e23; }
+    #p2pSidePanel .card-wrapper { width: 48%; display: flex; flex-direction: column; align-items: center; cursor: pointer; padding: 5px; border-radius: 15px; transition: 0.3s; background-color: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;}
+    #p2pSidePanel .card-wrapper.selected { background-color: rgba(107, 142, 35, 0.4) !important;
+    border: 1px solid #6b8e23 !important;
+  }
     
     #p2pSidePanel .fixed-title { color:#ffd700; font-size:0.7em; margin-bottom:5px; text-align: center; text-transform: uppercase; font-weight: bold; }
     #p2pSidePanel .field-top { width:100%; position: relative; height: 60px; transform-style: preserve-3d; transition: transform 0.6s; pointer-events: none; }
+
+
+  
     #p2pSidePanel .do-flip { transform: rotateY(180deg); }
-    #p2pSidePanel .face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; align-items: center; }
+    #p2pSidePanel .face { position: absolute; width: 100%; height: 60%; backface-visibility: hidden; display: flex; align-items: center; }
     #p2pSidePanel .face-front { transform: rotateY(0deg); }
     #p2pSidePanel .face-front input { background-color: #6b8e23 !important; color: white !important; }
     #p2pSidePanel .face-back { transform: rotateY(180deg); }
@@ -1532,27 +1543,24 @@ function seleccionarRol(rolElegido) {
     <!-- TABS SUPERIORES -->
     <nav class="nav-tabs-top">
         
-        <div class="tab-link" onclick="openTab('cliente')">Cliente</div>
+        <div class="tab-link" onclick="openTab('cliente')">Comercio</div>
         <div class="tab-link" onclick="openTab('exchange')">USDT P2P</div>
-        <div class="tab-link" onclick="openTab('exchange2')">YsaPay P2P</div>
+        <div class="tab-link" onclick="openTab('exchange2')">Ofertas P2P SC & SE</div>
     </nav>
 
-    <!-- CONTENIDO CENTRAL -->
+<!-- CONTENIDO CENTRAL -->
     <div class="main-content">
         <div class="top-wrapper">
             <div class="top-box">
-                <div class="tasa-usdt"></div>
-                <div class="fixed-title">tasa USDT</div>
-                <input type="number" id="adjInput" value="4.21" step="0.01" style="display:none;">
-                <div class="input-wrapper-main">
-                    <span class="bs-inside">Bs</span>
-                    <input type="text" id="p2pRate" readonly>
+                <div class="tasa-usdt">
+                    <div class="fixed-title">tasa USDT</div>
+                    <input type="number" id="adjInput" value="4.21" step="0.01" style="display:none;">
+                    <div class="input-wrapper-main">
+                        <span class="bs-inside">Bs</span>
+                        <input type="text" id="p2pRate" readonly>
+                    </div>
                 </div>
-            </div>
-        </div>
 
-        <div class="top-wrapper">
-            <div class="top-box" spadding: 0; box-shadow: none;">
                 <div class="bottom-row">
                     <div class="card-wrapper selected" id="cardBCV" onclick="selectTasa('bcv')">
                         <div class="fixed-title">tasa BCV</div>
@@ -1584,13 +1592,11 @@ function seleccionarRol(rolElegido) {
                     </div>
                     <div style="color: #ffd700; display: flex; align-items: center; gap: 6px; font-size: 0.75em; font-weight: bold; text-transform: uppercase;">
                         <span id="iconoActualizar" style="font-size: 1.2em; display: inline-block;">♻️</span>
-                        <span id="timeDisplay"></span>Actualizar 
+                        <span id="timeDisplay"></span>Actualizar P2P
                     </div>
-                 
-                </div>
-
-                <div id="timeP2PDisplay" style="color: #ffd700; font-size: 0.75em; font-weight: bold; text-align: center">
-                    ÚLTIMA ACTUALIZACIÓN P2P: Cargando...
+                    <div id="timeP2PDisplay" style="color: #ffd700; font-size: 0.75em; font-weight: bold; text-align: center">
+                        
+                    </div>
                 </div>
 
                 <div id="switchArea">
@@ -1604,7 +1610,7 @@ function seleccionarRol(rolElegido) {
         <div class="container">
             
 
-            <div id="cliente" class="calc-section">
+            <div id="cliente" class="calc-section active">
                 <div class="field"><label>Costo Producto (USD)</label><input type="number" id="priceCli" placeholder="0.00" inputmode="decimal"></div>
                 <div class="field"><label id="labelCli">Bolívares + IGTF</label><input type="text" id="bsCliBCV" readonly></div>
                 <div class="field"><label>Monto en USDT</label><input type="text" id="usdtCliFinal" readonly style="background-color:#1e3a1e;"></div>
@@ -1814,24 +1820,7 @@ function seleccionarRol(rolElegido) {
 
         
                
-  <div class="barra-flotante-premium">
-
-  <div class="btn-nav" onclick="toggleP2PPanel();">
-        <span>🛖</span><span>Inicio</span></div>
-
-
-  <div class="btn-nav" onclick="toggleP2PPanel();">
-        <span>🪙</span><span>P2P</span></div>
- 
-   
-   <div class="btn-nav" onclick="togglePanelContactosLateral();">
-        <span>💬</span><span>Chat</span></div>
-
-
- 
-
-  </div>
-</div>
+  
 
               
           
@@ -2102,6 +2091,19 @@ async function cargarTasas() {
     const urlP = "https://raw.githubusercontent.com/alfonsocamacho00089-cloud/BcvEuroapp.py/main/Bcveuro_proxima.json" + antiCache;
     const urlP2P = "https://raw.githubusercontent.com/alfonsocamacho00089-cloud/P2papp.py/main/p2p.json" + antiCache;
 
+    // --- BLOQUE 1: BCV Y EURO (RESPETANDO TU LÓGICA: PROX = HOY / VIGENTE = ATRÁS) ---
+    const hoyStr = new Date().toDateString();
+    const fechaGuardada = localStorage.getItem("ultima_fecha_tasas");
+    const cambioDia = fechaGuardada !== hoyStr;
+
+    if (cambioDia) {
+        tApi.bcv = 0;
+        tApi.euro = 0;
+        tMan.bcv = 0;
+        tMan.euro = 0;
+        localStorage.setItem("ultima_fecha_tasas", hoyStr);
+    }
+
     
             
 // --- BLOQUE// --- BLOQUE 1: BCV Y EURO (RESPETANDO TU LÓGICA: PROX = HOY / VIGENTE = ATRÁS) ---
@@ -2125,8 +2127,8 @@ async function cargarTasas() {
 
             
             // Guardar en caché limpio sin cruzar cables
-            if (tMan.bcv > 0) localStorage.setItem("res_bcv_", tMan.bcv.toFixed(2));
-            if (tMan.euro > 0) localStorage.setItem("res_euro_", tMan.euro.toFixed(2));
+            if (tMan.bcv > 0) localStorage.setItem("res_bcv", tMan.bcv.toFixed(2));
+            if (tMan.euro > 0) localStorage.setItem("res_euro", tMan.euro.toFixed(2));
             if (tApi.bcv > 0) localStorage.setItem("res_bcv_hoy", tApi.bcv.toFixed(2));
             if (tApi.euro > 0) localStorage.setItem("res_euro_hoy", tApi.euro.toFixed(2));
 
@@ -2192,7 +2194,8 @@ const dataB = await resB.json();
         if(document.getElementById('bcvRateBack')) document.getElementById('bcvRateBack').value = tMan.bcv.toFixed(2);
         if(document.getElementById('euroRateBack')) document.getElementById('euroRateBack').value = tMan.euro.toFixed(2);
 
-        
+        actualizar();
+      
     } catch (e) {
         console.error("Error UI:", e);
     } finally {
@@ -2231,12 +2234,12 @@ const p2pReal = tApi.p2p || parseFloat(localStorage.getItem("res_p2p_hoy"));
         tBase = isMañana ? tMan.bcv : tApi.bcv;
         // Si las variables están en 0 (API caída), usa el respaldo guardado
         if (tBase === 0) {
-            tBase = isMañana ? parseFloat(localStorage.getItem("res_bcv_prox")) : parseFloat(localStorage.getItem("res_bcv_hoy"));
+            tBase = isMañana ? parseFloat(localStorage.getItem("res_bcv")) : parseFloat(localStorage.getItem("res_bcv_hoy"));
         }
     } else {
         tBase = isMañana ? tMan.euro : tApi.euro;
         if (tBase === 0) {
-            tBase = isMañana ? parseFloat(localStorage.getItem("res_euro_prox")) : parseFloat(localStorage.getItem("res_euro_hoy"));
+            tBase = isMañana ? parseFloat(localStorage.getItem("res_euro")) : parseFloat(localStorage.getItem("res_euro_hoy"));
         }
     }
 
@@ -2388,27 +2391,7 @@ function abrirBinance() {
         }
     }, 2000);
 }
-// 1. Nueva función para buscar datos reales
 
-function generarNota() {
-    document.getElementById("nFinal").textContent = (document.getElementById("nInput").value || "0.00") + " USDT";
-    document.getElementById("modalTicket").style.display = "flex";
-}
-function copiarWA() {
-    const msg = `✅ *PAGO CONFIRMADO*\nMonto: *${document.getElementById("nFinal").textContent}*\nSistema: *Real Market*`;
-    navigator.clipboard.writeText(msg).then(() => { alert("Copiado!"); });
-}
-// --- GRÁFICA ---
-function renderGrafica() {
-    const ctx = document.getElementById('miGrafica').getContext('2d');
-    if(chart) chart.destroy();
-    const p = parseFloat(document.getElementById("p2pRate").value);
-    chart = new Chart(ctx, {
-        type: 'line',
-        data: { labels: ['9am', '12pm', '3pm', 'Ahora'], datasets: [{ data: [p*0.99, p*1.01, p*0.99, p], borderColor: '#ffd700', backgroundColor: 'rgba(255, 215, 0, 0.1)', fill: true }] },
-        options: { plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { grid: { display: false } } } }
-    });
-}
 
   
 (function inicializarCalculadora() {
@@ -2657,121 +2640,6 @@ async function obtenerTodo(tabla) {
     })
      }
 
-async function guardarPostsInstanewLocal(posts) {
-    if (!Array.isArray(posts)) return;
-    for (const post of posts) {
-        if (!post.id) post.id = 'insta_' + (post.created_at || Date.now()) + '_' + Math.random().toString(36).slice(2, 6);
-        await guardarLocal('instanew_feed', post);
-    }
-}
-
-async function obtenerPostsInstanewLocal() {
-    const lista = await obtenerTodo('instanew_feed');
-    return (lista || []).sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-}
-
-async function guardarItemsSpaxioFlowLocal(items) {
-    if (!Array.isArray(items)) return;
-    for (const item of items) {
-        if (!item.id) item.id = 'flow_' + (item.created_at || Date.now()) + '_' + Math.random().toString(36).slice(2, 6);
-        await guardarLocal('spaxioflow_items', item);
-    }
-}
-
-async function obtenerItemsSpaxioFlowLocal() {
-    const lista = await obtenerTodo('spaxioflow_items');
-    return (lista || []).sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-}
-
-async function encolarAccionSocialOffline(accion) {
-    await guardarLocal('cola_offline_social', {
-        ...accion,
-        creadoEn: Date.now()
-    });
-              }
-
-
-async function sincronizarSocialSiHayRed() {
-    if (!navigator.onLine) return;
-
-    // 1. Reenviar acciones acumuladas mientras estabas offline
-    const pendientes = await obtenerTodo('cola_offline_social');
-    if (pendientes && pendientes.length > 0) {
-        const dbInst = await abrirDB();
-        for (const acc of pendientes) {
-            try {
-                if (acc.modulo === 'instanew' && acc.tipoAccion === 'like' && window.supabaseClient) {
-                    await window.supabaseClient.from('instanew').update({ likes: acc.nuevoValor }).eq('id', acc.postId);
-                } else if (acc.modulo === 'instanew' && acc.tipoAccion === 'pulgar' && window.supabaseClient) {
-                    await window.supabaseClient.from('instanew').update({ pulgares: acc.nuevoValor }).eq('id', acc.postId);
-                } else if (acc.modulo === 'instanew' && acc.tipoAccion === 'comentario' && window.supabaseClient) {
-                    const { data: fila } = await window.supabaseClient.from('instanew').select('comentarios').eq('id', acc.postId).single();
-                    const actual = Array.isArray(fila?.comentarios) ? fila.comentarios : [];
-                    actual.push(acc.comentario);
-                    await window.supabaseClient.from('instanew').update({ comentarios: actual }).eq('id', acc.postId);
-                } else if (acc.modulo === 'instanew' && acc.tipoAccion === 'post') {
-                    await fetch('/api/spaxioflow-event', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(acc.payload)
-                    });
-                }
-
-                // Borrar acción ya enviada de la cola en IndexedDB
-                await new Promise((resolve) => {
-                    const tx = dbInst.transaction('cola_offline_social', 'readwrite');
-                    tx.objectStore('cola_offline_social').delete(acc.queueId);
-                    tx.oncomplete = () => resolve(true);
-                });
-            } catch (e) {
-                console.warn("⚠️ Acción pendiente aún sin poder sincronizar:", e);
-            }
-        }
-    }
-
-    // 2. Traer novedades de Instanew y guardar en IndexedDB
-    try {
-        const resInstanew = await fetch('/api/get-instanew-feed');
-        if (resInstanew.ok) {
-            const dataInsta = await resInstanew.json();
-            const postsInstanew = Array.isArray(dataInsta) ? dataInsta : (dataInsta.posts || []);
-            await guardarPostsInstanewLocal(postsInstanew);
-            const localesActualizadosRaw = await obtenerPostsInstanewLocal();
-            const localesActualizados = Array.isArray(localesActualizadosRaw) ? localesActualizadosRaw.slice(0, 20) : [];
-            if (typeof renderizarSpaxioFlowStories === 'function') {
-                renderizarSpaxioFlowStories([...localesActualizados].reverse());
-            }
-        }
-    } catch (e) {
-        console.warn("⚠️ Sin red o error sincronizando Instanew:", e);
-    }
-
-    // 3. Traer novedades de SpaxioFlow y guardar en IndexedDB
-    try {
-        if (window.supabaseClient) {
-            const { data: postsSpaxio, error } = await window.supabaseClient
-                .from('spaxioflow_feed')
-                .select('*')
-                .eq('chat_id', '26fmetp4Q4WJ')
-                .order('created_at', { ascending: false })
-                .limit(20);
-
-            if (!error && postsSpaxio) {
-                await guardarItemsSpaxioFlowLocal(postsSpaxio);
-                const flowLocalRaw = await obtenerItemsSpaxioFlowLocal();
-                const flowLocal = Array.isArray(flowLocalRaw) ? flowLocalRaw.slice(0, 20) : [];
-                renderizarMiniaturasSpaxioFlow(flowLocal);
-                
-            }
-        }
-    } catch (e) {
-        console.warn("⚠️ Sin red o error sincronizando SpaxioFlow:", e);
-    }
-}
-
-window.addEventListener('online', () => {
-    sincronizarSocialSiHayRed();
-});
 
               
                          
