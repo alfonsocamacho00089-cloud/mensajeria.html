@@ -2145,19 +2145,30 @@ function actualizar() {
     const p2pReal = tApi.p2p || parseFloat(localStorage.getItem("res_p2p_hoy")) || 0;
 
     let tBase = 0;
-    let nombreTasa = (tasaSeleccionada === 'bcv') ? "BCV" : "EURO";
+    const nombreTasa = (tasaSeleccionada === 'bcv') ? "BCV" : "EURO";
+
+    const hoyClave = obtenerClaveFechaLocal(0);
+    const fechaP = localStorage.getItem("fecha_bcv_proxima") || "";
+    const fechaV = localStorage.getItem("fecha_bcv_vigente") || "";
+
+    const hayProximaFutura = Boolean(fechaP && fechaP > hoyClave);
+    const usarProxima = isMañana ? (hayProximaFutura || fechaP === hoyClave) : (fechaP === hoyClave && fechaV !== hoyClave);
 
     if (tasaSeleccionada === 'bcv') {
-        tBase = isMañana ? tMan.bcv : tApi.bcv;
-        if (tBase === 0) {
-            tBase = isMañana ? parseFloat(localStorage.getItem("res_bcv")) : parseFloat(localStorage.getItem("res_bcv_hoy"));
+        tBase = usarProxima ? tApi.bcv : tMan.bcv;
+        if (!tBase) {
+            tBase = usarProxima
+                ? parseFloat(localStorage.getItem("res_bcv_hoy"))
+                : parseFloat(localStorage.getItem("res_bcv"));
         }
     } else {
-        tBase = isMañana ? tMan.euro : tApi.euro;
-        if (tBase === 0) {
-            tBase = isMañana ? parseFloat(localStorage.getItem("res_euro")) : parseFloat(localStorage.getItem("res_euro_hoy"));
+        tBase = usarProxima ? tApi.euro : tMan.euro;
+        if (!tBase) {
+            tBase = usarProxima
+                ? parseFloat(localStorage.getItem("res_euro_hoy"))
+                : parseFloat(localStorage.getItem("res_euro"));
         }
-    }
+             }
 
     if (!tBase || isNaN(tBase)) tBase = 0;
 
@@ -2206,7 +2217,27 @@ function actualizar() {
 function format(n) {
     return n.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
+function sincronizarSwitchPorFecha() {
+    const sw = document.getElementById("nextDaySwitch");
+    if (!sw) return;
 
+    const hoyClave = obtenerClaveFechaLocal(0);
+    const fechaP = localStorage.getItem("fecha_bcv_proxima") || "";
+    const fechaV = localStorage.getItem("fecha_bcv_vigente") || "";
+
+    // Si la que estaba como próxima ya es hoy (o ya pasó), volvemos a la cara de hoy
+    if (fechaP && fechaP <= hoyClave && sw.checked) {
+        sw.checked = false;
+        if (typeof toggleFlip === "function") toggleFlip();
+        return;
+    }
+
+    // Si vigente ya está al día y no hay próxima futura, tampoco dejamos el switch pegado
+    if (fechaV === hoyClave && (!fechaP || fechaP <= hoyClave) && sw.checked) {
+        sw.checked = false;
+        if (typeof toggleFlip === "function") toggleFlip();
+    }
+             }
 function checkSwitchVisibility() {
     const ahora = new Date();
     const hora = ahora.getHours();
@@ -2288,6 +2319,7 @@ function abrirBinance() {
     checkSwitchVisibility();
     actualizar();
     cargarTasas();
+ sincronizarSwitchPorFecha();
 })();
 
 document.querySelectorAll('input').forEach(i => i.addEventListener('input', actualizar));
@@ -2307,6 +2339,7 @@ function programarActualizacionesClave() {
         checkSwitchVisibility();
         updateDate();
         await cargarTasas();
+     sincronizarSwitchPorFecha();
         programarActualizacionesClave();
     }, msHastaProximo);
 }
@@ -2318,6 +2351,7 @@ document.addEventListener("visibilitychange", () => {
         checkSwitchVisibility();
         updateDate();
         cargarTasas();
+     sincronizarSwitchPorFecha();
     }
 });
 
