@@ -1945,8 +1945,8 @@ async function cargarTasas() {
         localStorage.setItem("ultima_fecha_tasas", hoyStr);
     }
 
-    // --- BLOQUE 1: BCV Y EURO (VALIDANDO FECHA DEL JSON) ---
-    // --- BLOQUE 1: BCV Y EURO (VERCEL -> GITHUB -> LOCALSTORAGE) ---
+    
+        // --- BLOQUE 1: BCV Y EURO (VERCEL -> GITHUB -> LOCALSTORAGE) ---
 try {
     let itemP = null;
     let itemV = null;
@@ -1958,7 +1958,7 @@ try {
 
         if (Array.isArray(data) && data.length > 0) {
             itemP = data.find(x => x.estado === "proxima") || data[0] || null;
-            itemV = data.find(x => x.estado === "vigente") || data[1] || itemP;
+            itemV = data.find(x => x.estado === "vigente") || null;
         }
     } catch (errVercel) {
         console.warn("Fallo /api/bcv, intentando respaldo en GitHub:", errVercel);
@@ -1975,51 +1975,68 @@ try {
         itemP = Array.isArray(dataP) ? dataP[0] : null;
     }
 
-    if (itemV && itemP) {
-        const bcvP = parseFloat(parseFloat(itemP.precio_dolar).toFixed(2)) || 0;
-        const euroP = parseFloat(parseFloat(itemP.precio_euro).toFixed(2)) || 0;
-        const bcvV = parseFloat(parseFloat(itemV.precio_dolar).toFixed(2)) || 0;
-        const euroV = parseFloat(parseFloat(itemV.precio_euro).toFixed(2)) || 0;
+    const bcvP = itemP ? (parseFloat(parseFloat(itemP.precio_dolar).toFixed(2)) || 0) : 0;
+    const euroP = itemP ? (parseFloat(parseFloat(itemP.precio_euro).toFixed(2)) || 0) : 0;
+    const bcvV = itemV ? (parseFloat(parseFloat(itemV.precio_dolar).toFixed(2)) || 0) : 0;
+    const euroV = itemV ? (parseFloat(parseFloat(itemV.precio_euro).toFixed(2)) || 0) : 0;
 
-        const fechaP = parsearFechaDDMMYYYY(itemP.fecha);
-        const fechaV = parsearFechaDDMMYYYY(itemV.fecha);
-        const fechaGuardadaP = localStorage.getItem("fecha_bcv_proxima");
-        const fechaGuardadaV = localStorage.getItem("fecha_bcv_vigente");
+    const fechaP = itemP ? parsearFechaDDMMYYYY(itemP.fecha) : "";
+    const fechaV = itemV ? parsearFechaDDMMYYYY(itemV.fecha) : "";
 
-        const esperadaP = obtenerFechaEsperadaProxima();
-        const hoyClave = obtenerClaveFechaLocal(0);
+    let guardV = {
+        bcv: parseFloat(localStorage.getItem("res_bcv") || 0) || 0,
+        euro: parseFloat(localStorage.getItem("res_euro") || 0) || 0,
+        fecha: localStorage.getItem("fecha_bcv_vigente") || ""
+    };
+    let guardP = {
+        bcv: parseFloat(localStorage.getItem("res_bcv_hoy") || 0) || 0,
+        euro: parseFloat(localStorage.getItem("res_euro_hoy") || 0) || 0,
+        fecha: localStorage.getItem("fecha_bcv_proxima") || ""
+    };
 
-        if (bcvP > 0) tApi.bcv = bcvP;
-        if (euroP > 0) tApi.euro = euroP;
-        if (bcvV > 0) tMan.bcv = bcvV;
-        if (euroV > 0) tMan.euro = euroV;
-
-        const puedeGuardarP = fechaP && bcvP > 0 && euroP > 0 && (!fechaGuardadaP || fechaP >= fechaGuardadaP);
-        const puedeGuardarV = fechaV && bcvV > 0 && euroV > 0 && (!fechaGuardadaV || fechaV >= fechaGuardadaV);
-
-        if (puedeGuardarP) {
-            localStorage.setItem("res_bcv_hoy", bcvP.toFixed(2));
-            localStorage.setItem("res_euro_hoy", euroP.toFixed(2));
-            localStorage.setItem("fecha_bcv_proxima", fechaP);
+    // 1. Si llega vigente con fecha distinta/mayor, actualiza vigente
+    if (fechaV && bcvV > 0 && euroV > 0) {
+        if (!guardV.fecha || fechaV >= guardV.fecha) {
+            guardV = { bcv: bcvV, euro: euroV, fecha: fechaV };
         }
-
-        if (puedeGuardarV) {
-            localStorage.setItem("res_bcv", bcvV.toFixed(2));
-            localStorage.setItem("res_euro", euroV.toFixed(2));
-            localStorage.setItem("fecha_bcv_vigente", fechaV);
-        }
-
-        const vigenteAlDia = fechaV === hoyClave || fechaV === esperadaP;
-        const proximaAlDia = fechaP === esperadaP || fechaP === hoyClave;
-
-        if (!puedeGuardarP || !puedeGuardarV || (!vigenteAlDia && !proximaAlDia)) {
-            setEstadoTasas(`Pendiente de publicación BCV (JSON: ${itemP.fecha || "s/f"})`);
-        } else {
-            setEstadoTasas(`BCV al día (${itemP.fecha})`);
-        }
-    } else {
-        throw new Error("Sin datos válidos de BCV/Euro");
     }
+
+    // 2. Si llega proxima con fecha mayor que vigente, rota lo anterior si aplica
+    if (fechaP && bcvP > 0 && euroP > 0) {
+        if (guardV.fecha && fechaP > guardV.fecha) {
+            if (guardP.fecha && guardP.fecha > guardV.fecha && guardP.fecha < fechaP) {
+                guardV = { ...guardP };
+            }
+            guardP = { bcv: bcvP, euro: euroP, fecha: fechaP };
+        } else if (!guardV.fecha) {
+            guardV = { bcv: bcvP, euro: euroP, fecha: fechaP };
+        } else if (fechaP === guardV.fecha) {
+            guardV = { bcv: bcvP, euro: euroP, fecha: fechaP };
+        }
+    }
+
+    // Persistir sin pisar con ceros
+    if (guardV.bcv > 0) localStorage.setItem("res_bcv", guardV.bcv.toFixed(2));
+    if (guardV.euro > 0) localStorage.setItem("res_euro", guardV.euro.toFixed(2));
+    if (guardV.fecha) localStorage.setItem("fecha_bcv_vigente", guardV.fecha);
+
+    if (guardP.bcv > 0) localStorage.setItem("res_bcv_hoy", guardP.bcv.toFixed(2));
+    if (guardP.euro > 0) localStorage.setItem("res_euro_hoy", guardP.euro.toFixed(2));
+    if (guardP.fecha) localStorage.setItem("fecha_bcv_proxima", guardP.fecha);
+
+    // Asignar a variables de pantalla
+    tMan.bcv = guardV.bcv;
+    tMan.euro = guardV.euro;
+    tApi.bcv = guardP.bcv || guardV.bcv;
+    tApi.euro = guardP.euro || guardV.euro;
+
+    const refFecha = (itemP && itemP.fecha) || guardP.fecha || guardV.fecha || "s/f";
+    const esperadaP = obtenerFechaEsperadaProxima();
+    const hoyClave = obtenerClaveFechaLocal(0);
+    const alDia = (guardV.fecha === hoyClave || guardV.fecha === esperadaP) ||
+                  (guardP.fecha === esperadaP || guardP.fecha === hoyClave);
+
+    setEstadoTasas(alDia ? `BCV al día (${refFecha})` : `Pendiente de publicación BCV (JSON: ${refFecha})`);
 } catch (error) {
     console.warn("Fallo BCV, usando LocalStorage:", error);
     tMan.bcv = parseFloat(parseFloat(localStorage.getItem("res_bcv") || 0).toFixed(2));
