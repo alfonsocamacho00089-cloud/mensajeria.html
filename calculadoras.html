@@ -1947,10 +1947,9 @@ async function cargarTasas() {
 
     // --- BLOQUE 1: BCV Y EURO (VALIDANDO FECHA DEL JSON) ---
     try {
-        const [resVigente, resProxima] = await Promise.all([
-            fetch(urlV, { cache: "no-store" }),
-            fetch(urlP, { cache: "no-store" })
-        ]);
+
+     const res = await fetch("/api/bcv?t=" + Date.now(), { cache: "no-store" });
+        
 
         const dataV = await resVigente.json();
         const dataP = await resProxima.json();
