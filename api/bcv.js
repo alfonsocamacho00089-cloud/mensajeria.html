@@ -6,8 +6,6 @@ const GITHUB_PROXIMA =
 const GITHUB_VIGENTE =
     "https://raw.githubusercontent.com/alfonsocamacho00089-cloud/BcvEuroapp.py/main/Bcveuro_vigente.json";
 
-const agent = new https.Agent({ rejectUnauthorized: false });
-
 function limpiarTasa(texto) {
     if (!texto) return null;
     const limpio = texto.replace(/<[^>]+>/g, "").replace(/\./g, "").replace(",", ".").trim();
@@ -26,6 +24,35 @@ function extraerTasasHTML(html) {
 
     if (!precio_dolar || !precio_euro) return null;
     return { precio_dolar, precio_euro, fecha: fecha || "Fecha no encontrada" };
+}
+
+function fetchBCVHtml(url, timeoutMs = 12000) {
+    return new Promise((resolve, reject) => {
+        const req = https.get(
+            url,
+            {
+                rejectUnauthorized: false,
+                headers: {
+                    "User-Agent":
+                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+                }
+            },
+            (res) => {
+                if (res.statusCode < 200 || res.statusCode >= 300) {
+                    res.resume();
+                    return reject(new Error(`BCV HTTP ${res.statusCode}`));
+                }
+                let raw = "";
+                res.setEncoding("utf8");
+                res.on("data", (chunk) => (raw += chunk));
+                res.on("end", () => resolve(raw));
+            }
+        );
+        req.setTimeout(timeoutMs, () => {
+            req.destroy(new Error("BCV timeout"));
+        });
+        req.on("error", reject);
+    });
 }
 
 async function fetchGitHubRespaldo() {
@@ -48,24 +75,12 @@ export default async function handler(req, res) {
     if (req.method === "OPTIONS") return res.status(200).end();
 
     try {
-        const resp = await fetch(BCV_URL, {
-            headers: {
-                "User-Agent":
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-            },
-            // @ts-ignore en entornos Node con undici/fetch puede ignorarse; si falla SSL, usa respaldo
-            agent
-        });
-
-        if (!resp.ok) throw new Error(`BCV HTTP ${resp.status}`);
-        const html = await resp.text();
+        const html = await fetchBCVHtml(BCV_URL);
         const actual = extraerTasasHTML(html);
         if (!actual) throw new Error("No se pudieron parsear dólar/euro del HTML");
 
         const { itemP, itemV } = await fetchGitHubRespaldo();
 
-        // Si el BCV ya publicó una fecha/precio nuevo respecto a GitHub, pasa a ser 'proxima'
-        // y el anterior 'proxima' (o 'vigente') queda como respaldo de referencia.
         const vigenteBase =
             itemP && itemP.precio_dolar !== actual.precio_dolar
                 ? itemP
@@ -92,16 +107,20 @@ export default async function handler(req, res) {
 
         return res.status(200).json(payload);
     } catch (err) {
+        const codigo = err?.cause?.code || err?.code || null;
+        const motivo = err?.message || "Error desconocido";
+        console.error("BCV_VERCEL_FAIL:", codigo, motivo);
+
         try {
             const { itemP, itemV } = await fetchGitHubRespaldo();
             if (itemP || itemV) {
                 return res.status(200).json([
-                    ...(itemP ? [{ ...itemP, fuente: "github-fallback" }] : []),
-                    ...(itemV ? [{ ...itemV, fuente: "github-fallback" }] : [])
+                    ...(itemP ? [{ ...itemP, fuente: "github-fallback", motivo_bcv: motivo, codigo_bcv: codigo }] : []),
+                    ...(itemV ? [{ ...itemV, fuente: "github-fallback", motivo_bcv: motivo, codigo_bcv: codigo }] : [])
                 ]);
             }
         } catch (_) {}
 
-        return res.status(502).json({ error: "Error consultando BCV", detalle: err.message });
+        return res.status(502).json({ error: "Error consultando BCV", detalle: motivo, codigo });
     }
 }
