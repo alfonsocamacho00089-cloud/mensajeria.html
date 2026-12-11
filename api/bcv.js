@@ -48,9 +48,7 @@ function fetchBCVHtml(url, timeoutMs = 12000) {
                 res.on("end", () => resolve(raw));
             }
         );
-        req.setTimeout(timeoutMs, () => {
-            req.destroy(new Error("BCV timeout"));
-        });
+        req.setTimeout(timeoutMs, () => req.destroy(new Error("BCV timeout")));
         req.on("error", reject);
     });
 }
@@ -62,9 +60,10 @@ async function fetchGitHubRespaldo() {
     ]);
     const dataP = resP.ok ? await resP.json() : null;
     const dataV = resV.ok ? await resV.json() : null;
-    const itemP = Array.isArray(dataP) ? dataP[0] : null;
-    const itemV = Array.isArray(dataV) ? dataV[0] : null;
-    return { itemP, itemV };
+    return {
+        itemP: Array.isArray(dataP) ? dataP[0] : null,
+        itemV: Array.isArray(dataV) ? dataV[0] : null
+    };
 }
 
 export default async function handler(req, res) {
@@ -80,11 +79,10 @@ export default async function handler(req, res) {
         if (!actual) throw new Error("No se pudieron parsear dólar/euro del HTML");
 
         const { itemP, itemV } = await fetchGitHubRespaldo();
-
-        const vigenteBase =
-            itemP && itemP.precio_dolar !== actual.precio_dolar
-                ? itemP
-                : itemV || actual;
+        const fechaActual = String(actual.fecha || "").trim();
+        const vigenteDistinta = [itemV, itemP].find(
+            (x) => x?.fecha && String(x.fecha).trim() !== fechaActual
+        );
 
         const payload = [
             {
@@ -94,31 +92,34 @@ export default async function handler(req, res) {
                 fecha: actual.fecha,
                 estado: "proxima",
                 fuente: "vercel-bcv"
-            },
-            {
-                banco: "BCV Oficial",
-                precio_dolar: vigenteBase.precio_dolar,
-                precio_euro: vigenteBase.precio_euro,
-                fecha: vigenteBase.fecha,
-                estado: "vigente",
-                fuente: "github-respaldo"
             }
         ];
+
+        if (vigenteDistinta) {
+            payload.push({
+                banco: "BCV Oficial",
+                precio_dolar: vigenteDistinta.precio_dolar,
+                precio_euro: vigenteDistinta.precio_euro,
+                fecha: vigenteDistinta.fecha,
+                estado: "vigente",
+                fuente: "github-respaldo"
+            });
+        }
 
         return res.status(200).json(payload);
     } catch (err) {
         const codigo = err?.cause?.code || err?.code || null;
         const motivo = err?.message || "Error desconocido";
-        console.error("BCV_VERCEL_FAIL:", codigo, motivo);
 
         try {
             const { itemP, itemV } = await fetchGitHubRespaldo();
-            if (itemP || itemV) {
-                return res.status(200).json([
-                    ...(itemP ? [{ ...itemP, fuente: "github-fallback", motivo_bcv: motivo, codigo_bcv: codigo }] : []),
-                    ...(itemV ? [{ ...itemV, fuente: "github-fallback", motivo_bcv: motivo, codigo_bcv: codigo }] : [])
-                ]);
-            }
+            const fallback = [itemP, itemV].filter(Boolean).map((x) => ({
+                ...x,
+                fuente: "github-fallback",
+                motivo_bcv: motivo,
+                codigo_bcv: codigo
+            }));
+            if (fallback.length) return res.status(200).json(fallback);
         } catch (_) {}
 
         return res.status(502).json({ error: "Error consultando BCV", detalle: motivo, codigo });
