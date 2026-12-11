@@ -1946,68 +1946,88 @@ async function cargarTasas() {
     }
 
     // --- BLOQUE 1: BCV Y EURO (VALIDANDO FECHA DEL JSON) ---
-    try {
+    // --- BLOQUE 1: BCV Y EURO (VERCEL -> GITHUB -> LOCALSTORAGE) ---
+try {
+    let itemP = null;
+    let itemV = null;
 
-     const res = await fetch("/api/bcv?t=" + Date.now(), { cache: "no-store" });
-        
+    try {
+        const res = await fetch("/api/bcv?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error(`BCV Vercel HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (Array.isArray(data) && data.length > 0) {
+            itemP = data.find(x => x.estado === "proxima") || data[0] || null;
+            itemV = data.find(x => x.estado === "vigente") || data[1] || itemP;
+        }
+    } catch (errVercel) {
+        console.warn("Fallo /api/bcv, intentando respaldo en GitHub:", errVercel);
+
+        const [resVigente, resProxima] = await Promise.all([
+            fetch(urlV, { cache: "no-store" }),
+            fetch(urlP, { cache: "no-store" })
+        ]);
 
         const dataV = await resVigente.json();
         const dataP = await resProxima.json();
 
-        const itemV = Array.isArray(dataV) ? dataV[0] : null;
-        const itemP = Array.isArray(dataP) ? dataP[0] : null;
-
-        if (itemV && itemP) {
-            const bcvP = parseFloat(parseFloat(itemP.precio_dolar).toFixed(2)) || 0;
-            const euroP = parseFloat(parseFloat(itemP.precio_euro).toFixed(2)) || 0;
-            const bcvV = parseFloat(parseFloat(itemV.precio_dolar).toFixed(2)) || 0;
-            const euroV = parseFloat(parseFloat(itemV.precio_euro).toFixed(2)) || 0;
-
-            const fechaP = parsearFechaDDMMYYYY(itemP.fecha);
-            const fechaV = parsearFechaDDMMYYYY(itemV.fecha);
-            const fechaGuardadaP = localStorage.getItem("fecha_bcv_proxima");
-            const fechaGuardadaV = localStorage.getItem("fecha_bcv_vigente");
-
-            const esperadaP = obtenerFechaEsperadaProxima();
-            const hoyClave = obtenerClaveFechaLocal(0);
-
-            if (bcvP > 0) tApi.bcv = bcvP;
-            if (euroP > 0) tApi.euro = euroP;
-            if (bcvV > 0) tMan.bcv = bcvV;
-            if (euroV > 0) tMan.euro = euroV;
-
-            const puedeGuardarP = fechaP && bcvP > 0 && euroP > 0 && (!fechaGuardadaP || fechaP >= fechaGuardadaP);
-            const puedeGuardarV = fechaV && bcvV > 0 && euroV > 0 && (!fechaGuardadaV || fechaV >= fechaGuardadaV);
-
-            if (puedeGuardarP) {
-                localStorage.setItem("res_bcv_hoy", bcvP.toFixed(2));
-                localStorage.setItem("res_euro_hoy", euroP.toFixed(2));
-                localStorage.setItem("fecha_bcv_proxima", fechaP);
-            }
-
-            if (puedeGuardarV) {
-                localStorage.setItem("res_bcv", bcvV.toFixed(2));
-                localStorage.setItem("res_euro", euroV.toFixed(2));
-                localStorage.setItem("fecha_bcv_vigente", fechaV);
-            }
-
-            const vigenteAlDia = fechaV === hoyClave || fechaV === esperadaP;
-            const proximaAlDia = fechaP === esperadaP || fechaP === hoyClave;
-
-            if (!puedeGuardarP || !puedeGuardarV || (!vigenteAlDia && !proximaAlDia)) {
-                setEstadoTasas(`Pendiente de publicación BCV (JSON: ${itemP.fecha || "s/f"})`);
-            } else {
-                setEstadoTasas(`BCV al día (${itemP.fecha})`);
-            }
-        }
-    } catch (error) {
-        console.warn("Fallo BCV, usando LocalStorage:", error);
-        tMan.bcv = parseFloat(parseFloat(localStorage.getItem("res_bcv") || 0).toFixed(2));
-        tMan.euro = parseFloat(parseFloat(localStorage.getItem("res_euro") || 0).toFixed(2));
-        tApi.bcv = parseFloat(parseFloat(localStorage.getItem("res_bcv_hoy") || 0).toFixed(2));
-        tApi.euro = parseFloat(parseFloat(localStorage.getItem("res_euro_hoy") || 0).toFixed(2));
-        setEstadoTasas("Sin conexión: usando respaldo local");
+        itemV = Array.isArray(dataV) ? dataV[0] : null;
+        itemP = Array.isArray(dataP) ? dataP[0] : null;
     }
+
+    if (itemV && itemP) {
+        const bcvP = parseFloat(parseFloat(itemP.precio_dolar).toFixed(2)) || 0;
+        const euroP = parseFloat(parseFloat(itemP.precio_euro).toFixed(2)) || 0;
+        const bcvV = parseFloat(parseFloat(itemV.precio_dolar).toFixed(2)) || 0;
+        const euroV = parseFloat(parseFloat(itemV.precio_euro).toFixed(2)) || 0;
+
+        const fechaP = parsearFechaDDMMYYYY(itemP.fecha);
+        const fechaV = parsearFechaDDMMYYYY(itemV.fecha);
+        const fechaGuardadaP = localStorage.getItem("fecha_bcv_proxima");
+        const fechaGuardadaV = localStorage.getItem("fecha_bcv_vigente");
+
+        const esperadaP = obtenerFechaEsperadaProxima();
+        const hoyClave = obtenerClaveFechaLocal(0);
+
+        if (bcvP > 0) tApi.bcv = bcvP;
+        if (euroP > 0) tApi.euro = euroP;
+        if (bcvV > 0) tMan.bcv = bcvV;
+        if (euroV > 0) tMan.euro = euroV;
+
+        const puedeGuardarP = fechaP && bcvP > 0 && euroP > 0 && (!fechaGuardadaP || fechaP >= fechaGuardadaP);
+        const puedeGuardarV = fechaV && bcvV > 0 && euroV > 0 && (!fechaGuardadaV || fechaV >= fechaGuardadaV);
+
+        if (puedeGuardarP) {
+            localStorage.setItem("res_bcv_hoy", bcvP.toFixed(2));
+            localStorage.setItem("res_euro_hoy", euroP.toFixed(2));
+            localStorage.setItem("fecha_bcv_proxima", fechaP);
+        }
+
+        if (puedeGuardarV) {
+            localStorage.setItem("res_bcv", bcvV.toFixed(2));
+            localStorage.setItem("res_euro", euroV.toFixed(2));
+            localStorage.setItem("fecha_bcv_vigente", fechaV);
+        }
+
+        const vigenteAlDia = fechaV === hoyClave || fechaV === esperadaP;
+        const proximaAlDia = fechaP === esperadaP || fechaP === hoyClave;
+
+        if (!puedeGuardarP || !puedeGuardarV || (!vigenteAlDia && !proximaAlDia)) {
+            setEstadoTasas(`Pendiente de publicación BCV (JSON: ${itemP.fecha || "s/f"})`);
+        } else {
+            setEstadoTasas(`BCV al día (${itemP.fecha})`);
+        }
+    } else {
+        throw new Error("Sin datos válidos de BCV/Euro");
+    }
+} catch (error) {
+    console.warn("Fallo BCV, usando LocalStorage:", error);
+    tMan.bcv = parseFloat(parseFloat(localStorage.getItem("res_bcv") || 0).toFixed(2));
+    tMan.euro = parseFloat(parseFloat(localStorage.getItem("res_euro") || 0).toFixed(2));
+    tApi.bcv = parseFloat(parseFloat(localStorage.getItem("res_bcv_hoy") || 0).toFixed(2));
+    tApi.euro = parseFloat(parseFloat(localStorage.getItem("res_euro_hoy") || 0).toFixed(2));
+    setEstadoTasas("Sin conexión: usando respaldo local");
+             }
 
     // --- BLOQUE 2: P2P (VERCEL -> GITHUB RESPALDO -> LOCALSTORAGE) ---
     let dataB = null;
