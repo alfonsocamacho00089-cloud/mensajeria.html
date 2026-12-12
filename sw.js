@@ -1,6 +1,6 @@
-const CACHE_NAME = 'ysapay-offline-v24';
-const FEED_CACHE_NAME = 'ysapay-feed-v24';
-const MEDIA_CACHE_NAME = 'ysapay-media-v24';
+const CACHE_NAME = 'ysapay-offline-v25';
+const FEED_CACHE_NAME = 'ysapay-feed-v25';
+const MEDIA_CACHE_NAME = 'ysapay-media-v25';
 
 const urlsToCache = [
   './',
