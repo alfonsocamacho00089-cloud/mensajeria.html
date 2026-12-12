@@ -102,16 +102,7 @@ export default async function handler(req, res) {
       (x) => x?.fecha && String(x.fecha).trim() !== fechaActual
     );
 
-    const payload = [
-      {
-        banco: "BCV Oficial",
-        precio_dolar: actual.precio_dolar,
-        precio_euro: actual.precio_euro,
-        fecha: actual.fecha,
-        estado: "proxima",
-        fuente: "vercel-bcv"
-      }
-    ];
+    const payload = [];
 
     if (vigenteDistinta) {
       payload.push({
@@ -123,6 +114,15 @@ export default async function handler(req, res) {
         fuente: "github-respaldo"
       });
     }
+
+    payload.push({
+      banco: "BCV Oficial",
+      precio_dolar: actual.precio_dolar,
+      precio_euro: actual.precio_euro,
+      fecha: actual.fecha,
+      estado: "proxima",
+      fuente: "vercel-bcv"
+    });
 
     return res.status(200).json(payload);
   } catch (err) {
