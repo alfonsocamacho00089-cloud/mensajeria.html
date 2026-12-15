@@ -1914,7 +1914,37 @@ async function cargarTasas() {
         localStorage.setItem("ultima_fecha_tasas", hoyStr);
     }
 
-    // --- BLOQUE 1: BCV Y EURO (SIMPLE, SIN FUNCIONES DE FECHA) ---
+    function leerTasasGuardadasComoVercel() {
+    const bcvHoy = parseFloat(localStorage.getItem("res_bcv_hoy"));
+    const euroHoy = parseFloat(localStorage.getItem("res_euro_hoy"));
+    const bcvBack = parseFloat(localStorage.getItem("res_bcv"));
+    const euroBack = parseFloat(localStorage.getItem("res_euro"));
+
+    const items = [];
+    if (Number.isFinite(bcvHoy) && bcvHoy > 0 && Number.isFinite(euroHoy) && euroHoy > 0) {
+        items.push({
+            banco: "BCV Oficial",
+            precio_dolar: bcvHoy.toFixed(2),
+            precio_euro: euroHoy.toFixed(2),
+            estado: "proxima",
+            fuente: "cache-local",
+            esCache: true
+        });
+    }
+    if (Number.isFinite(bcvBack) && bcvBack > 0 && Number.isFinite(euroBack) && euroBack > 0) {
+        items.push({
+            banco: "BCV Oficial",
+            precio_dolar: bcvBack.toFixed(2),
+            precio_euro: euroBack.toFixed(2),
+            estado: "vigente",
+            fuente: "cache-local",
+            esCache: true
+        });
+    }
+    return items;
+}
+
+// --- BLOQUE 1: BCV Y EURO (SIMPLE, SIN FUNCIONES DE FECHA) ---
 try {
     let itemP = null;
     let itemV = null;
@@ -1964,16 +1994,20 @@ try {
         localStorage.setItem("res_euro", euroV.toFixed(2));
     }
 } catch (error) {
-    tApi.bcv = parseFloat(localStorage.getItem("res_bcv_hoy") || 0);
-    tApi.euro = parseFloat(localStorage.getItem("res_euro_hoy") || 0);
-    tMan.bcv = parseFloat(localStorage.getItem("res_bcv") || 0);
-    tMan.euro = parseFloat(localStorage.getItem("res_euro") || 0);
+    // 👇 AQUÍ VA (reemplaza las 4 líneas viejas de localStorage)
+    const cacheData = leerTasasGuardadasComoVercel();
+    const cP = cacheData.find(x => x.estado === "proxima") || cacheData[0] || null;
+    const cV = cacheData.find(x => x.estado === "vigente") || cacheData[1] || cP;
+
+    tApi.bcv = parseFloat(cP?.precio_dolar) || 0;
+    tApi.euro = parseFloat(cP?.precio_euro) || 0;
+    tMan.bcv = parseFloat(cV?.precio_dolar) || 0;
+    tMan.euro = parseFloat(cV?.precio_euro) || 0;
 }
 
 // Respaldo directo si la de adelante quedó en 0 (finde / feriado / caída)
 if (!tApi.bcv && tMan.bcv > 0) tApi.bcv = tMan.bcv;
 if (!tApi.euro && tMan.euro > 0) tApi.euro = tMan.euro;
-
     // --- BLOQUE 2: P2P (VERCEL -> GITHUB RESPALDO -> LOCALSTORAGE) ---
     let dataB = null;
     let fuenteP2P = "local";
