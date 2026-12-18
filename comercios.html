@@ -303,8 +303,12 @@ YsaPay Comercio</div><div class="bdg">● 100% OFFLINE</div></div>
 
 
 <div class="sb-wrap">
-  <input type="text" id="bus" class="sb" placeholder="🔍 Buscar por ID ej: l8dvkxkcz5 o nombre..." oninput="render()">
-  <button type="button" class="sb-clr" onclick="limpiarBusqueda()" title="Limpiar búsqueda">✕</button>
+  
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+  
+  
+    <input type="text" id="bus" class="sb" placeholder="Buscar por ID" oninput="render()" style="padding-left: 38px;">
+ <button type="button" class="sb-clr" onclick="limpiarBusqueda()" title="Limpiar búsqueda">✕</button>
 </div>
 
 <div class="tt" id="ttLista" style="display:none"></div>
@@ -334,17 +338,21 @@ YsaPay Comercio</div><div class="bdg">● 100% OFFLINE</div></div>
   </div>
 </div>
   
-  <!-- Sello de marca
- de agua YP fiel al logo -->
+    <!-- Sello
+
+ de marca de agua YP fiel al logo -->
 <div style="
-  margin: 28px auto 16px auto;
+  min-height: 44vh;
+  margin: 0 auto 88px auto;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   pointer-events: none;
   user-select: none;
   opacity: 0.35;
 ">
+
   <svg width="118" height="84" viewBox="0 0 240 170" xmlns="http://w3.org">
     <defs>
       <linearGradient id="yp-gold" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -383,8 +391,7 @@ YsaPay Comercio</div><div class="bdg">● 100% OFFLINE</div></div>
     font-weight: 700;
     letter-spacing: 2.5px;
     color: #94a3b8;
-    text-transform: uppercase;
-  ">
+    text-transform: uppercase;">
     YSAPAY
   </span>
 </div>
