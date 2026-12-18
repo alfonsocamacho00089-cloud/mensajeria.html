@@ -549,6 +549,59 @@
         </div>
     </div>
 
+    <div style="
+  margin: 28px auto 16px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.35;
+">
+  <svg width="118" height="84" viewBox="0 0 240 170" xmlns="http://w3.org">
+    <defs>
+      <linearGradient id="yp-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f6c445" />
+        <stop offset="50%" stop-color="#df9a16" />
+        <stop offset="100%" stop-color="#b87308" />
+      </linearGradient>
+      <linearGradient id="yp-cream" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1c6d08" />
+
+                <stop offset="100%" stop-color="#f1d99d" />
+      </linearGradient>
+      <filter id="yp-shadow" x="-15%" y="-15%" width="140%" height="140%">
+        <feDropShadow dx="3" dy="4" stdDeviation="4" flood-color="#064e3b" flood-opacity="0.32" />
+      </filter>
+    </defs>
+
+    <!-- Letra P (detrás, dorada, inclinada y un poco más abajo) -->
+    <g transform="translate(8, 12) skewX(-9)">
+      <path fill="url(#yp-gold)" stroke="#a86806" stroke-width="2" stroke-linejoin="round"
+        d="M104 20 H174 C208 20 226 39 222 69 C218 98 195 114 159 114 H131 L124 148 H91 L104 20 Z
+           M136 86 H159 C178 86 189 79 191 67 C193 55 184 48 166 48 H141 L136 86 Z" />
+    </g>
+
+    <!-- Letra Y (al frente, crema/marfil, inclinada con sombra sobre la P) -->
+    <g transform="translate(0, 0) skewX(-9)" filter="url(#yp-shadow)">
+      <path fill="url(#yp-cream)" stroke="#e2c98d" stroke-width="2.5" stroke-linejoin="round"
+        d="M32 22 C30 18 33 15 38 15 H63 C67 15 70 17 72 21 L92 67 L127 20 C130 16 133 15 138 15 H160 C165 15 167 19 164 23 L106 96 L99 134 C98 138 95 140 91 140 H68 C64 140 61 137 62 133 L69 96 L32 22 Z" />
+    </g>
+  </svg>
+
+  <span style="
+    margin-top: 2px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    color: #94a3b8;
+    text-transform: uppercase;
+  ">
+    YSAPAY
+  </span>
+    </div>
+
     <!-- NAVEGACIÓN INFERIOR -->
     <nav>
         <button type="button" class="nav-item active" onclick="switchTab('pos', this)">
