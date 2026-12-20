@@ -97,13 +97,13 @@
 
         .stat-box span {
             display: block;
-            font-size: 0.85rem;
+            font-size: 0.75rem;
             color: #64748b;
             font-weight: 500;
         }
 
         .stat-box strong {
-            font-size: 1.55rem;
+            font-size: 1.1rem;
             font-weight: 800;
             color: #eab308;
             line-height: 1.1;
@@ -1027,386 +1027,8 @@
     color: #059669;
   }
 </style>
-
-<script>
-  (() => {
-    const KEY_DATA = "ysapost_cuaderno_sync";
-    const KEYS_IGNORAR = new Set([KEY_DATA, "ysapost_lotes", "ysapost_cuaderno_unidad", "ysapost_movimientos", "ysapost_config"]);
-    let modo = "costo";
-    let periodo = "semana";
-
-    const modal = document.getElementById("modal-cuaderno");
-    const boxCosto = document.getElementById("ym-campos-costo");
-    const boxGasto = document.getElementById("ym-campos-gasto");
-    const listaCostos = document.getElementById("ym-lista-costos");
-    const inpGDesc = document.getElementById("ym-gdesc");
-    const inpGMonto = document.getElementById("ym-gmonto");
-    const lista = document.getElementById("ym-lista");
-    const aviso = document.getElementById("ym-aviso");
-
-    const norm = (t) => String(t || "").trim().toLowerCase();
-
-    const leerEstado = () => {
-      try {
-        const raw = JSON.parse(localStorage.getItem(KEY_DATA) || "{}");
-        return {
-          costos: raw.costos && typeof raw.costos === "object" ? raw.costos : {},
-          gastos: Array.isArray(raw.gastos) ? raw.gastos : []
-        };
-      } catch {
-        return { costos: {}, gastos: [] };
-      }
-    };
-
-    const guardarEstado = (st) => localStorage.setItem(KEY_DATA, JSON.stringify(st));
-
-        const leerBs = (txt) => {
-      if (typeof txt === "number") return Math.abs(txt);
-      let s = String(txt ?? "").trim().replaceAll(" ", "");
-      if (!s) return 0;
-      if (s.includes(",")) {
-        s = s.replaceAll(".", "").replace(",", ".");
-      } else {
-        const partes = s.split(".");
-        if (partes.length > 1 && partes[partes.length - 1].length === 3) {
-          s = s.replaceAll(".", "");
-        }
-      }
-      return Math.abs(Number(s)) || 0;
-    };
-
-
-    const fechaLocal = (d = new Date()) => {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
-    };
-
-    const hace7Dias = () => {
-      const d = new Date();
-      d.setDate(d.getDate() - 6);
-      return fechaLocal(d);
-    };
-
-    const fmtBs = (v, conSigno = false) => {
-      const n = Math.abs(Number(v) || 0).toLocaleString("es-VE", {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2
-      });
-      if (!conSigno) return `${n} Bs`;
-      return `${v < 0 ? "-" : "+"}${n} Bs`;
-    };
-
-            function extraerFecha(obj) {
-      if (typeof obj.id === "number" && obj.id > 1000000000000) {
-        return fechaLocal(new Date(obj.id));
-      }
-      return fechaLocal();
-    }
-
-    function leerPOS() {
-      const productos = new Map();
-      const lineasVenta = [];
-
-            let inv = [];
-      let ventas = [];
-      try {
-        inv = JSON.parse(localStorage.getItem("emp_products") || "[]");
-      } catch {}
-      try {
-        const activas = JSON.parse(localStorage.getItem("emp_sales") || "[]");
-        const st = JSON.parse(localStorage.getItem(KEY_DATA) || "{}");
-        const cerradas = Array.isArray(st.ventas) ? st.ventas : [];
-        const vistas = new Set();
-
-        for (const v of [
-          ...(Array.isArray(activas) ? activas : []),
-          ...cerradas
-        ]) {
-          if (!v || !Array.isArray(v.items)) continue;
-          if (v.id !== undefined) {
-            if (vistas.has(v.id)) continue;
-            vistas.add(v.id);
-          }
-          ventas.push(v);
-        }
-      } catch {}
-
-
-      if (Array.isArray(inv)) {
-        for (const p of inv) {
-          if (!p || !p.name) continue;
-          productos.set(norm(p.name), {
-            nombre: String(p.name).trim(),
-            precio: Number(p.price) || 0
-          });
-        }
-      }
-
-      if (Array.isArray(ventas)) {
-        for (const v of ventas) {
-          if (!v || !Array.isArray(v.items)) continue;
-          const f = extraerFecha(v);
-          for (const it of v.items) {
-            if (!it || !it.name) continue;
-            const nombre = String(it.name).trim();
-            const precio = Number(it.price) || 0;
-            const cant = Number(it.qty) || 1;
-            lineasVenta.push({ fecha: f, nombre, cant, precio });
-            if (!productos.has(norm(nombre))) {
-              productos.set(norm(nombre), { nombre, precio });
-            }
-          }
-        }
-      }
-
-      return { productos: Array.from(productos.values()), lineasVenta };
-    }
-
-
-    function render() {
-            const st = leerEstado();
-      const { productos, lineasVenta } = leerPOS();
-      const hoy = fechaLocal();
-      const mes = hoy.slice(0, 7);
-      const desde = hace7Dias();
-      const enRango = (f) => {
-        if (periodo === "hoy") return f === hoy;
-        if (periodo === "semana") return f >= desde;
-        return f.startsWith(mes);
-      };
-
-      let gan = 0;
-      for (const v of lineasVenta) {
-        if (!enRango(v.fecha)) continue;
-        const costoUnit = Number(st.costos[norm(v.nombre)]) || 0;
-        if (costoUnit > 0) gan += (v.precio - costoUnit) * v.cant;
-      }
-
-                const aNumero = (val) => {
-      if (typeof val === "number" && Number.isFinite(val)) return val;
-      const s = String(val ?? "").trim().split(" ").join("");
-      const limpio = s.includes(",")
-        ? s.split(".").join("").replace(",", ".")
-        : s.split(".").join("");
-      return Number(limpio) || 0;
-    };
-
-    const fmtBs = (v, conSigno = false) => {
-      const num = aNumero(v);
-      const n = Math.abs(num).toLocaleString("es-VE", {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2
-      });
-      if (!conSigno) return `${n} Bs`;
-      return `${num < 0 ? "-" : "+"}${n} Bs`;
-    };
-
-
-      const gastosFiltrados = st.gastos.filter((g) => enRango(g.fecha));
-      const gas = gastosFiltrados.reduce((acc, g) => acc + aNumero(g.monto), 0);
-      const disp = gan - gas;
-
-      document.getElementById("ym-gan-tot").textContent = fmtBs(gan, true);
-      document.getElementById("ym-gas-tot").textContent = `-${fmtBs(gas)}`;
-      const dispEl = document.getElementById("ym-disp-tot");
-      dispEl.textContent = fmtBs(disp, true);
-      dispEl.classList.toggle("ym-verde", disp >= 0);
-      dispEl.classList.toggle("ym-oro", disp < 0);
-
-      listaCostos.textContent = "";
-      if (!productos.length) {
-        const vacio = document.createElement("div");
-        vacio.className = "ysp-m-item-meta";
-        vacio.textContent = "Agrega productos en Inventario y aquí solo pones su costo c/u.";
-        listaCostos.appendChild(vacio);
-      } else {
-        for (const p of productos) {
-          const row = document.createElement("div");
-          row.className = "ysp-m-crow";
-
-          const info = document.createElement("div");
-          const tit = document.createElement("div");
-          tit.className = "ysp-m-item-tit";
-          tit.textContent = p.nombre;
-          const sub = document.createElement("div");
-          sub.className = "ysp-m-item-meta";
-          sub.textContent = `Venta POS: ${fmtBs(p.precio)}`;
-          info.append(tit, sub);
-
-          const inp = document.createElement("input");
-          inp.type = "text";
-          inp.inputMode = "decimal";
-          inp.placeholder = "Costo c/u Bs";
-          const actual = st.costos[norm(p.nombre)];
-          if (actual) inp.value = String(actual);
-          inp.addEventListener("change", () => {
-            const nuevo = leerEstado();
-            nuevo.costos[norm(p.nombre)] = leerBs(inp.value);
-            guardarEstado(nuevo);
-            aviso.textContent = `Costo de ${p.nombre} guardado.`;
-            render();
-          });
-
-          row.append(info, inp);
-          listaCostos.appendChild(row);
-        }
-      }
-
-      lista.textContent = "";
-      for (const g of gastosFiltrados) {
-        const li = document.createElement("li");
-        li.className = "ysp-m-item";
-
-        const txt = document.createElement("div");
-        txt.className = "ysp-m-item-txt";
-        const tit = document.createElement("div");
-        tit.className = "ysp-m-item-tit";
-        tit.textContent = g.desc;
-        const meta = document.createElement("div");
-        meta.className = "ysp-m-item-meta";
-        meta.textContent = `Gasto vario · ${g.fecha}`;
-        txt.append(tit, meta);
-
-        const der = document.createElement("div");
-        der.style.display = "flex";
-        der.style.alignItems = "center";
-        der.style.gap = "6px";
-        const val = document.createElement("strong");
-        val.className = "ym-oro";
-                val.textContent = `-${fmtBs(aNumero(g.monto))}`;
-
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "ysp-m-del";
-        del.textContent = "×";
-        del.addEventListener("click", () => {
-          const nuevo = leerEstado();
-          nuevo.gastos = nuevo.gastos.filter((x) => x.id !== g.id);
-          guardarEstado(nuevo);
-          render();
-        });
-        der.append(val, del);
-        li.append(txt, der);
-        lista.appendChild(li);
-      }
-    }
-
-    document.querySelectorAll(".ysp-m-tipo").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        modo = btn.dataset.modo;
-        document
-          .querySelectorAll(".ysp-m-tipo")
-          .forEach((b) => b.classList.toggle("activo", b === btn));
-        boxCosto.hidden = modo !== "costo";
-        boxGasto.hidden = modo !== "gasto";
-      });
-    });
-
-    document.querySelectorAll(".ysp-m-pill").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        periodo = btn.dataset.periodo;
-        document
-          .querySelectorAll(".ysp-m-pill")
-          .forEach((b) => b.classList.toggle("activo", b === btn));
-        render();
-      });
-    });
-
-        document.getElementById("ym-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (modo !== "gasto") return;
-      const crudo = String(inpGMonto.value || "").trim().split(" ").join("");
-      const normal = crudo.includes(",")
-        ? crudo.split(".").join("").replace(",", ".")
-        : crudo.split(".").join("");
-      const monto = Math.abs(Number(normal)) || 0;
-      if (monto <= 0) {
-        aviso.textContent = "Escribe el monto del gasto en Bs.";
-        return;
-      }
-
-            const st = leerEstado();
-      st.gastos.unshift({
-        id: `g_${Date.now()}`,
-        fecha: fechaLocal(),
-        desc: inpGDesc.value.trim() || "Gasto vario",
-        monto: Math.round(monto * 100) / 100
-      });
-      
-
-      guardarEstado(st);
-      inpGDesc.value = "";
-      inpGMonto.value = "";
-      aviso.textContent = `Gasto guardado: ${fmtBs(monto)}`;
-      render();
-    });
-
-
-    document.getElementById("ym-exportar").addEventListener("click", () => {
-      const payload = { app: "YSA POS", tipo: "cuaderno_sync", version: 1, [KEY_DATA]: leerEstado() };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `ysapos-cuaderno-${fechaLocal()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      aviso.textContent = "Respaldo listo.";
-    });
-
-    document.getElementById("ym-importar").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const data = JSON.parse(await file.text());
-        if (!data || !data[KEY_DATA]) throw new Error("JSON inválido.");
-        guardarEstado(data[KEY_DATA]);
-        render();
-        aviso.textContent = "Respaldo restaurado.";
-      } catch (err) {
-        aviso.textContent = err.message;
-      } finally {
-        e.target.value = "";
-      }
-    });
-        document.getElementById("ym-vaciar").addEventListener("click", () => {
-      if (!confirm("¿Vaciar ventas y gastos del cuaderno? Tus costos por producto se mantienen.")) {
-        return;
-      }
-      const st = leerEstado();
-      st.gastos = [];
-      st.ventas = [];
-      st.limpiadoEn = Date.now();
-      guardarEstado(st);
-      aviso.textContent = "Cuaderno vaciado.";
-      render();
-    });
-
-
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) window.cerrarModalCuaderno();
-    });
-
-    window.abrirModalCuaderno = () => {
-      render();
-      modal.hidden = false;
-      modal.setAttribute("aria-hidden", "false");
-    };
-
-    window.cerrarModalCuaderno = () => {
-      modal.hidden = true;
-      modal.setAttribute("aria-hidden", "true");
-    };
-  })();
-</script>
-
-
-
-    <!-- NAVEGACIÓN INFERIOR -->
+      <!-- NAVEGACIÓN
+ INFERIOR -->
     <nav>
         <button type="button" class="nav-item active" onclick="switchTab('pos', this)">
             <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
@@ -1426,8 +1048,11 @@
       
     </nav>
 
-    <script>
+<script
+>
         const PAYMENT_METHODS = ['Efectivo', 'Pago Móvil', 'Punto', 'Divisas', 'USDT'];
+        const KEY_CUADERNO = 'ysapost_cuaderno_sync';
+        const KEY_MONTH_CLOSED = 'emp_month_closed_total';
 
         let products = JSON.parse(localStorage.getItem('emp_products')) || [
             { id: 1, name: 'Refresco 2L', price: 1200, stock: 12 },
@@ -1435,6 +1060,7 @@
             { id: 3, name: 'Harina Pan', price: 1100, stock: 30 }
         ];
         let sales = JSON.parse(localStorage.getItem('emp_sales')) || [];
+        let monthClosedTotal = Number(localStorage.getItem(KEY_MONTH_CLOSED)) || 0;
         let cart = [];
         let selectedPayment = 'Efectivo';
 
@@ -1447,10 +1073,42 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function toNumber(val) {
+            if (typeof val === 'number' && Number.isFinite(val)) return val;
+            const s = String(val ?? '').trim().replaceAll(' ', '');
+            if (!s) return 0;
+            const clean = s.includes(',') ? s.replaceAll('.', '').replace(',', '.') : s.replaceAll('.', '');
+            return Number(clean) || 0;
+        }
+
+        function formatBs(value, withSign = false) {
+            const num = toNumber(value);
+            const formatted = Math.abs(num).toLocaleString('es-VE', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
+            });
+            if (!withSign) return `${formatted} Bs`;
+            return `${num < 0 ? '-' : '+'}${formatted} Bs`;
+        }
+
         function saveData() {
             localStorage.setItem('emp_products', JSON.stringify(products));
             localStorage.setItem('emp_sales', JSON.stringify(sales));
+            localStorage.setItem(KEY_MONTH_CLOSED, String(monthClosedTotal));
             updateHeader();
+        }
+
+        function paintMonth() {
+            const currentDaySum = sales.reduce((acc, s) => acc + toNumber(s.total), 0);
+            const el = document.getElementById('header-month');
+            if (el) el.innerText = formatBs(monthClosedTotal + currentDaySum);
+        }
+
+        function updateHeader() {
+            const totalToday = sales.reduce((sum, s) => sum + toNumber(s.total), 0);
+            document.getElementById('header-sales').innerText = formatBs(totalToday);
+            document.getElementById('header-count').innerText = String(sales.length);
+            paintMonth();
         }
 
         function switchTab(tab, el) {
@@ -1464,13 +1122,7 @@
             if (tab === 'rep') renderReports();
         }
 
-        function updateHeader() {
-            const totalToday = sales.reduce((sum, s) => sum + (Number(s.total) || 0), 0);
-            document.getElementById('header-sales').innerText = totalToday.toFixed(2) + ' Bs';
-            document.getElementById('header-count').innerText = sales.length;
-        }
-
-                        function renderPOS() {
+        function renderPOS() {
             const query = document.getElementById('search-pos').value.trim().toLowerCase();
             const grid = document.getElementById('pos-grid');
             const empty = document.getElementById('empty-pos');
@@ -1479,7 +1131,7 @@
             const filtered = products.filter(p => {
                 const inCart = cart.find(c => c.id === p.id);
                 const qtyInCart = inCart ? inCart.qty : 0;
-                const available = Math.max(0, (Number(p.stock) || 0) - qtyInCart);
+                const available = Math.max(0, toNumber(p.stock) - qtyInCart);
                 return available > 0 && p.name.toLowerCase().includes(query);
             });
 
@@ -1494,7 +1146,7 @@
             toShow.forEach(p => {
                 const inCart = cart.find(c => c.id === p.id);
                 const qtyInCart = inCart ? inCart.qty : 0;
-                const available = Math.max(0, (Number(p.stock) || 0) - qtyInCart);
+                const available = Math.max(0, toNumber(p.stock) - qtyInCart);
 
                 const div = document.createElement('div');
                 div.className = 'product-card';
@@ -1509,8 +1161,7 @@
             });
         }
 
-
-                function addToCart(id) {
+        function addToCart(id) {
             const prod = products.find(p => p.id === id);
             if (!prod) return;
 
@@ -1529,7 +1180,6 @@
             }
         }
 
-
         function updateCartBar() {
             const bar = document.getElementById('cart-bar');
             if (cart.length === 0) {
@@ -1541,7 +1191,7 @@
             const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
 
             document.getElementById('cart-items-count').innerText = `${totalItems} artículo(s)`;
-            document.getElementById('cart-total-display').innerText = `${totalPrice.toFixed(2)} Bs`;
+            document.getElementById('cart-total-display').innerText = formatBs(totalPrice);
         }
 
         function syncPaymentSelectionUI() {
@@ -1549,10 +1199,6 @@
                 opt.classList.toggle('selected', opt.dataset.method === selectedPayment);
             });
         }
-      function formatBs(valor) {
-    return Math.round(Number(valor) || 0).toLocaleString('es-VE') + ' Bs';
-}
-
 
         function openCheckoutModal() {
             const list = document.getElementById('checkout-items');
@@ -1566,10 +1212,10 @@
                     <div class="list-item">
                         <div>
                             <strong>${escapeHTML(item.name)}</strong><br>
-                            <small style="color:var(--muted)">${item.qty} x ${Number(item.price).toFixed(2)} Bs</small>
+                            <small style="color:var(--muted)">${item.qty} x ${formatBs(item.price)}</small>
                         </div>
                         <div style="display:flex; align-items:center; gap:8px;">
-                            <strong>${sub.toFixed(2)} Bs</strong>
+                            <strong>${formatBs(sub)}</strong>
                             <button type="button" class="btn btn-danger" onclick="removeFromCart(${index})">✕</button>
                         </div>
                     </div>
@@ -1577,7 +1223,7 @@
             });
 
             syncPaymentSelectionUI();
-            document.getElementById('checkout-total').innerText = total.toFixed(2) + ' Bs';
+            document.getElementById('checkout-total').innerText = formatBs(total);
             document.getElementById('modal-checkout').classList.add('active');
         }
 
@@ -1585,11 +1231,8 @@
             cart.splice(index, 1);
             updateCartBar();
             renderPOS();
-            if (cart.length === 0) {
-                closeModal('modal-checkout');
-            } else {
-                openCheckoutModal();
-            }
+            if (cart.length === 0) closeModal('modal-checkout');
+            else openCheckoutModal();
         }
 
         function clearCart() {
@@ -1632,7 +1275,7 @@
                 id: Date.now(),
                 time: timeStr,
                 items: cart.map(i => ({ ...i })),
-                total: total,
+                total,
                 method: selectedPayment
             });
 
@@ -1643,40 +1286,19 @@
             renderPOS();
             closeModal('modal-checkout');
         }
-                        let closedDaysTotal = parseFloat(localStorage.getItem('emp_closed_days')) || 0;
-        let lastDaySum = sales.reduce(function (a, s) { return a + (Number(s.total) || 0); }, 0);
-
-        function paintMonth() {
-            const currentDaySum = sales.reduce(function (a, s) { return a + (Number(s.total) || 0); }, 0);
-            if (currentDaySum === 0 && lastDaySum > 0) {
-                closedDaysTotal += lastDaySum;
-                localStorage.setItem('emp_closed_days', String(closedDaysTotal));
-            }
-            lastDaySum = currentDaySum;
-            const el = document.getElementById('header-month');
-            if (el) el.innerText = (closedDaysTotal + currentDaySum).toFixed(2) + ' Bs';
-        }
 
         function closeMonth() {
-            const totalNow = closedDaysTotal + sales.reduce(function (a, s) { return a + (Number(s.total) || 0); }, 0);
+            const totalNow = monthClosedTotal + sales.reduce((a, s) => a + toNumber(s.total), 0);
             if (totalNow <= 0) return alert('Las ventas del mes ya están en cero.');
             if (confirm('¿Deseas hacer el cierre de mes? Esto pondrá el acumulado mensual en 0.')) {
-                closedDaysTotal = -sales.reduce(function (a, s) { return a + (Number(s.total) || 0); }, 0);
-                localStorage.setItem('emp_closed_days', String(closedDaysTotal));
-                paintMonth();
+                monthClosedTotal = 0;
+                sales = [];
+                saveData();
+                renderReports();
             }
         }
 
-        localStorage.removeItem('emp_month_total');
-        localStorage.removeItem('emp_counted_ids');
-        localStorage.removeItem('emp_last_sales');
-
-        setInterval(paintMonth, 300);
-        paintMonth();
-
-
-      
-                function renderInventory() {
+        function renderInventory() {
             const query = document.getElementById('search-inv').value.trim().toLowerCase();
             const list = document.getElementById('inv-list');
             list.innerHTML = '';
@@ -1691,7 +1313,7 @@
                     '<div>' +
                         '<div style="font-weight:700;">' + escapeHTML(p.name) + '</div>' +
                         '<div style="font-size:0.85rem; color:var(--muted);">' +
-                            'Precio: <strong style="color:var(--text)">' + Number(p.price).toFixed(2) + ' Bs</strong> | Stock: <strong>' + p.stock + '</strong>' +
+                            'Precio: <strong style="color:var(--text)">' + formatBs(p.price) + ' Bs</strong> | Stock: <strong>' + p.stock + '</strong>' +
                         '</div>' +
                     '</div>' +
                     '<div style="display:flex; gap:6px;">' +
@@ -1771,16 +1393,10 @@
         }
 
         function getTotalsByMethod() {
-            const totals = {
-                'Efectivo': 0,
-                'Pago Móvil': 0,
-                'Punto': 0,
-                'Divisas': 0,
-                'USDT': 0
-            };
+            const totals = { 'Efectivo': 0, 'Pago Móvil': 0, 'Punto': 0, 'Divisas': 0, 'USDT': 0 };
             sales.forEach(s => {
-                const amount = Number(s.total) || 0;
-                const method = totals.hasOwnProperty(s.method) ? s.method : 'Efectivo';
+                const amount = toNumber(s.total);
+                const method = Object.prototype.hasOwnProperty.call(totals, s.method) ? s.method : 'Efectivo';
                 totals[method] += amount;
             });
             return totals;
@@ -1796,20 +1412,20 @@
                 hist.innerHTML += '<div class="card" style="padding:10px;">' +
                     '<div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:4px;">' +
                         '<span>' + escapeHTML(s.time) + ' • ' + escapeHTML(s.method) + '</span>' +
-                        '<span style="color:var(--accent-hover)">+' + Number(s.total).toFixed(2) + ' Bs</span>' +
+                        '<span style="color:var(--accent-hover)">+' + formatBs(s.total) + '</span>' +
                     '</div>' +
                     '<div style="font-size:0.8rem; color:var(--muted);">' + escapeHTML(summary) + '</div>' +
                 '</div>';
             });
 
-            document.getElementById('rep-efectivo').innerText = totals['Efectivo'].toFixed(2) + ' Bs';
-            document.getElementById('rep-pagomovil').innerText = totals['Pago Móvil'].toFixed(2) + ' Bs';
-            document.getElementById('rep-punto').innerText = totals['Punto'].toFixed(2) + ' Bs';
-            document.getElementById('rep-divisas').innerText = totals['Divisas'].toFixed(2) + ' Bs';
-            document.getElementById('rep-usdt').innerText = totals['USDT'].toFixed(2) + ' Bs';
+            document.getElementById('rep-efectivo').innerText = formatBs(totals['Efectivo']);
+            document.getElementById('rep-pagomovil').innerText = formatBs(totals['Pago Móvil']);
+            document.getElementById('rep-punto').innerText = formatBs(totals['Punto']);
+            document.getElementById('rep-divisas').innerText = formatBs(totals['Divisas']);
+            document.getElementById('rep-usdt').innerText = formatBs(totals['USDT']);
 
             const grandTotal = Object.values(totals).reduce((a, b) => a + b, 0);
-            document.getElementById('rep-total').innerText = grandTotal.toFixed(2) + ' Bs';
+            document.getElementById('rep-total').innerText = formatBs(grandTotal);
         }
 
         function exportCSV() {
@@ -1817,7 +1433,7 @@
             let csv = 'Hora,Metodo Pago,Detalle,Total (Bs)\n';
             sales.forEach(s => {
                 const det = s.items.map(i => i.qty + ' ' + i.name).join(' | ').replace(/"/g, '""');
-                csv += `${s.time},"${s.method}","${det}",${Number(s.total).toFixed(2)}\n`;
+                csv += `${s.time},"${s.method}","${det}",${toNumber(s.total)}\n`;
             });
             const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
@@ -1836,64 +1452,339 @@
             const grandTotal = Object.values(totals).reduce((a, b) => a + b, 0);
 
             let msg = `*Cierre de Caja - ${fecha}*\n`;
-            msg += `Efectivo: ${totals['Efectivo'].toFixed(2)} Bs\n`;
-            msg += `Pago Móvil: ${totals['Pago Móvil'].toFixed(2)} Bs\n`;
-            msg += `Punto: ${totals['Punto'].toFixed(2)} Bs\n`;
-            msg += `Divisas: ${totals['Divisas'].toFixed(2)} Bs\n`;
-            msg += `USDT: ${totals['USDT'].toFixed(2)} Bs\n\n`;
+            msg += `Efectivo: ${formatBs(totals['Efectivo'])}\n`;
+            msg += `Pago Móvil: ${formatBs(totals['Pago Móvil'])}\n`;
+            msg += `Punto: ${formatBs(totals['Punto'])}\n`;
+            msg += `Divisas: ${formatBs(totals['Divisas'])}\n`;
+            msg += `USDT: ${formatBs(totals['USDT'])}\n\n`;
 
             sales.forEach(s => {
                 const det = s.items.map(i => `${i.qty} ${i.name}`).join(' | ');
-                const monto = Number(s.total) || 0;
-                msg += `${s.time} | ${s.method} | ${det} | ${monto.toFixed(2)}\n`;
+                msg += `${s.time} | ${s.method} | ${det} | ${formatBs(s.total)}\n`;
             });
 
-            msg += `\n*Total: ${grandTotal.toFixed(2)} Bs*`;
-
+            msg += `\n*Total: ${formatBs(grandTotal)}*`;
             window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
         }
-      
 
         function closeDay() {
-    if (sales.length === 0) return alert('La caja ya está en cero.');
-    if (confirm('¿Deseas hacer el cierre de caja? Esto pondrá las ventas del día en 0 (tu inventario y tu cuaderno se mantienen intactos).')) {
-        const k = "ysapost_cuaderno_sync";
-        const st = JSON.parse(localStorage.getItem(k) || '{"costos":{},"gastos":[],"ventas":[]}');
-        const guardadas = Array.isArray(st.ventas) ? st.ventas : [];
-        const ids = new Set(guardadas.map((v) => v.id));
+            if (sales.length === 0) return alert('La caja ya está en cero.');
+            if (confirm('¿Deseas hacer el cierre de caja? Esto pondrá las ventas del día en 0 (tu inventario y tu cuaderno se mantienen intactos).')) {
+                const dayTotal = sales.reduce((acc, s) => acc + toNumber(s.total), 0);
+                monthClosedTotal += dayTotal;
 
-        for (const v of sales) {
-            if (v && !ids.has(v.id)) {
-                guardadas.push(v);
-                ids.add(v.id);
+                const st = JSON.parse(localStorage.getItem(KEY_CUADERNO) || '{"costos":{},"gastos":[],"ventas":[]}');
+                const guardadas = Array.isArray(st.ventas) ? st.ventas : [];
+                const ids = new Set(guardadas.map(v => v.id));
+
+                for (const v of sales) {
+                    if (v && !ids.has(v.id)) {
+                        guardadas.push(v);
+                        ids.add(v.id);
+                    }
+                }
+
+                st.ventas = guardadas;
+                localStorage.setItem(KEY_CUADERNO, JSON.stringify(st));
+
+                sales = [];
+                saveData();
+                renderReports();
             }
         }
-
-        st.ventas = guardadas;
-        localStorage.setItem(k, JSON.stringify(st));
-
-        sales = [];
-        saveData();
-        renderReports();
-    }
-}
-
 
         function closeModal(id) {
             document.getElementById(id).classList.remove('active');
         }
 
-        updateHeader();
-        renderPOS();
-              Number.prototype.toFixed = function (digits) {
-            if (digits === 2) {
-                return Math.round(Number(this)).toLocaleString('es-VE');
-            }
-            return (Number(this) + 0).toString();
-        };
-        updateHeader();
-        renderPOS();
+        // Cuaderno integrado
+        (() => {
+            let modo = 'costo';
+            let periodo = 'semana';
 
+            const modal = document.getElementById('modal-cuaderno');
+            const boxCosto = document.getElementById('ym-campos-costo');
+            const boxGasto = document.getElementById('ym-campos-gasto');
+            const listaCostos = document.getElementById('ym-lista-costos');
+            const inpGDesc = document.getElementById('ym-gdesc');
+            const inpGMonto = document.getElementById('ym-gmonto');
+            const lista = document.getElementById('ym-lista');
+            const aviso = document.getElementById('ym-aviso');
+
+            const norm = t => String(t || '').trim().toLowerCase();
+
+            const leerEstado = () => {
+                try {
+                    const raw = JSON.parse(localStorage.getItem(KEY_CUADERNO) || '{}');
+                    return {
+                        costos: raw.costos && typeof raw.costos === 'object' ? raw.costos : {},
+                        gastos: Array.isArray(raw.gastos) ? raw.gastos : [],
+                        ventas: Array.isArray(raw.ventas) ? raw.ventas : []
+                    };
+                } catch {
+                    return { costos: {}, gastos: [], ventas: [] };
+                }
+            };
+
+            const guardarEstado = st => localStorage.setItem(KEY_CUADERNO, JSON.stringify(st));
+
+            const fechaLocal = (d = new Date()) => {
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${y}-${m}-${day}`;
+            };
+
+            const hace7Dias = () => {
+                const d = new Date();
+                d.setDate(d.getDate() - 6);
+                return fechaLocal(d);
+            };
+
+            const extraerFecha = obj => {
+                if (typeof obj.id === 'number' && obj.id > 1000000000000) {
+                    return fechaLocal(new Date(obj.id));
+                }
+                return fechaLocal();
+            };
+
+            function leerPOS() {
+                const mapaProductos = new Map();
+                const lineasVenta = [];
+                const st = leerEstado();
+                const vistas = new Set();
+
+                for (const v of [...sales, ...st.ventas]) {
+                    if (!v || !Array.isArray(v.items)) continue;
+                    if (v.id !== undefined) {
+                        if (vistas.has(v.id)) continue;
+                        vistas.add(v.id);
+                    }
+                    const f = extraerFecha(v);
+                    for (const it of v.items) {
+                        if (!it || !it.name) continue;
+                        const nombre = String(it.name).trim();
+                        const precio = toNumber(it.price);
+                        const cant = Number(it.qty) || 1;
+                        lineasVenta.push({ fecha: f, nombre, cant, precio });
+                        if (!mapaProductos.has(norm(nombre))) {
+                            mapaProductos.set(norm(nombre), { nombre, precio });
+                        }
+                    }
+                }
+
+                for (const p of products) {
+                    if (!p || !p.name) continue;
+                    mapaProductos.set(norm(p.name), {
+                        nombre: String(p.name).trim(),
+                        precio: toNumber(p.price)
+                    });
+                }
+
+                return { productos: Array.from(mapaProductos.values()), lineasVenta };
+            }
+
+            function render() {
+                const st = leerEstado();
+                const { productos, lineasVenta } = leerPOS();
+                const hoy = fechaLocal();
+                const mes = hoy.slice(0, 7);
+                const desde = hace7Dias();
+                const enRango = f => periodo === 'hoy' ? f === hoy : periodo === 'semana' ? f >= desde : f.startsWith(mes);
+
+                let gan = 0;
+                for (const v of lineasVenta) {
+                    if (!enRango(v.fecha)) continue;
+                    const costoUnit = toNumber(st.costos[norm(v.nombre)]);
+                    if (costoUnit > 0) gan += (v.precio - costoUnit) * v.cant;
+                }
+
+                const gastosFiltrados = st.gastos.filter(g => enRango(g.fecha));
+                const gas = gastosFiltrados.reduce((acc, g) => acc + toNumber(g.monto), 0);
+                const disp = gan - gas;
+
+                document.getElementById('ym-gan-tot').textContent = formatBs(gan, true);
+                document.getElementById('ym-gas-tot').textContent = `-${formatBs(gas)}`;
+                const dispEl = document.getElementById('ym-disp-tot');
+                dispEl.textContent = formatBs(disp, true);
+                dispEl.classList.toggle('ym-verde', disp >= 0);
+                dispEl.classList.toggle('ym-oro', disp < 0);
+
+                listaCostos.textContent = '';
+                if (!productos.length) {
+                    const vacio = document.createElement('div');
+                    vacio.className = 'ysp-m-item-meta';
+                    vacio.textContent = 'Agrega productos en Inventario y aquí solo pones su costo c/u.';
+                    listaCostos.appendChild(vacio);
+                } else {
+                    for (const p of productos) {
+                        const row = document.createElement('div');
+                        row.className = 'ysp-m-crow';
+
+                        const info = document.createElement('div');
+                        const tit = document.createElement('div');
+                        tit.className = 'ysp-m-item-tit';
+                        tit.textContent = p.nombre;
+                        const sub = document.createElement('div');
+                        sub.className = 'ysp-m-item-meta';
+                        sub.textContent = `Venta POS: ${formatBs(p.precio)}`;
+                        info.append(tit, sub);
+
+                        const inp = document.createElement('input');
+                        inp.type = 'text';
+                        inp.inputMode = 'decimal';
+                        inp.placeholder = 'Costo c/u Bs';
+                        const actual = st.costos[norm(p.nombre)];
+                        if (actual) inp.value = String(actual);
+                        inp.addEventListener('change', () => {
+                            const nuevo = leerEstado();
+                            nuevo.costos[norm(p.nombre)] = toNumber(inp.value);
+                            guardarEstado(nuevo);
+                            aviso.textContent = `Costo de ${p.nombre} guardado.`;
+                            render();
+                        });
+
+                        row.append(info, inp);
+                        listaCostos.appendChild(row);
+                    }
+                }
+
+                lista.textContent = '';
+                for (const g of gastosFiltrados) {
+                    const li = document.createElement('li');
+                    li.className = 'ysp-m-item';
+
+                    const txt = document.createElement('div');
+                    txt.className = 'ysp-m-item-txt';
+                    const tit = document.createElement('div');
+                    tit.className = 'ysp-m-item-tit';
+                    tit.textContent = g.desc;
+                    const meta = document.createElement('div');
+                    meta.className = 'ysp-m-item-meta';
+                    meta.textContent = `Gasto vario · ${g.fecha}`;
+                    txt.append(tit, meta);
+
+                    const der = document.createElement('div');
+                    der.style.display = 'flex';
+                    der.style.alignItems = 'center';
+                    der.style.gap = '6px';
+                    const val = document.createElement('strong');
+                    val.className = 'ym-oro';
+                    val.textContent = `-${formatBs(g.monto)}`;
+
+                    const del = document.createElement('button');
+                    del.type = 'button';
+                    del.className = 'ysp-m-del';
+                    del.textContent = '×';
+                    del.addEventListener('click', () => {
+                        const nuevo = leerEstado();
+                        nuevo.gastos = nuevo.gastos.filter(x => x.id !== g.id);
+                        guardarEstado(nuevo);
+                        render();
+                    });
+                    der.append(val, del);
+                    li.append(txt, der);
+                    lista.appendChild(li);
+                }
+            }
+
+            document.querySelectorAll('.ysp-m-tipo').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    modo = btn.dataset.modo;
+                    document.querySelectorAll('.ysp-m-tipo').forEach(b => b.classList.toggle('activo', b === btn));
+                    boxCosto.hidden = modo !== 'costo';
+                    boxGasto.hidden = modo !== 'gasto';
+                });
+            });
+
+            document.querySelectorAll('.ysp-m-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    periodo = btn.dataset.periodo;
+                    document.querySelectorAll('.ysp-m-pill').forEach(b => b.classList.toggle('activo', b === btn));
+                    render();
+                });
+            });
+
+            document.getElementById('ym-form').addEventListener('submit', e => {
+                e.preventDefault();
+                if (modo !== 'gasto') return;
+                const monto = Math.abs(toNumber(inpGMonto.value));
+                if (monto <= 0) {
+                    aviso.textContent = 'Escribe el monto del gasto en Bs.';
+                    return;
+                }
+                const st = leerEstado();
+                st.gastos.unshift({
+                    id: `g_${Date.now()}`,
+                    fecha: fechaLocal(),
+                    desc: inpGDesc.value.trim() || 'Gasto vario',
+                    monto: Math.round(monto * 100) / 100
+                });
+                guardarEstado(st);
+                inpGDesc.value = '';
+                inpGMonto.value = '';
+                aviso.textContent = `Gasto guardado: ${formatBs(monto)}`;
+                render();
+            });
+
+            document.getElementById('ym-exportar').addEventListener('click', () => {
+                const payload = { app: 'YSA POS', tipo: 'cuaderno_sync', version: 1, [KEY_CUADERNO]: leerEstado() };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `ysapos-cuaderno-${fechaLocal()}.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                aviso.textContent = 'Respaldo listo.';
+            });
+
+            document.getElementById('ym-importar').addEventListener('change', async e => {
+                const file = e.target.files[0];
+                if (!file) return;
+                try {
+                    const data = JSON.parse(await file.text());
+                    if (!data || !data[KEY_CUADERNO]) throw new Error('JSON inválido.');
+                    guardarEstado(data[KEY_CUADERNO]);
+                    render();
+                    aviso.textContent = 'Respaldo restaurado.';
+                } catch (err) {
+                    aviso.textContent = err.message;
+                } finally {
+                    e.target.value = '';
+                }
+            });
+
+            document.getElementById('ym-vaciar').addEventListener('click', () => {
+                if (!confirm('¿Vaciar ventas y gastos del cuaderno? Tus costos por producto se mantienen.')) return;
+                const st = leerEstado();
+                st.gastos = [];
+                st.ventas = [];
+                guardarEstado(st);
+                aviso.textContent = 'Cuaderno vaciado.';
+                render();
+            });
+
+            modal.addEventListener('click', e => {
+                if (e.target === modal) window.cerrarModalCuaderno();
+            });
+
+            window.abrirModalCuaderno = () => {
+                render();
+                modal.hidden = false;
+                modal.setAttribute('aria-hidden', 'false');
+            };
+
+            window.cerrarModalCuaderno = () => {
+                modal.hidden = true;
+                modal.setAttribute('aria-hidden', 'true');
+            };
+        })();
+
+        updateHeader();
+        renderPOS();
 
         if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     </script>
