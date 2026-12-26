@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>YSA POS - Control de Caja e Inventario</title>
-     <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
-<script>eruda.init();</script>
-  <style>
+    <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+    <script>eruda.init();</script>
+    <style>
         :root {
             --primary: #0f172a;
             --accent: #10b981;
@@ -36,7 +36,6 @@
             padding-bottom: 84px;
         }
 
-        /* Header */
         header {
             background-color: var(--card);
             color: var(--text);
@@ -52,7 +51,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         .brand {
@@ -74,7 +73,65 @@
             border: 1px solid rgba(16, 185, 129, 0.35);
         }
 
-            .stats-bar {
+        .tasa-bcv {
+            text-align: center;
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .fixed-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .input-wrapper-main {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg);
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 4px 8px;
+        }
+
+        .bs-inside {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        #bcvRate {
+            width: 110px;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text);
+            text-align: right;
+            outline: none;
+        }
+
+        .btn-sync-bcv {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--text);
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .tasa-meta {
+            font-size: 0.7rem;
+            color: #64748b;
+        }
+
+        .stats-bar {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 10px;
@@ -86,7 +143,7 @@
             background: #ffffff;
             border: 1px solid #cbd5e1;
             border-radius: 16px;
-            padding: 16px 10px;
+            padding: 14px 10px;
             display: flex;
             flex-direction: column-reverse;
             align-items: center;
@@ -108,27 +165,23 @@
             color: #eab308;
             line-height: 1.1;
         }
-.stat-box-2 strong {
+
+        .stat-box-2 strong {
             font-size: 0rem;
             color: var(--text);
-}
+          display: none;
+          
+        }
 
-        /* Tabs Content */
         .container {
             padding: 16px;
             max-width: 600px;
             margin: 0 auto;
         }
 
-        .section {
-            display: none;
-        }
+        .section { display: none; }
+        .section.active { display: block; }
 
-        .section.active {
-            display: block;
-        }
-
-        /* Search & Actions */
         .search-bar {
             width: 100%;
             padding: 12px;
@@ -156,12 +209,10 @@
 
         .btn:active { opacity: 0.85; transform: scale(0.99); }
         .btn-primary { background: var(--accent); color: #ffffff; width: 100%; }
-        .btn-gold { background: var(--gold); color: var(--primary); width: 100%; }
         .btn-dark { background: var(--primary); color: #ffffff; width: 100%; }
         .btn-outline { background: var(--card); border: 1px solid var(--border); color: var(--text); }
         .btn-danger { background: var(--danger); color: #ffffff; padding: 6px 10px; font-size: 0.85rem; }
 
-        /* Product Grid for POS */
         .product-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -175,7 +226,6 @@
             border-radius: 10px;
             padding: 12px;
             cursor: pointer;
-            position: relative;
             transition: transform 0.1s, border-color 0.15s;
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
         }
@@ -183,11 +233,6 @@
         .product-card:active {
             transform: scale(0.98);
             border-color: var(--gold);
-        }
-
-        .product-card.out-of-stock {
-            opacity: 0.5;
-            pointer-events: none;
         }
 
         .prod-name {
@@ -204,6 +249,12 @@
             font-size: 1.05rem;
         }
 
+        .prod-sub {
+            font-size: 0.72rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
         .prod-stock {
             font-size: 0.75rem;
             color: var(--muted);
@@ -212,7 +263,6 @@
 
         .prod-stock.low { color: var(--warning); font-weight: 600; }
 
-        /* Cart Summary Floating Bar */
         .cart-bar {
             position: fixed;
             bottom: 68px;
@@ -235,7 +285,6 @@
 
         .cart-bar.hidden { display: none; }
 
-        /* Cards & Lists */
         .card {
             background: var(--card);
             border-radius: 10px;
@@ -255,7 +304,6 @@
 
         .list-item:last-child { border-bottom: none; }
 
-        /* Modal */
         .modal {
             display: none;
             position: fixed;
@@ -290,7 +338,7 @@
 
         .form-group { margin-bottom: 12px; }
         .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
-        .form-group input, .form-group select {
+        .form-group input {
             width: 100%;
             padding: 10px;
             border: 1px solid var(--border);
@@ -308,9 +356,7 @@
         }
 
         @media (min-width: 420px) {
-            .payment-methods {
-                grid-template-columns: repeat(3, 1fr);
-            }
+            .payment-methods { grid-template-columns: repeat(3, 1fr); }
         }
 
         .pay-option {
@@ -331,27 +377,16 @@
             color: var(--accent-hover);
         }
 
-                .report-actions {
+        .report-actions {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 8px;
             margin-bottom: 16px;
         }
 
-        .report-actions > button {
-            width: 100%;
-            height: 100%;
-            margin: 0;
-            padding: 12px 8px;
-        }
+        .report-actions > button { width: 100%; height: 100%; margin: 0; padding: 12px 8px; }
+        .report-actions .btn-wa { background: var(--accent); color: #ffffff; }
 
-        .report-actions .btn-wa {
-            background: var(--accent);
-            color: #ffffff;
-        }
-
-
-        /* Bottom Nav */
         nav {
             position: fixed;
             bottom: 0;
@@ -378,43 +413,42 @@
             background: none;
         }
 
-        .nav-item.active {
-            color: var(--text);
-        }
-
+        .nav-item.active { color: var(--text); }
         .nav-icon { font-size: 1.2rem; margin-bottom: 2px; }
-           .search-wrap {
-            position: relative;
-            margin-bottom: 12px;
-        }
+    /* Resumen del Día: icono + texto centrados */
+#sec-rep .list-item > span,
+#sec-rep .ysp-btn-cuaderno,
+#sec-rep .report-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
 
-        .search-icon {
-            position: absolute;
-            left: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #94a3b8;
-            pointer-events: none;
-        }
+/* Confirmar Venta: métodos de pago y botones */
+#modal-checkout .pay-option,
+#modal-checkout .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+}
 
-        .search-wrap .search-bar {
-            margin-bottom: 0;
-            padding-left: 38px;
-        }
-        
-    .tasa-bcv {
-      text-align: center;
-      margin-bottom: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    </style>
+/* Que el SVG no se deforme ni se descuadre */
+#sec-rep svg,
+#modal-checkout svg {
+    flex-shrink: 0;
+    display: block;
+}
+    
+              </style>
 </head>
 <body>
 
     <header>
         <div class="header-top">
+            
             <div class="brand"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00b377" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
       <rect width="16" height="20" x="4" y="2" rx="2"/>
       <line x1="8" x2="16" y1="6" y2="6"/>
@@ -422,40 +456,38 @@
       <path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/>
       <path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
             </svg> YSA POS</div>
-            <span class="badge-offline">● 100% OFFLINE</span>
+                  <span class="badge-offline">● 100% OFFLINE</span>
+       
         </div>
-      <div class="tasa-bcv">
-          <div class="fixed-title">Tasa del dia  </div>
-          <div class="input-wrapper-main">
-            <span class="bs-inside">Bs</span>
-            <input type="number" id="bcvRate" readonly>
-          </div>
-      </div>
+
+        <div class="tasa-bcv">
+            <div class="fixed-title">Tasa del día</div>
+            <div class="input-wrapper-main">
+                <span class="bs-inside">Bs</span>
+                <input type="number" id="bcvRate" step="0.01" min="0.01" placeholder="0.00">
+                <button type="button" class="btn-sync-bcv" id="btnSyncBcv" onclick="forzarBCVApi()">bcv o euro</button>
+            </div>
+            
+        </div>
+
         <div class="stats-bar">
             <div class="stat-box">
                 <span>Vendido Hoy</span>
                 <strong id="header-sales">0.00 Bs</strong>
             </div>
-          <div class="stat-box">
+            <div class="stat-box">
                 <span>Ventas del Mes</span>
                 <strong id="header-month">0.00 Bs</strong>
-          </div></div>
-
-      
-            <div class="stat-box-2">
-                <span></span>
-                <strong id="header-count">0</strong>
-                        
-
-            
             </div>
-        
-    
+        </div>
+
+        <div class="stat-box-2">
+            <span></span>
+            <strong id="header-count">0</strong>
+        </div>
     </header>
 
     <div class="container">
-        <!-- SECCIÓN
- 1: CAJA / POS -->
         <div id="sec-pos" class="section active">
             <div style="position: relative; margin-bottom: 12px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -478,7 +510,6 @@
             <div id="inv-list"></div>
         </div>
 
-        <!-- SECCIÓN 3: REPORTES Y CIERRE DE CAJA -->
         <div id="sec-rep" class="section">
             <div class="card">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -488,7 +519,12 @@
                 <h3 style="margin-bottom: 10px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
  Resumen del Día</h3>
                 <button type="button" class="ysp-btn-cuaderno" onclick="window.abrirModalCuaderno ? window.abrirModalCuaderno() : document.getElementById('modal-cuaderno').hidden = false">
-  + Cuaderno
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+  <line x1="9" y1="7" x2="16" y2="7"></line>
+  <line x1="9" y1="11" x2="16" y2="11"></line>
+  </svg>Cuaderno Diario
                 </button>
               </div>
                 <div class="list-item">
@@ -534,8 +570,7 @@
               
 
             </div>
-
-            <h4 style="margin-bottom: 8px; color: var(--muted);">Últimas Ventas</h4>
+        <h4 style="margin-bottom: 8px; color: var(--muted);">Últimas Ventas</h4>
             <div id="sales-history"></div>
         </div>
     </div>
@@ -563,7 +598,7 @@
             </div>
             <div class="form-group">
                 <label>Precio de Venta (Bs)</label>
-                <input type="number" id="prod-price" step="0.01" min="0" placeholder="Ej: 45.00">
+                <input type="number" id="prod-price-usd" step="0.01" min="0" placeholder="Ej: 45.00">
             </div>
             <div class="form-group">
                 <label>Cantidad en Existencia (Stock)</label>
@@ -576,7 +611,10 @@
         </div>
     </div>
 
-    <!-- MODAL COBRAR VENTA -->
+
+  
+   
+
     <div id="modal-checkout" class="modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -612,7 +650,7 @@
     </div>
 
     <div style="
-  margin: 28px auto 16px auto;
+  margin: 18px auto 8px auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -664,383 +702,89 @@
   </span>
     </div>
 
+    <div id="modal-cuaderno" class="ysp-modal-fondo" hidden aria-hidden="true">
+        <div class="ysp-modal-caja" role="dialog" aria-modal="true" aria-labelledby="ysp-m-titulo">
+            <div class="ysp-m-top">
+                <div>
+                    <h3 id="ysp-m-titulo" class="ysp-m-titulo">Cuaderno Diario</h3>
+                    <span class="ysp-m-sub">Conectado a tu Inventario y Ventas (Bs)</span>
+                </div>
+                <div class="ysp-m-top-der">
+                    <button type="button" class="ysp-m-pill activo" data-periodo="hoy">Hoy</button>
+                    <button type="button" class="ysp-m-pill" data-periodo="semana">1 semana</button>
+                    <button type="button" class="ysp-m-pill" data-periodo="mes">Mes</button>
+                    <button type="button" class="ysp-m-cerrar" onclick="cerrarModalCuaderno()" aria-label="Cerrar">×</button>
+                </div>
+            </div>
 
-<div id="modal-cuaderno" class="ysp-modal-fondo" hidden aria-hidden="true">
-  <div class="ysp-modal-caja" role="dialog" aria-modal="true" aria-labelledby="ysp-m-titulo">
-    <div class="ysp-m-top">
-      <div>
-        <h3 id="ysp-m-titulo" class="ysp-m-titulo">Cuaderno</h3>
-        <span class="ysp-m-sub">Conectado a tu Inventario y Ventas (Bs)</span>
-      </div>
-      <div class="ysp-m-top-der">
-        <button type="button" class="ysp-m-pill activo" data-periodo="hoy">Hoy</button>
-<button type="button" class="ysp-m-pill" data-periodo="semana">1 semana</button>
-<button type="button" class="ysp-m-pill" data-periodo="mes">Mes</button>
-<button type="button" class="ysp-m-cerrar" onclick="cerrarModalCuaderno()" aria-label="Cerrar">×</button>
-     
-        
-      </div>
-    </div>
+            <div class="ysp-m-resumen3">
+                <div class="ysp-m-stat"><span>Ganancias</span><strong id="ym-gan-tot" class="ym-verde">+0 Bs</strong></div>
+                <div class="ysp-m-stat"><span>Gastos varios</span><strong id="ym-gas-tot" class="ym-oro">-0 Bs</strong></div>
+                <div class="ysp-m-stat"><span>Total Ganancias</span><strong id="ym-disp-tot" class="ym-verde">+0 Bs</strong></div>
+            </div>
 
-    <div class="ysp-m-resumen3">
-      <div class="ysp-m-stat">
-        <span>Ganancias</span>
-        <strong id="ym-gan-tot" class="ym-verde">+0 Bs</strong>
-      </div>
-      <div class="ysp-m-stat">
-        <span>Gastos varios</span>
-        <strong id="ym-gas-tot" class="ym-oro">-0 Bs</strong>
-      </div>
-      <div class="ysp-m-stat">
-        <span>Total Ganancias</span>
-        <strong id="ym-disp-tot" class="ym-verde">+0 Bs</strong>
-      </div>
-    </div>
+            <form id="ym-form" class="ysp-m-form">
+                <div class="ysp-m-signos">
+                    <button type="button" class="ysp-m-tipo activo" data-modo="costo">Costos</button>
+                    <button type="button" class="ysp-m-tipo" data-modo="gasto">- Gastos varios</button>
+                </div>
+                <div id="ym-campos-costo"><div id="ym-lista-costos" class="ysp-m-costos"></div></div>
+                <div id="ym-campos-gasto" hidden>
+                    <div class="ysp-m-fila">
+                        <input id="ym-gdesc" type="text" maxlength="80" placeholder="Ej. bolsas, pasaje, comida">
+                        <input id="ym-gmonto" type="text" inputmode="decimal" placeholder="Monto (Bs)">
+                    </div>
+                    <div class="ysp-m-fila"><button type="submit" class="ysp-m-guardar" style="width:100%">Guardar gasto</button></div>
+                </div>
+            </form>
 
-    <form id="ym-form" class="ysp-m-form">
-      <div class="ysp-m-signos">
-        <button type="button" class="ysp-m-tipo activo" data-modo="costo">Costos</button>
-        <button type="button" class="ysp-m-tipo" data-modo="gasto">- Gastos varios</button>
-      </div>
+            <div class="ysp-m-util">
+                <button type="button" id="ym-exportar" class="ysp-m-mini">Respaldar JSON</button>
+                <label class="ysp-m-mini">Restaurar JSON <input id="ym-importar" type="file" accept=".json,application/json" hidden></label>
+                <button type="button" id="ym-vaciar" class="ysp-m-mini">Vaciar Cuaderno</button>
+            </div>
 
-      <div id="ym-campos-costo">
-        <div id="ym-lista-costos" class="ysp-m-costos"></div>
-      </div>
-
-      <div id="ym-campos-gasto" hidden>
-        <div class="ysp-m-fila">
-          <input id="ym-gdesc" type="text" maxlength="80" placeholder="Ej. bolsas, pasaje, comida">
-          <input id="ym-gmonto" type="text" inputmode="decimal" placeholder="Monto (Bs)">
+            <ul id="ym-lista" class="ysp-m-lista"></ul>
+            <p id="ym-aviso" class="ysp-m-aviso" aria-live="polite"></p>
         </div>
-        <div class="ysp-m-fila">
-          <button type="submit" class="ysp-m-guardar" style="width:100%">Guardar gasto</button>
-        </div>
-      </div>
-    </form>
-
-    <div class="ysp-m-util">
-      <button type="button" id="ym-exportar" class="ysp-m-mini">Respaldar JSON</button>
-      <label class="ysp-m-mini">
-        Restaurar JSON
-        <input id="ym-importar" type="file" accept=".json,application/json" hidden>
-      </label>
-      <button type="button" id="ym-vaciar" class="ysp-m-mini">Vaciar Cuarderno</button>
-
     </div>
 
-    <ul id="ym-lista" class="ysp-m-lista"></ul>
-    <p id="ym-aviso" class="ysp-m-aviso" aria-live="polite"></p>
-  </div>
-</div>
+    <style>
+        .ysp-btn-cuaderno{padding:5px 10px;border:1px solid #d1fae5;border-radius:999px;background:#ecfdf5;color:#059669;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+        .ysp-modal-fondo{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:14px;background:rgba(15,23,42,.45);overflow-y:auto}
+        .ysp-modal-fondo[hidden]{display:none}
+        .ysp-modal-caja{width:100%;max-width:440px;min-height:95vh;margin-top:10px;padding:14px;border-radius:16px;background:#fff;border:1px solid #e2e8f0;color:#0f172a}
+        .ysp-m-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+        .ysp-m-titulo{margin:0;font-size:16px;font-weight:800}.ysp-m-sub{font-size:11px;color:#64748b}
+        .ysp-m-top-der{display:flex;align-items:center;gap:5px;width:100%}
+        .ysp-m-pill,.ysp-m-mini{padding:5px 9px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;color:#334155;font-size:11px;font-weight:600;cursor:pointer}
+        .ysp-m-pill.activo{background:#fef9c3;border-color:#eab308;color:#a16207}
+        .ysp-m-cerrar{margin-left:auto;width:28px;height:28px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;font-size:18px;font-weight:700;cursor:pointer}
+        .ysp-m-resumen3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+        .ysp-m-stat{padding:9px 8px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc}
+        .ysp-m-stat span{display:block;font-size:11px;color:#64748b;margin-bottom:2px}.ysp-m-stat strong{font-size:13px}
+        .ym-verde{color:#059669}.ym-oro{color:#ca8a04}
+        .ysp-m-form{padding:10px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;margin-bottom:10px}
+        .ysp-m-signos{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+        .ysp-m-tipo{padding:8px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:#475569;font-size:12px;font-weight:700;cursor:pointer}
+        .ysp-m-tipo.activo[data-modo="costo"]{background:#ecfdf5;border-color:#10b981;color:#047857}
+        .ysp-m-tipo.activo[data-modo="gasto"]{background:#fef9c3;border-color:#eab308;color:#a16207}
+        .ysp-m-costos{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:200px;overflow-y:auto}
+        .ysp-m-crow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid #e2e8f0;border-radius:9px;background:#fff}
+        .ysp-m-crow input{width:104px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;text-align:right}
+        .ysp-m-fila{display:flex;gap:6px;margin-top:8px}
+        .ysp-m-fila input{flex:1;min-width:0;padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;font-size:13px}
+        .ysp-m-guardar{padding:9px 12px;border:0;border-radius:9px;background:#10b981;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+        .ysp-m-util{display:flex;gap:6px;margin-bottom:10px}
+        .ysp-m-lista{list-style:none;margin:0;padding:0;max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+        .ysp-m-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:10px;background:#fff}
+        .ysp-m-item-tit{font-size:13px;font-weight:600}.ysp-m-item-meta{font-size:11px;color:#64748b}
+        .ysp-m-del{padding:2px 7px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;color:#64748b;cursor:pointer}
+        .ysp-m-aviso{min-height:16px;margin:6px 0 0;font-size:11px;color:#059669}
+    </style>
 
-<style>
-  .ysp-btn-cuaderno {
-    padding: 5px 10px;
-    border: 1px solid #d1fae5;
-    border-radius: 999px;
-    background: #ecfdf5;
-    color: #059669;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-  }
+    <!-- NAVEGACIÓN
 
-  .ysp-modal-fondo {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 14px;
-    background: rgba(15, 23, 42, 0.45);
-    overflow-y: auto;
-    font-family: system-ui, -apple-system, sans-serif;
-  }
-
-  .ysp-modal-fondo[hidden] {
-    display: none;
-  }
-
-  .ysp-modal-caja {
-    width: 100%;
-    max-width: 440px;
-    min-height: 95vh;
-    margin-top: 10px;
-    padding: 14px;
-    border-radius: 16px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
-    color: #0f172a;
-  }
-
-  .ysp-modal-caja * {
-    box-sizing: border-box;
-  }
-  
-
-
-
-
-  .ysp-m-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
-    flex-wrap: wrap;
-    align-items: flex-start;
-  }
-
-  .ysp-m-titulo {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 800;
-  }
-
-  .ysp-m-sub {
-    font-size: 11px;
-    color: #64748b;
-  }
-
-  .ysp-m-top-der {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    width: 100%;
-    justify-content: flex-start;
-  }
-
-  .ysp-m-pill,
-  .ysp-m-mini {
-    padding: 5px 9px;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    background: #f8fafc;
-    color: #334155;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .ysp-m-pill.activo {
-    background: #fef9c3;
-    border-color: #eab308;
-    color: #a16207;
-  }
-
-  .ysp-m-cerrar {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    background: #f8fafc;
-    color: #0f172a;
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1;
-    cursor: pointer;
-    margin-left: auto;
-  }
-
-
-  .ysp-m-resumen3 {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin-bottom: 10px;
-  }
-
-  .ysp-m-stat {
-    padding: 9px 8px;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    background: #f8fafc;
-  }
-
-  .ysp-m-stat span {
-    display: block;
-    font-size: 11px;
-    color: #64748b;
-    margin-bottom: 2px;
-  }
-
-  .ysp-m-stat strong {
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .ym-verde {
-    color: #059669;
-  }
-
-  .ym-oro {
-    color: #ca8a04;
-  }
-
-  .ysp-m-form {
-    padding: 10px;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    background: #f8fafc;
-    margin-bottom: 10px;
-  }
-
-  .ysp-m-signos {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-
-  .ysp-m-tipo {
-    padding: 8px;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    background: #ffffff;
-    color: #475569;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .ysp-m-tipo.activo[data-modo="costo"] {
-    background: #ecfdf5;
-    border-color: #10b981;
-    color: #047857;
-  }
-
-  .ysp-m-tipo.activo[data-modo="gasto"] {
-    background: #fef9c3;
-    border-color: #eab308;
-    color: #a16207;
-  }
-
-  .ysp-m-costos {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-top: 8px;
-    max-height: 200px;
-    overflow-y: auto;
-  }
-
-  .ysp-m-crow {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 7px 9px;
-    border: 1px solid #e2e8f0;
-    border-radius: 9px;
-    background: #ffffff;
-  }
-
-  .ysp-m-crow input {
-    width: 104px;
-    padding: 6px 8px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font-size: 12px;
-    text-align: right;
-  }
-
-  .ysp-m-fila {
-    display: flex;
-    gap: 6px;
-    margin-top: 8px;
-  }
-
-  .ysp-m-fila input {
-    flex: 1;
-    min-width: 0;
-    padding: 9px 10px;
-    border: 1px solid #cbd5e1;
-    border-radius: 9px;
-    background: #ffffff;
-    color: #0f172a;
-    font-size: 13px;
-  }
-
-  .ysp-m-guardar {
-    padding: 9px 12px;
-    border: 0;
-    border-radius: 9px;
-    background: #10b981;
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .ysp-m-util {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 10px;
-  }
-
-  .ysp-m-lista {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    max-height: 160px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .ysp-m-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    background: #ffffff;
-  }
-
-  .ysp-m-item-txt {
-    min-width: 0;
-  }
-
-  .ysp-m-item-tit {
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .ysp-m-item-meta {
-    font-size: 11px;
-    color: #64748b;
-  }
-
-  .ysp-m-del {
-    padding: 2px 7px;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
-    background: #f8fafc;
-    color: #64748b;
-    cursor: pointer;
-  }
-
-  .ysp-m-aviso {
-    min-height: 16px;
-    margin: 6px 0 0;
-    font-size: 11px;
-    color: #059669;
-  }
-</style>
-      <!-- NAVEGACIÓN
  INFERIOR -->
     <nav>
         <button type="button" class="nav-item active" onclick="switchTab('pos', this)">
@@ -1061,31 +805,16 @@
       
     </nav>
 
-<script>
-  
-
+    <script>
         const PAYMENT_METHODS = ['Efectivo', 'Pago Móvil', 'Punto', 'Divisas', 'USDT'];
         const KEY_CUADERNO = 'ysapost_cuaderno_sync';
         const KEY_MONTH_CLOSED = 'emp_month_closed_total';
+        const KEY_BCV_MANUAL = 'emp_bcv_manual_override';
+        const KEY_BCV_AUTO = 'emp_bcv_auto_rate';
+        const KEY_BCV_SOURCE = 'emp_bcv_auto_source';
 
-        let products = JSON.parse(localStorage.getItem('emp_products')) || [
-            { id: 1, name: 'Refresco 2L', price: 1200, stock: 12 },
-            { id: 2, name: 'Perro Caliente', price: 1000, stock: 20 },
-            { id: 3, name: 'Harina Pan', price: 1100, stock: 30 }
-        ];
-        let sales = JSON.parse(localStorage.getItem('emp_sales')) || [];
-        let monthClosedTotal = Number(localStorage.getItem(KEY_MONTH_CLOSED)) || 0;
-        let cart = [];
-        let selectedPayment = 'Efectivo';
-
-        function escapeHTML(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
+        let activeBcvRate = 0;
+        let tApi = { bcv: 0 };
 
         function toNumber(val) {
             if (typeof val === 'number' && Number.isFinite(val)) return val;
@@ -1095,14 +824,88 @@
             return Number(clean) || 0;
         }
 
+        function getActiveBcvRate() {
+            const manual = parseFloat(localStorage.getItem(KEY_BCV_MANUAL) || '');
+            if (Number.isFinite(manual) && manual > 0) return manual;
+            const auto = parseFloat(localStorage.getItem(KEY_BCV_AUTO) || '');
+            if (Number.isFinite(auto) && auto > 0) return auto;
+            return activeBcvRate > 0 ? activeBcvRate : 1;
+        }
+
+        function getProductPriceBs(prod) {
+            const rate = getActiveBcvRate();
+            const usd = Number(prod?.priceUsd);
+            if (Number.isFinite(usd) && usd > 0) {
+                return Math.round(usd * rate * 100) / 100;
+            }
+            return toNumber(prod?.price);
+        }
+
+        let products = (JSON.parse(localStorage.getItem('emp_products')) || [
+            { id: 1, name: 'Refresco 2L', priceUsd: 2.00, stock: 12 },
+            { id: 2, name: 'Perro Caliente', priceUsd: 1.50, stock: 20 },
+            { id: 3, name: 'Harina Pan', priceUsd: 1.20, stock: 30 }
+        ]).map(p => {
+            const rate = getActiveBcvRate();
+            const usd = Number(p.priceUsd);
+            const fallbackUsd = (Number.isFinite(usd) && usd > 0)
+                ? usd
+                : (rate > 1 ? Math.round((toNumber(p.price) / rate) * 100) / 100 : toNumber(p.price));
+            return { ...p, priceUsd: fallbackUsd };
+        });
+
+        let sales = JSON.parse(localStorage.getItem('emp_sales')) || [];
+        let monthClosedTotal = Number(localStorage.getItem(KEY_MONTH_CLOSED)) || 0;
+        let cart = [];
+        let selectedPayment = 'Efectivo';
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
         function formatBs(value, withSign = false) {
             const num = toNumber(value);
-            const formatted = Math.abs(num).toLocaleString('es-VE', {
-                minimumFractionDigits: 0,
-                maximumFractionDigits: 2
-            });
+            const formatted = Math.abs(num).toLocaleString('es-VE', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
             if (!withSign) return `${formatted} Bs`;
             return `${num < 0 ? '-' : '+'}${formatted} Bs`;
+        }
+
+        function syncCartPricesWithRate() {
+            cart = cart.map(item => {
+                const prod = products.find(p => p.id === item.id);
+                const price = prod ? getProductPriceBs(prod) : item.price;
+                return { ...item, price };
+            });
+            updateCartBar();
+        }
+
+        function refreshBcvUI(sourceText = '') {
+            const manual = parseFloat(localStorage.getItem(KEY_BCV_MANUAL) || '');
+            const hasManual = Number.isFinite(manual) && manual > 0;
+            const rate = getActiveBcvRate();
+            activeBcvRate = rate;
+
+            const inp = document.getElementById('bcvRate');
+            if (inp && document.activeElement !== inp) {
+                inp.value = rate > 0 ? rate.toFixed(2) : '';
+            }
+
+            const infoEl = document.getElementById('bcvSourceInfo');
+            if (infoEl) {
+                const autoSource = localStorage.getItem(KEY_BCV_SOURCE) || 'local';
+                infoEl.textContent = hasManual
+                    ? 'Fuente: Manual (última puesta por ti)'
+                    : `Fuente: ${sourceText || autoSource} (BCV automático)`;
+            }
+
+            syncCartPricesWithRate();
+            updateHeader();
+            renderPOS();
+            renderInventory();
+            if (document.getElementById('sec-rep')?.classList.contains('active')) renderReports();
+            if (typeof window.refrescarCuaderno === 'function') window.refrescarCuaderno();
         }
 
         function saveData() {
@@ -1130,7 +933,6 @@
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
             document.getElementById('sec-' + tab).classList.add('active');
             el.classList.add('active');
-
             if (tab === 'pos') renderPOS();
             if (tab === 'inv') renderInventory();
             if (tab === 'rep') renderReports();
@@ -1149,28 +951,24 @@
                 return available > 0 && p.name.toLowerCase().includes(query);
             });
 
-            if (filtered.length === 0) {
-                empty.style.display = 'block';
-                return;
-            }
+            if (filtered.length === 0) { empty.style.display = 'block'; return; }
             empty.style.display = 'none';
 
             const toShow = query === '' ? filtered.slice(0, 3) : filtered;
-
             toShow.forEach(p => {
                 const inCart = cart.find(c => c.id === p.id);
                 const qtyInCart = inCart ? inCart.qty : 0;
                 const available = Math.max(0, toNumber(p.stock) - qtyInCart);
+                const priceBs = getProductPriceBs(p);
 
                 const div = document.createElement('div');
                 div.className = 'product-card';
                 div.onclick = () => addToCart(p.id);
                 div.innerHTML =
                     '<div class="prod-name">' + escapeHTML(p.name) + '</div>' +
-                    '<div class="prod-price">' + formatBs(p.price) + '</div>' +
-                    '<div class="prod-stock ' + (available <= 3 ? 'low' : '') + '">' +
-                        'Disp: ' + available + (qtyInCart > 0 ? ' (En carrito: ' + qtyInCart + ')' : '') +
-                    '</div>';
+                    '<div class="prod-price">' + formatBs(priceBs) + '</div>' +
+                    '<div class="prod-sub">$' + Number(p.priceUsd || 0).toFixed(2) + ' USD</div>' +
+                    '<div class="prod-stock ' + (available <= 3 ? 'low' : '') + '">Disp: ' + available + (qtyInCart > 0 ? ' (En carrito: ' + qtyInCart + ')' : '') + '</div>';
                 grid.appendChild(div);
             });
         }
@@ -1178,16 +976,13 @@
         function addToCart(id) {
             const prod = products.find(p => p.id === id);
             if (!prod) return;
-
             const existing = cart.find(c => c.id === id);
             const currentQty = existing ? existing.qty : 0;
+            const priceBs = getProductPriceBs(prod);
 
             if (currentQty < prod.stock) {
-                if (existing) {
-                    existing.qty++;
-                } else {
-                    cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
-                }
+                if (existing) { existing.qty++; existing.price = priceBs; }
+                else cart.push({ id: prod.id, name: prod.name, price: priceBs, qty: 1 });
                 document.getElementById('search-pos').value = '';
                 updateCartBar();
                 renderPOS();
@@ -1196,46 +991,27 @@
 
         function updateCartBar() {
             const bar = document.getElementById('cart-bar');
-            if (cart.length === 0) {
-                bar.classList.add('hidden');
-                return;
-            }
+            if (cart.length === 0) { bar.classList.add('hidden'); return; }
             bar.classList.remove('hidden');
             const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
             const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-
             document.getElementById('cart-items-count').innerText = `${totalItems} artículo(s)`;
             document.getElementById('cart-total-display').innerText = formatBs(totalPrice);
         }
 
         function syncPaymentSelectionUI() {
-            document.querySelectorAll('.pay-option').forEach(opt => {
-                opt.classList.toggle('selected', opt.dataset.method === selectedPayment);
-            });
+            document.querySelectorAll('.pay-option').forEach(opt => opt.classList.toggle('selected', opt.dataset.method === selectedPayment));
         }
 
         function openCheckoutModal() {
             const list = document.getElementById('checkout-items');
             list.innerHTML = '';
             let total = 0;
-
             cart.forEach((item, index) => {
                 const sub = item.price * item.qty;
                 total += sub;
-                list.innerHTML += `
-                    <div class="list-item">
-                        <div>
-                            <strong>${escapeHTML(item.name)}</strong><br>
-                            <small style="color:var(--muted)">${item.qty} x ${formatBs(item.price)}</small>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <strong>${formatBs(sub)}</strong>
-                            <button type="button" class="btn btn-danger" onclick="removeFromCart(${index})">✕</button>
-                        </div>
-                    </div>
-                `;
+                list.innerHTML += `<div class="list-item"><div><strong>${escapeHTML(item.name)}</strong><br><small style="color:var(--muted)">${item.qty} x ${formatBs(item.price)}</small></div><div style="display:flex;align-items:center;gap:8px;"><strong>${formatBs(sub)}</strong><button type="button" class="btn btn-danger" onclick="removeFromCart(${index})">✕</button></div></div>`;
             });
-
             syncPaymentSelectionUI();
             document.getElementById('checkout-total').innerText = formatBs(total);
             document.getElementById('modal-checkout').classList.add('active');
@@ -1266,33 +1042,18 @@
 
         function processSale() {
             if (cart.length === 0) return;
-
             for (const item of cart) {
                 const prod = products.find(p => p.id === item.id);
-                if (!prod || prod.stock < item.qty) {
-                    alert(`Stock insuficiente para ${item.name}. Ajusta el carrito.`);
-                    return;
-                }
+                if (!prod || prod.stock < item.qty) { alert(`Stock insuficiente para ${item.name}.`); return; }
             }
-
             let total = 0;
             cart.forEach(item => {
                 total += item.price * item.qty;
                 const prod = products.find(p => p.id === item.id);
                 if (prod) prod.stock -= item.qty;
             });
-
-            const now = new Date();
-            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-            sales.unshift({
-                id: Date.now(),
-                time: timeStr,
-                items: cart.map(i => ({ ...i })),
-                total,
-                method: selectedPayment
-            });
-
+            const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            sales.unshift({ id: Date.now(), time: timeStr, items: cart.map(i => ({ ...i })), total, method: selectedPayment });
             cart = [];
             selectedPayment = 'Efectivo';
             saveData();
@@ -1304,11 +1065,8 @@
         function closeMonth() {
             const totalNow = monthClosedTotal + sales.reduce((a, s) => a + toNumber(s.total), 0);
             if (totalNow <= 0) return alert('Las ventas del mes ya están en cero.');
-            if (confirm('¿Deseas hacer el cierre de mes? Esto pondrá el acumulado mensual en 0.')) {
-                monthClosedTotal = 0;
-                sales = [];
-                saveData();
-                renderReports();
+            if (confirm('¿Deseas hacer el cierre de mes?')) {
+                monthClosedTotal = 0; sales = []; saveData(); renderReports();
             }
         }
 
@@ -1316,34 +1074,27 @@
             const query = document.getElementById('search-inv').value.trim().toLowerCase();
             const list = document.getElementById('inv-list');
             list.innerHTML = '';
-
             const filtered = products.filter(p => p.name.toLowerCase().includes(query));
             const toShow = query === '' ? filtered.slice(-3).reverse() : filtered;
 
             toShow.forEach(p => {
+                const priceBs = getProductPriceBs(p);
                 const div = document.createElement('div');
                 div.className = 'card list-item';
                 div.innerHTML =
-                    '<div>' +
-                        '<div style="font-weight:700;">' + escapeHTML(p.name) + '</div>' +
-                        '<div style="font-size:0.85rem; color:var(--muted);">' +
-                            'Precio: <strong style="color:var(--text)">' + formatBs(p.price) + ' Bs</strong> | Stock: <strong>' + p.stock + '</strong>' +
-                        '</div>' +
-                    '</div>' +
-                    '<div style="display:flex; gap:6px;">' +
-                        '<button type="button" class="btn btn-outline" style="padding:6px 10px;" onclick="editProduct(' + p.id + ')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></button>' +
-                        '<button type="button" class="btn btn-danger" onclick="deleteProduct(' + p.id + ')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>' +
-                    '</div>';
+                    '<div><div style="font-weight:700;">' + escapeHTML(p.name) + '</div>' +
+                    '<div style="font-size:0.85rem;color:var(--muted);">Precio: <strong style="color:var(--text)">' + formatBs(priceBs) + '</strong> ($' + Number(p.priceUsd || 0).toFixed(2) + ') | Stock: <strong>' + p.stock + '</strong></div></div>' +
+                    '<div style="display:flex;gap:6px;"><button type="button" class="btn btn-outline" style="padding:6px 10px;" onclick="editProduct(' + p.id + ')"> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></button>' +
+                    '<button type="button" class="btn btn-danger" onclick="deleteProduct(' + p.id + ')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button></div>';
                 list.appendChild(div);
             });
         }
-
 
         function openProductModal() {
             document.getElementById('modal-prod-title').innerText = 'Nuevo Producto';
             document.getElementById('prod-id').value = '';
             document.getElementById('prod-name').value = '';
-            document.getElementById('prod-price').value = '';
+            document.getElementById('prod-price-usd').value = '';
             document.getElementById('prod-stock').value = '';
             document.getElementById('modal-product').classList.add('active');
         }
@@ -1354,7 +1105,7 @@
             document.getElementById('modal-prod-title').innerText = 'Editar Producto';
             document.getElementById('prod-id').value = p.id;
             document.getElementById('prod-name').value = p.name;
-            document.getElementById('prod-price').value = p.price;
+            document.getElementById('prod-price-usd').value = p.priceUsd ?? '';
             document.getElementById('prod-stock').value = p.stock;
             document.getElementById('modal-product').classList.add('active');
         }
@@ -1362,56 +1113,39 @@
         function saveProduct() {
             const id = document.getElementById('prod-id').value;
             const name = document.getElementById('prod-name').value.trim();
-            const price = parseFloat(document.getElementById('prod-price').value);
+            const priceUsd = parseFloat(document.getElementById('prod-price-usd').value);
             const stock = parseInt(document.getElementById('prod-stock').value, 10);
-
-            if (!name || isNaN(price) || price < 0 || isNaN(stock) || stock < 0) {
-                alert('Por favor completa todos los campos con valores válidos.');
-                return;
-            }
+            if (!name || isNaN(priceUsd) || priceUsd < 0 || isNaN(stock) || stock < 0) return alert('Completa todos los campos.');
 
             if (id) {
                 const p = products.find(x => x.id == id);
                 if (p) {
-                    p.name = name;
-                    p.price = price;
-                    p.stock = stock;
+                    p.name = name; p.priceUsd = priceUsd; p.stock = stock;
                     cart = cart.filter(item => {
                         if (item.id !== p.id) return true;
-                        item.name = name;
-                        item.price = price;
-                        item.qty = Math.min(item.qty, stock);
+                        item.name = name; item.price = getProductPriceBs(p); item.qty = Math.min(item.qty, stock);
                         return item.qty > 0;
                     });
                 }
             } else {
-                products.push({ id: Date.now(), name, price, stock });
+                products.push({ id: Date.now(), name, priceUsd, stock });
             }
-
-            saveData();
-            updateCartBar();
-            renderInventory();
-            renderPOS();
-            closeModal('modal-product');
+            saveData(); syncCartPricesWithRate(); renderInventory(); renderPOS(); closeModal('modal-product');
         }
 
         function deleteProduct(id) {
             if (confirm('¿Eliminar este producto del inventario?')) {
                 products = products.filter(p => p.id !== id);
                 cart = cart.filter(item => item.id !== id);
-                saveData();
-                updateCartBar();
-                renderInventory();
-                renderPOS();
+                saveData(); updateCartBar(); renderInventory(); renderPOS();
             }
         }
 
         function getTotalsByMethod() {
             const totals = { 'Efectivo': 0, 'Pago Móvil': 0, 'Punto': 0, 'Divisas': 0, 'USDT': 0 };
             sales.forEach(s => {
-                const amount = toNumber(s.total);
                 const method = Object.prototype.hasOwnProperty.call(totals, s.method) ? s.method : 'Efectivo';
-                totals[method] += amount;
+                totals[method] += toNumber(s.total);
             });
             return totals;
         }
@@ -1420,549 +1154,227 @@
             const totals = getTotalsByMethod();
             const hist = document.getElementById('sales-history');
             hist.innerHTML = '';
-
             sales.forEach(s => {
                 const summary = s.items.map(i => i.qty + 'x ' + i.name).join(', ');
-                hist.innerHTML += '<div class="card" style="padding:10px;">' +
-                    '<div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:4px;">' +
-                        '<span>' + escapeHTML(s.time) + ' • ' + escapeHTML(s.method) + '</span>' +
-                        '<span style="color:var(--accent-hover)">+' + formatBs(s.total) + '</span>' +
-                    '</div>' +
-                    '<div style="font-size:0.8rem; color:var(--muted);">' + escapeHTML(summary) + '</div>' +
-                '</div>';
+                hist.innerHTML += '<div class="card" style="padding:10px;"><div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;"><span>' + escapeHTML(s.time) + ' • ' + escapeHTML(s.method) + '</span><span style="color:var(--accent-hover)">+' + formatBs(s.total) + '</span></div><div style="font-size:0.8rem;color:var(--muted);">' + escapeHTML(summary) + '</div></div>';
             });
-
             document.getElementById('rep-efectivo').innerText = formatBs(totals['Efectivo']);
             document.getElementById('rep-pagomovil').innerText = formatBs(totals['Pago Móvil']);
             document.getElementById('rep-punto').innerText = formatBs(totals['Punto']);
             document.getElementById('rep-divisas').innerText = formatBs(totals['Divisas']);
             document.getElementById('rep-usdt').innerText = formatBs(totals['USDT']);
-
-            const grandTotal = Object.values(totals).reduce((a, b) => a + b, 0);
-            document.getElementById('rep-total').innerText = formatBs(grandTotal);
+            document.getElementById('rep-total').innerText = formatBs(Object.values(totals).reduce((a, b) => a + b, 0));
         }
 
         function exportCSV() {
-            if (sales.length === 0) return alert('No hay ventas hoy para exportar.');
+            if (!sales.length) return alert('No hay ventas hoy.');
             let csv = 'Hora,Metodo Pago,Detalle,Total (Bs)\n';
-            sales.forEach(s => {
-                const det = s.items.map(i => i.qty + ' ' + i.name).join(' | ').replace(/"/g, '""');
-                csv += `${s.time},"${s.method}","${det}",${toNumber(s.total)}\n`;
-            });
+            sales.forEach(s => csv += `${s.time},"${s.method}","${s.items.map(i => i.qty + ' ' + i.name).join(' | ').replace(/"/g, '""')}",${toNumber(s.total)}\n`);
             const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'Cierre_Caja_' + new Date().toISOString().slice(0, 10) + '.csv';
-            a.click();
+            const a = document.createElement('a'); a.href = url; a.download = 'Cierre_Caja_' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
             URL.revokeObjectURL(url);
         }
 
         function sendWhatsApp() {
-            if (sales.length === 0) return alert('No hay ventas hoy para enviar.');
-
-            const fecha = new Date().toISOString().slice(0, 10);
+            if (!sales.length) return alert('No hay ventas hoy.');
             const totals = getTotalsByMethod();
             const grandTotal = Object.values(totals).reduce((a, b) => a + b, 0);
-
-            let msg = `*Cierre de Caja - ${fecha}*\n`;
-            msg += `Efectivo: ${formatBs(totals['Efectivo'])}\n`;
-            msg += `Pago Móvil: ${formatBs(totals['Pago Móvil'])}\n`;
-            msg += `Punto: ${formatBs(totals['Punto'])}\n`;
-            msg += `Divisas: ${formatBs(totals['Divisas'])}\n`;
-            msg += `USDT: ${formatBs(totals['USDT'])}\n\n`;
-
-            sales.forEach(s => {
-                const det = s.items.map(i => `${i.qty} ${i.name}`).join(' | ');
-                msg += `${s.time} | ${s.method} | ${det} | ${formatBs(s.total)}\n`;
-            });
-
-            msg += `\n*Total: ${formatBs(grandTotal)}*`;
+            let msg = `*Cierre de Caja - ${new Date().toISOString().slice(0, 10)}* (BCV: ${getActiveBcvRate().toFixed(2)})\n*Total: ${formatBs(grandTotal)}*`;
             window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
         }
 
         function closeDay() {
-            if (sales.length === 0) return alert('La caja ya está en cero.');
-            if (confirm('¿Deseas hacer el cierre de caja? Esto pondrá las ventas del día en 0 (tu inventario y tu cuaderno se mantienen intactos).')) {
-                const dayTotal = sales.reduce((acc, s) => acc + toNumber(s.total), 0);
-                monthClosedTotal += dayTotal;
-
-                const st = JSON.parse(localStorage.getItem(KEY_CUADERNO) || '{"costos":{},"gastos":[],"ventas":[]}');
-                const guardadas = Array.isArray(st.ventas) ? st.ventas : [];
-                const ids = new Set(guardadas.map(v => v.id));
-
-                for (const v of sales) {
-                    if (v && !ids.has(v.id)) {
-                        guardadas.push(v);
-                        ids.add(v.id);
-                    }
-                }
-
-                st.ventas = guardadas;
-                localStorage.setItem(KEY_CUADERNO, JSON.stringify(st));
-
-                sales = [];
-                saveData();
-                renderReports();
+            if (!sales.length) return alert('La caja ya está en cero.');
+            if (confirm('¿Deseas hacer el cierre de caja?')) {
+                monthClosedTotal += sales.reduce((acc, s) => acc + toNumber(s.total), 0);
+                sales = []; saveData(); renderReports();
             }
         }
 
-        function closeModal(id) {
-            document.getElementById(id).classList.remove('active');
-        }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
         // Cuaderno integrado
         (() => {
-            let modo = 'costo';
-            let periodo = 'semana';
-
+            let modo = 'costo', periodo = 'semana';
             const modal = document.getElementById('modal-cuaderno');
-            const boxCosto = document.getElementById('ym-campos-costo');
-            const boxGasto = document.getElementById('ym-campos-gasto');
-            const listaCostos = document.getElementById('ym-lista-costos');
-            const inpGDesc = document.getElementById('ym-gdesc');
-            const inpGMonto = document.getElementById('ym-gmonto');
-            const lista = document.getElementById('ym-lista');
-            const aviso = document.getElementById('ym-aviso');
-
+            const boxCosto = document.getElementById('ym-campos-costo'), boxGasto = document.getElementById('ym-campos-gasto');
+            const listaCostos = document.getElementById('ym-lista-costos'), inpGDesc = document.getElementById('ym-gdesc'), inpGMonto = document.getElementById('ym-gmonto');
+            const lista = document.getElementById('ym-lista'), aviso = document.getElementById('ym-aviso');
             const norm = t => String(t || '').trim().toLowerCase();
-
             const leerEstado = () => {
                 try {
                     const raw = JSON.parse(localStorage.getItem(KEY_CUADERNO) || '{}');
-                    return {
-                        costos: raw.costos && typeof raw.costos === 'object' ? raw.costos : {},
-                        gastos: Array.isArray(raw.gastos) ? raw.gastos : [],
-                        ventas: Array.isArray(raw.ventas) ? raw.ventas : []
-                    };
-                } catch {
-                    return { costos: {}, gastos: [], ventas: [] };
-                }
+                    return { costos: raw.costos || {}, gastos: Array.isArray(raw.gastos) ? raw.gastos : [], ventas: Array.isArray(raw.ventas) ? raw.ventas : [] };
+                } catch { return { costos: {}, gastos: [], ventas: [] }; }
             };
-
             const guardarEstado = st => localStorage.setItem(KEY_CUADERNO, JSON.stringify(st));
-
-            const fechaLocal = (d = new Date()) => {
-                const y = d.getFullYear();
-                const m = String(d.getMonth() + 1).padStart(2, '0');
-                const day = String(d.getDate()).padStart(2, '0');
-                return `${y}-${m}-${day}`;
-            };
-
-            const hace7Dias = () => {
-                const d = new Date();
-                d.setDate(d.getDate() - 6);
-                return fechaLocal(d);
-            };
-
-            const extraerFecha = obj => {
-                if (typeof obj.id === 'number' && obj.id > 1000000000000) {
-                    return fechaLocal(new Date(obj.id));
-                }
-                return fechaLocal();
-            };
-
-            function leerPOS() {
-                const mapaProductos = new Map();
-                const lineasVenta = [];
-                const st = leerEstado();
-                const vistas = new Set();
-
-                for (const v of [...sales, ...st.ventas]) {
-                    if (!v || !Array.isArray(v.items)) continue;
-                    if (v.id !== undefined) {
-                        if (vistas.has(v.id)) continue;
-                        vistas.add(v.id);
-                    }
-                    const f = extraerFecha(v);
-                    for (const it of v.items) {
-                        if (!it || !it.name) continue;
-                        const nombre = String(it.name).trim();
-                        const precio = toNumber(it.price);
-                        const cant = Number(it.qty) || 1;
-                        lineasVenta.push({ fecha: f, nombre, cant, precio });
-                        if (!mapaProductos.has(norm(nombre))) {
-                            mapaProductos.set(norm(nombre), { nombre, precio });
-                        }
-                    }
-                }
-
-                for (const p of products) {
-                    if (!p || !p.name) continue;
-                    mapaProductos.set(norm(p.name), {
-                        nombre: String(p.name).trim(),
-                        precio: toNumber(p.price)
-                    });
-                }
-
-                return { productos: Array.from(mapaProductos.values()), lineasVenta };
-            }
+            const fechaLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
             function render() {
                 const st = leerEstado();
-                const { productos, lineasVenta } = leerPOS();
-                const hoy = fechaLocal();
-                const mes = hoy.slice(0, 7);
-                const desde = hace7Dias();
+                const hoy = fechaLocal(), mes = hoy.slice(0, 7);
+                const d7 = new Date(); d7.setDate(d7.getDate() - 6); const desde = fechaLocal(d7);
                 const enRango = f => periodo === 'hoy' ? f === hoy : periodo === 'semana' ? f >= desde : f.startsWith(mes);
 
                 let gan = 0;
-                for (const v of lineasVenta) {
-                    if (!enRango(v.fecha)) continue;
-                    const costoUnit = toNumber(st.costos[norm(v.nombre)]);
-                    if (costoUnit > 0) gan += (v.precio - costoUnit) * v.cant;
+                for (const v of [...sales, ...st.ventas]) {
+                    if (!v || !Array.isArray(v.items)) continue;
+                    const f = (typeof v.id === 'number' && v.id > 1000000000000) ? fechaLocal(new Date(v.id)) : hoy;
+                    if (!enRango(f)) continue;
+                    for (const it of v.items) {
+                        const c = toNumber(st.costos[norm(it.name)]);
+                        if (c > 0) gan += (toNumber(it.price) - c) * (Number(it.qty) || 1);
+                    }
                 }
-
                 const gastosFiltrados = st.gastos.filter(g => enRango(g.fecha));
                 const gas = gastosFiltrados.reduce((acc, g) => acc + toNumber(g.monto), 0);
                 const disp = gan - gas;
-
                 document.getElementById('ym-gan-tot').textContent = formatBs(gan, true);
                 document.getElementById('ym-gas-tot').textContent = `-${formatBs(gas)}`;
                 const dispEl = document.getElementById('ym-disp-tot');
                 dispEl.textContent = formatBs(disp, true);
-                dispEl.classList.toggle('ym-verde', disp >= 0);
-                dispEl.classList.toggle('ym-oro', disp < 0);
 
                 listaCostos.textContent = '';
-                if (!productos.length) {
-                    const vacio = document.createElement('div');
-                    vacio.className = 'ysp-m-item-meta';
-                    vacio.textContent = 'Agrega productos en Inventario y aquí solo pones su costo c/u.';
-                    listaCostos.appendChild(vacio);
-                } else {
-                    for (const p of productos) {
-                        const row = document.createElement('div');
-                        row.className = 'ysp-m-crow';
-
-                        const info = document.createElement('div');
-                        const tit = document.createElement('div');
-                        tit.className = 'ysp-m-item-tit';
-                        tit.textContent = p.nombre;
-                        const sub = document.createElement('div');
-                        sub.className = 'ysp-m-item-meta';
-                        sub.textContent = `Venta POS: ${formatBs(p.precio)}`;
-                        info.append(tit, sub);
-
-                        const inp = document.createElement('input');
-                        inp.type = 'text';
-                        inp.inputMode = 'decimal';
-                        inp.placeholder = 'Costo c/u Bs';
-                        const actual = st.costos[norm(p.nombre)];
-                        if (actual) inp.value = String(actual);
-                        inp.addEventListener('change', () => {
-                            const nuevo = leerEstado();
-                            nuevo.costos[norm(p.nombre)] = toNumber(inp.value);
-                            guardarEstado(nuevo);
-                            aviso.textContent = `Costo de ${p.nombre} guardado.`;
-                            render();
-                        });
-
-                        row.append(info, inp);
-                        listaCostos.appendChild(row);
-                    }
+                for (const p of products) {
+                    const row = document.createElement('div'); row.className = 'ysp-m-crow';
+                    const info = document.createElement('div');
+                    info.innerHTML = `<div class="ysp-m-item-tit">${escapeHTML(p.name)}</div><div class="ysp-m-item-meta">Venta POS: ${formatBs(getProductPriceBs(p))}</div>`;
+                    const inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = 'decimal'; inp.placeholder = 'Costo c/u Bs';
+                    if (st.costos[norm(p.name)]) inp.value = String(st.costos[norm(p.name)]);
+                    inp.addEventListener('change', () => {
+                        const nuevo = leerEstado(); nuevo.costos[norm(p.name)] = toNumber(inp.value); guardarEstado(nuevo); render();
+                    });
+                    row.append(info, inp); listaCostos.appendChild(row);
                 }
 
                 lista.textContent = '';
-                for (const g of gastosFiltrados) {
-                    const li = document.createElement('li');
-                    li.className = 'ysp-m-item';
-
-                    const txt = document.createElement('div');
-                    txt.className = 'ysp-m-item-txt';
-                    const tit = document.createElement('div');
-                    tit.className = 'ysp-m-item-tit';
-                    tit.textContent = g.desc;
-                    const meta = document.createElement('div');
-                    meta.className = 'ysp-m-item-meta';
-                    meta.textContent = `Gasto vario · ${g.fecha}`;
-                    txt.append(tit, meta);
-
-                    const der = document.createElement('div');
-                    der.style.display = 'flex';
-                    der.style.alignItems = 'center';
-                    der.style.gap = '6px';
-                    const val = document.createElement('strong');
-                    val.className = 'ym-oro';
-                    val.textContent = `-${formatBs(g.monto)}`;
-
-                    const del = document.createElement('button');
-                    del.type = 'button';
-                    del.className = 'ysp-m-del';
-                    del.textContent = '×';
-                    del.addEventListener('click', () => {
-                        const nuevo = leerEstado();
-                        nuevo.gastos = nuevo.gastos.filter(x => x.id !== g.id);
-                        guardarEstado(nuevo);
-                        render();
-                    });
-                    der.append(val, del);
-                    li.append(txt, der);
-                    lista.appendChild(li);
-                }
+for (const g of gastosFiltrados) {
+    const li = document.createElement('li');
+    li.className = 'ysp-m-item';
+    li.innerHTML = `<div class="ysp-m-item-txt"><div class="ysp-m-item-tit">${escapeHTML(g.desc)}</div><div class="ysp-m-item-meta">Gasto vario · ${g.fecha}</div></div><strong class="ym-oro">-${formatBs(g.monto)}</strong><button type="button" class="ysp-m-del" data-id="${escapeHTML(String(g.id))}">×</button>`;
+    li.querySelector('.ysp-m-del').onclick = () => {
+        const st = leerEstado();
+        st.gastos = st.gastos.filter(x => x.id !== g.id);
+        guardarEstado(st);
+        li.remove();
+    };
+    lista.appendChild(li);
+}
             }
-
-            document.querySelectorAll('.ysp-m-tipo').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    modo = btn.dataset.modo;
-                    document.querySelectorAll('.ysp-m-tipo').forEach(b => b.classList.toggle('activo', b === btn));
-                    boxCosto.hidden = modo !== 'costo';
-                    boxGasto.hidden = modo !== 'gasto';
-                });
-            });
-
-            document.querySelectorAll('.ysp-m-pill').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    periodo = btn.dataset.periodo;
-                    document.querySelectorAll('.ysp-m-pill').forEach(b => b.classList.toggle('activo', b === btn));
-                    render();
-                });
-            });
-
+            document.querySelectorAll('.ysp-m-tipo').forEach(btn => btn.addEventListener('click', () => {
+                modo = btn.dataset.modo;
+                document.querySelectorAll('.ysp-m-tipo').forEach(b => b.classList.toggle('activo', b === btn));
+                boxCosto.hidden = modo !== 'costo'; boxGasto.hidden = modo !== 'gasto';
+            }));
+            document.querySelectorAll('.ysp-m-pill').forEach(btn => btn.addEventListener('click', () => {
+                periodo = btn.dataset.periodo;
+                document.querySelectorAll('.ysp-m-pill').forEach(b => b.classList.toggle('activo', b === btn));
+                render();
+            }));
             document.getElementById('ym-form').addEventListener('submit', e => {
                 e.preventDefault();
                 if (modo !== 'gasto') return;
                 const monto = Math.abs(toNumber(inpGMonto.value));
-                if (monto <= 0) {
-                    aviso.textContent = 'Escribe el monto del gasto en Bs.';
-                    return;
-                }
+                if (monto <= 0) { aviso.textContent = 'Escribe el monto en Bs.'; return; }
                 const st = leerEstado();
-                st.gastos.unshift({
-                    id: `g_${Date.now()}`,
-                    fecha: fechaLocal(),
-                    desc: inpGDesc.value.trim() || 'Gasto vario',
-                    monto: Math.round(monto * 100) / 100
-                });
-                guardarEstado(st);
-                inpGDesc.value = '';
-                inpGMonto.value = '';
-                aviso.textContent = `Gasto guardado: ${formatBs(monto)}`;
-                render();
+                st.gastos.unshift({ id: `g_${Date.now()}`, fecha: fechaLocal(), desc: inpGDesc.value.trim() || 'Gasto vario', monto });
+                guardarEstado(st); inpGDesc.value = ''; inpGMonto.value = ''; render();
             });
-
             document.getElementById('ym-exportar').addEventListener('click', () => {
-                const payload = { app: 'YSA POS', tipo: 'cuaderno_sync', version: 1, [KEY_CUADERNO]: leerEstado() };
-                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `ysapos-cuaderno-${fechaLocal()}.json`;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-                aviso.textContent = 'Respaldo listo.';
+                const blob = new Blob([JSON.stringify({ app: 'YSA POS', [KEY_CUADERNO]: leerEstado() }, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `ysapos-cuaderno-${fechaLocal()}.json`; a.click(); URL.revokeObjectURL(url);
             });
-
             document.getElementById('ym-importar').addEventListener('change', async e => {
-                const file = e.target.files[0];
-                if (!file) return;
-                try {
-                    const data = JSON.parse(await file.text());
-                    if (!data || !data[KEY_CUADERNO]) throw new Error('JSON inválido.');
-                    guardarEstado(data[KEY_CUADERNO]);
-                    render();
-                    aviso.textContent = 'Respaldo restaurado.';
-                } catch (err) {
-                    aviso.textContent = err.message;
-                } finally {
-                    e.target.value = '';
-                }
+                const file = e.target.files[0]; if (!file) return;
+                const data = JSON.parse(await file.text());
+                if (data?.[KEY_CUADERNO]) { guardarEstado(data[KEY_CUADERNO]); render(); }
+                e.target.value = '';
             });
-
             document.getElementById('ym-vaciar').addEventListener('click', () => {
-                if (!confirm('¿Vaciar ventas y gastos del cuaderno? Tus costos por producto se mantienen.')) return;
-                const st = leerEstado();
-                st.gastos = [];
-                st.ventas = [];
-                guardarEstado(st);
-                aviso.textContent = 'Cuaderno vaciado.';
-                render();
+                if (!confirm('¿Vaciar ventas y gastos?')) return;
+                const st = leerEstado(); st.gastos = []; st.ventas = []; guardarEstado(st); render();
             });
-
-            modal.addEventListener('click', e => {
-                if (e.target === modal) window.cerrarModalCuaderno();
-            });
-
-            window.abrirModalCuaderno = () => {
-                render();
-                modal.hidden = false;
-                modal.setAttribute('aria-hidden', 'false');
-            };
-
-            window.cerrarModalCuaderno = () => {
-                modal.hidden = true;
-                modal.setAttribute('aria-hidden', 'true');
-            };
+            modal.addEventListener('click', e => { if (e.target === modal) window.cerrarModalCuaderno(); });
+            window.abrirModalCuaderno = () => { render(); modal.hidden = false; modal.setAttribute('aria-hidden', 'false'); };
+            window.cerrarModalCuaderno = () => { modal.hidden = true; modal.setAttribute('aria-hidden', 'true'); };
+            window.refrescarCuaderno = () => { if (!modal.hidden) render(); };
         })();
 
-        updateHeader();
-        renderPOS();
-let tApi = { bcv: 0, euro: 0, p2p: 0, p2pBuy: 0, p2pSell: 0 };
-let tMan = { bcv: 0, euro: 0, p2p: 0 };
-  
-  async function cargarTasas() {
-    const icono = document.getElementById("iconoActualizar");
-    if (icono) icono.classList.add("girando");
-
-    updateDate();
-
-    const antiCache = "?t=" + Date.now();
-    const urlV = "https://raw.githubusercontent.com/alfonsocamacho00089-cloud/BcvEuroapp.py/main/Bcveuro_vigente.json" + antiCache;
-    const urlP = "https://raw.githubusercontent.com/alfonsocamacho00089-cloud/BcvEuroapp.py/main/Bcveuro_proxima.json" + antiCache;
-
-    const urlP2PVercel = "/api/p2p"; // O https://tu-proyecto.vercel.app/api/p2p
-    const urlP2PGitHub = "https://raw.githubusercontent.com/alfonsocamacho00089-cloud/P2papp.py/main/p2p.json";
-
-    const hoyStr = new Date().toDateString();
-    if (localStorage.getItem("ultima_fecha_tasas") !== hoyStr) {
-        localStorage.setItem("ultima_fecha_tasas", hoyStr);
-    }
-
-    function leerTasasGuardadasComoVercel() {
-    const bcvHoy = parseFloat(localStorage.getItem("res_bcv_hoy"));
-    const euroHoy = parseFloat(localStorage.getItem("res_euro_hoy"));
-    const bcvBack = parseFloat(localStorage.getItem("res_bcv"));
-    const euroBack = parseFloat(localStorage.getItem("res_euro"));
-
-    const items = [];
-    if (Number.isFinite(bcvHoy) && bcvHoy > 0 && Number.isFinite(euroHoy) && euroHoy > 0) {
-        items.push({
-            banco: "BCV Oficial",
-            precio_dolar: bcvHoy.toFixed(2),
-            precio_euro: euroHoy.toFixed(2),
-            estado: "proxima",
-            fuente: "cache-local",
-            esCache: true
+        // Tasa manual del usuario (prioridad máxima sobre API)
+        const bcvInputEl = document.getElementById('bcvRate');
+        bcvInputEl.addEventListener('change', () => {
+            const val = parseFloat(bcvInputEl.value);
+            if (Number.isFinite(val) && val > 0) {
+                localStorage.setItem(KEY_BCV_MANUAL, val.toFixed(2));
+                refreshBcvUI('Manual');
+            }
         });
-    }
-    if (Number.isFinite(bcvBack) && bcvBack > 0 && Number.isFinite(euroBack) && euroBack > 0) {
-        items.push({
-            banco: "BCV Oficial",
-            precio_dolar: bcvBack.toFixed(2),
-            precio_euro: euroBack.toFixed(2),
-            estado: "vigente",
-            fuente: "cache-local",
-            esCache: true
-        });
-    }
-    return items;
-}
-const hayTasaGuardada =
-    Boolean(localStorage.getItem("res_bcv")) ||
-    Boolean(localStorage.getItem("res_bcv_hoy")) ||
-    Boolean(localStorage.getItem("res_euro")) ||
-    Boolean(localStorage.getItem("res_euro_hoy")) ||
-    Boolean(localStorage.getItem("res_bcv_prox")) ||
-    Boolean(localStorage.getItem("res_euro_prox")) ||
-    Boolean(localStorage.getItem("res_p2p_hoy")) ||
-    Boolean(localStorage.getItem("res_p2p_buy")) ||
-    Boolean(localStorage.getItem("res_p2p_sell"));
 
-
-  // --- BLOQUE 1: BCV Y EURO (MISMAS VARIABLES) ---
-let fuenteBCV = "local";
-
-try {
-    let itemP = null;
-    let itemV = null;
-
-    try {
-        const res = await fetch("/api/bcv?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error(`BCV Vercel HTTP ${res.status}`);
-        const data = await res.json();
-
-        if (Array.isArray(data) && data.length > 0) {
-            itemP = data.find(x => x.estado === "proxima") || data[0] || null;
-            itemV = data.find(x => x.estado === "vigente") || data[1] || null;
-            fuenteBCV = "vercel";
+        // Botón para limpiar override manual y volver a tomar la tasa automática de Vercel/GitHub
+        async function forzarBCVApi() {
+            localStorage.removeItem(KEY_BCV_MANUAL);
+            await cargarTasasBCV();
         }
-    } catch (errVercel) {
-        const [resVigente, resProxima] = await Promise.all([
-            fetch(urlV, { cache: "no-store" }),
-            fetch(urlP, { cache: "no-store" })
-        ]);
 
-        const dataV = resVigente.ok ? await resVigente.json() : [];
-        const dataP = resProxima.ok ? await resProxima.json() : [];
+        // SOLO BCV (Vercel /api/bcv -> fallback GitHub Bcveuro_vigente.json / Bcveuro_proxima.json)
+        async function cargarTasasBCV() {
+            const antiCache = '?t=' + Date.now();
+            const urlV = 'https://raw.githubusercontent.com/alfonsocamacho00089-cloud/BcvEuroapp.py/main/Bcveuro_vigente.json' + antiCache;
+            const urlP = 'https://raw.githubusercontent.com/alfonsocamacho00089-cloud/BcvEuroapp.py/main/Bcveuro_proxima.json' + antiCache;
 
-        itemV = Array.isArray(dataV) ? dataV[0] : null;
-        itemP = Array.isArray(dataP) ? dataP[0] : null;
-        fuenteBCV = "github";
-    }
+            let fuenteBCV = localStorage.getItem(KEY_BCV_SOURCE) || 'local';
+            let bcvRate = parseFloat(localStorage.getItem(KEY_BCV_AUTO) || '') || 0;
 
-    // Respaldo de vigente desde GitHub si Vercel no la trajo o la repitió igual que proxima
-    const faltaVigente = !itemV || (parseFloat(itemV?.precio_dolar) || 0) <= 0;
-    const mismaTasa = itemP && itemV &&
-        parseFloat(itemP?.precio_dolar) === parseFloat(itemV?.precio_dolar);
+            try {
+                let itemP = null;
+                let itemV = null;
 
-    if (faltaVigente || mismaTasa) {
-        const resVigente = await fetch(urlV, { cache: "no-store" });
-        const dataV = resVigente.ok ? await resVigente.json() : [];
-        const vigenteGH = Array.isArray(dataV) ? dataV[0] : null;
-        if (vigenteGH && (parseFloat(vigenteGH?.precio_dolar) || 0) > 0) {
-            itemV = vigenteGH;
-            fuenteBCV = "github";
+                try {
+                    const res = await fetch('/api/bcv' + antiCache, { cache: 'no-store' });
+                    if (!res.ok) throw new Error('BCV Vercel HTTP ' + res.status);
+                    const data = await res.json();
+                    if (Array.isArray(data) && data.length > 0) {
+                        itemP = data.find(x => x.estado === 'proxima') || data[0] || null;
+                        itemV = data.find(x => x.estado === 'vigente') || data[1] || null;
+                        fuenteBCV = 'vercel';
+                    }
+                } catch {
+                    const [resVigente, resProxima] = await Promise.all([
+                        fetch(urlV, { cache: 'no-store' }),
+                        fetch(urlP, { cache: 'no-store' })
+                    ]);
+                    const dataV = resVigente.ok ? await resVigente.json() : [];
+                    const dataP = resProxima.ok ? await resProxima.json() : [];
+                    itemV = Array.isArray(dataV) ? dataV[0] : null;
+                    itemP = Array.isArray(dataP) ? dataP[0] : null;
+                    fuenteBCV = 'github';
+                }
+
+                const bcvP = parseFloat(itemP?.precio_dolar) || 0;
+                const bcvV = parseFloat(itemV?.precio_dolar) || 0;
+                const elegida = bcvP > 0 ? bcvP : bcvV;
+
+                if (elegida > 0) {
+                    bcvRate = elegida;
+                    tApi.bcv = elegida;
+                    localStorage.setItem(KEY_BCV_AUTO, elegida.toFixed(2));
+                    localStorage.setItem(KEY_BCV_SOURCE, fuenteBCV);
+                    localStorage.setItem('res_bcv_hoy', elegida.toFixed(2));
+                }
+            } catch {
+                const cached = parseFloat(localStorage.getItem('res_bcv_hoy') || localStorage.getItem('res_bcv') || '');
+                if (Number.isFinite(cached) && cached > 0) bcvRate = cached;
+            }
+
+            if (bcvRate > 0) activeBcvRate = bcvRate;
+            refreshBcvUI(fuenteBCV);
         }
-    }
-    if (!itemV && itemP) itemV = itemP;
 
-    const hoyKey = fechaLocalKey();
-    const fechaPromovida = localStorage.getItem("bcv_dia_promovido") || "";
-    const bloquearVVieja = (fechaPromovida === hoyKey);
-
-    const bcvP = parseFloat(itemP?.precio_dolar) || 0;
-    const euroP = parseFloat(itemP?.precio_euro) || 0;
-    const bcvV = parseFloat(itemV?.precio_dolar) || 0;
-    const euroV = parseFloat(itemV?.precio_euro) || 0;
-
-    // --- LOGS DE CAMBIO BCV Y EURO ---
-    const antBcv = parseFloat(localStorage.getItem("res_bcv")) || 0;
-    const antEuro = parseFloat(localStorage.getItem("res_euro")) || 0;
-    const antBcvHoy = parseFloat(localStorage.getItem("res_bcv_hoy")) || 0;
-    const antEuroHoy = parseFloat(localStorage.getItem("res_euro_hoy")) || 0;
-
-    if (bcvP > 0) {
-        console.log(`🔄 [BCV Adelante] ${antBcvHoy} → ${bcvP.toFixed(2)} | Fuente: ${fuenteBCV}`);
-        tApi.bcv = bcvP;
-        localStorage.setItem("res_bcv_hoy", bcvP.toFixed(2));
-    }
-    if (euroP > 0) {
-        console.log(`🔄 [EURO Adelante] ${antEuroHoy} → ${euroP.toFixed(2)} | Fuente: ${fuenteBCV}`);
-        tApi.euro = euroP;
-        localStorage.setItem("res_euro_hoy", euroP.toFixed(2));
-    }
-
-    if (bcvV > 0 && !bloquearVVieja) {
-        console.log(`🔄 [BCV Atras] ${antBcv} → ${bcvV.toFixed(2)} | Fuente: ${fuenteBCV}`);
-        tMan.bcv = bcvV;
-        localStorage.setItem("res_bcv", bcvV.toFixed(2));
-    }
-    if (euroV > 0 && !bloquearVVieja) {
-        console.log(`🔄 [EURO Atras] ${antEuro} → ${euroV.toFixed(2)} | Fuente: ${fuenteBCV}`);
-        tMan.euro = euroV;
-        localStorage.setItem("res_euro", euroV.toFixed(2));
-    }
-
-} catch (error) {
-    const cacheData = leerTasasGuardadasComoVercel();
-    const cP = cacheData.find(x => x.estado === "proxima") || cacheData[0] || null;
-    const cV = cacheData.find(x => x.estado === "vigente") || cacheData[1] || cP;
-
-    tApi.bcv = parseFloat(cP?.precio_dolar) || 0;
-    tApi.euro = parseFloat(cP?.precio_euro) || 0;
-    tMan.bcv = parseFloat(cV?.precio_dolar) || 0;
-    tMan.euro = parseFloat(cV?.precio_euro) || 0;
-}
-
-if (!tApi.bcv && tMan.bcv > 0) tApi.bcv = tMan.bcv;
-if (!tApi.euro && tMan.euro > 0) tApi.euro = tMan.euro;
-  }
-  
+        // Arranque: respeta tasa manual si existe, igual intenta refrescar auto en segundo plano
+        refreshBcvUI();
+        cargarTasasBCV();
         if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
-    
-
-</script>
+    </script>
 </body>
 </html>
