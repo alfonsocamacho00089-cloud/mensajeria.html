@@ -1185,12 +1185,19 @@
         }
 
         function closeDay() {
-            if (!sales.length) return alert('La caja ya está en cero.');
-            if (confirm('¿Deseas hacer el cierre de caja?')) {
-                monthClosedTotal += sales.reduce((acc, s) => acc + toNumber(s.total), 0);
-                sales = []; saveData(); renderReports();
-            }
-        }
+    if (!sales.length) return alert('La caja ya está en cero.');
+    if (confirm('¿Deseas hacer el cierre de caja?')) {
+        const dayTotal = sales.reduce((acc, s) => acc + toNumber(s.total), 0);
+        monthClosedTotal += dayTotal;
+        const st = JSON.parse(localStorage.getItem(KEY_CUADERNO) || '{"costos":{},"gastos":[],"ventas":[]}');
+        const guardadas = Array.isArray(st.ventas) ? st.ventas : [];
+        const ids = new Set(guardadas.map(v => v.id));
+        for (const v of sales) { if (v && !ids.has(v.id)) { guardadas.push(v); ids.add(v.id); } }
+        st.ventas = guardadas;
+        localStorage.setItem(KEY_CUADERNO, JSON.stringify(st));
+        sales = []; saveData(); renderReports();
+    }
+          }
 
         function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
@@ -1254,10 +1261,11 @@ for (const g of gastosFiltrados) {
     li.className = 'ysp-m-item';
     li.innerHTML = `<div class="ysp-m-item-txt"><div class="ysp-m-item-tit">${escapeHTML(g.desc)}</div><div class="ysp-m-item-meta">Gasto vario · ${g.fecha}</div></div><strong class="ym-oro">-${formatBs(g.monto)}</strong><button type="button" class="ysp-m-del" data-id="${escapeHTML(String(g.id))}">×</button>`;
     li.querySelector('.ysp-m-del').onclick = () => {
-        const st = leerEstado();
-        st.gastos = st.gastos.filter(x => x.id !== g.id);
-        guardarEstado(st);
-        li.remove();
+    const st = leerEstado();
+    st.gastos = st.gastos.filter(x => x.id !== g.id);
+    guardarEstado(st);
+    render();
+
     };
     lista.appendChild(li);
 }
@@ -1286,11 +1294,13 @@ for (const g of gastosFiltrados) {
                 const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `ysapos-cuaderno-${fechaLocal()}.json`; a.click(); URL.revokeObjectURL(url);
             });
             document.getElementById('ym-importar').addEventListener('change', async e => {
-                const file = e.target.files[0]; if (!file) return;
-                const data = JSON.parse(await file.text());
-                if (data?.[KEY_CUADERNO]) { guardarEstado(data[KEY_CUADERNO]); render(); }
-                e.target.value = '';
-            });
+    const file = e.target.files[0]; if (!file) return;
+    try {
+        const data = JSON.parse(await file.text());
+        if (data?.[KEY_CUADERNO]) { guardarEstado(data[KEY_CUADERNO]); render(); }
+    } catch { alert('Archivo JSON inválido.'); }
+    e.target.value = '';
+});
             document.getElementById('ym-vaciar').addEventListener('click', () => {
                 if (!confirm('¿Vaciar ventas y gastos?')) return;
                 const st = leerEstado(); st.gastos = []; st.ventas = []; guardarEstado(st); render();
