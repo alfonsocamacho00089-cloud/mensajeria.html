@@ -216,6 +216,216 @@ body {
     </style>
 </head>
 <body>
+<div id="pantalla-bienvenida" style="
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #0b1f16;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-family: system-ui, -apple-system, sans-serif;
+">
+  <div style="
+    width: 100%;
+    max-width: 400px;
+    background: #122d20;
+    border: 1px solid #d4af37;
+    border-radius: 16px;
+    padding: 22px;
+    box-sizing: border-box;
+  ">
+    <h2 style="margin: 0 0 6px; font-size: 22px; color: #d4af37;">
+      Bienvenido a YsaPay
+    </h2>
+    <p style="margin: 0 0 14px; font-size: 13px; color: #cbd5e1; line-height: 1.4;">
+      Herramienta tecnológica de gestión de puntos, cupones de fidelidad y educación digital.
+    </p>
+
+    <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+      <button id="tab-terminos" type="button" style="
+        flex: 1;
+        padding: 7px 8px;
+        border-radius: 8px;
+        border: 1px solid #d4af37;
+        background: #1a3f2d;
+        color: #f8fafc;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+      ">
+        Términos y condiciones
+      </button>
+      <button id="tab-privacidad" type="button" style="
+        flex: 1;
+        padding: 7px 8px;
+        border-radius: 8px;
+        border: 1px solid #244735;
+        background: transparent;
+        color: #9ca3af;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+      ">
+        Política de privacidad
+      </button>
+    </div>
+
+    <div id="contenido-terminos" style="
+      max-height: 120px;
+      overflow-y: auto;
+      background: #0a1912;
+      border: 1px solid #244735;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #9ca3af;
+      margin-bottom: 16px;
+    ">
+      <strong>Grupo YSA TECH</strong> (registro vigente) es una plataforma tecnológica de software, gestión de puntos, cupones de fidelidad y educación digital. <strong>No somos una institución bancaria, entidad financiera ni pasarela de pagos sujeta a SUDEBAN</strong>; no captamos fondos, no custodiamos dinero ni intermediamos transacciones monetarias. Todos los beneficios, tarifas y pagos se acuerdan y ejecutan de forma directa e independiente entre usuarios, comercios y prestadores afiliados, sin intervención ni responsabilidad financiera por parte de la plataforma.
+    </div>
+
+    <div id="contenido-privacidad" style="
+      display: none;
+      max-height: 120px;
+      overflow-y: auto;
+      background: #0a1912;
+      border: 1px solid #244735;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #9ca3af;
+      margin-bottom: 16px;
+    ">
+      <strong>Política de privacidad (Diciembre 2026)</strong><br>
+      En <strong>Grupo YSA TECH</strong> recopilamos únicamente los datos necesarios para operar YsaPay: registro básico (nombre, correo, teléfono y datos comerciales de aliados), historial de validación QR/cupones y permisos de cámara (solo al escanear QR) y almacenamiento local para modo sin conexión.<br><br>
+      Usamos esta información para administrar tu cuenta, validar canjes, prevenir fraudes y dar soporte. <strong>No vendemos ni alquilamos tus datos</strong>; operamos sobre infraestructura cifrada (Firebase y Vercel, HTTPS/TLS) y solo divulgamos información ante requerimiento legal formal.<br><br>
+      Puedes solicitar acceso, corrección o eliminación de tu cuenta escribiendo a <strong>soporte@tudominio.com</strong> (respuesta máxima en 15 días hábiles).
+    </div>
+
+    <button id="btn-acepto-continuar" type="button" style="
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: #d4af37;
+      color: #0b1f16;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    ">
+      Acepto y continuar
+    </button>
+  </div>
+</div>
+
+<footer style="
+  text-align: center;
+  padding: 14px 12px;
+  font-size: 11px;
+  color: #9ca3af;
+  font-family: system-ui, -apple-system, sans-serif;
+">
+  <button id="btn-ver-terminos" type="button" style="
+    background: none;
+    border: none;
+    padding: 0;
+    color: #9ca3af;
+    font-size: 11px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  ">
+    Términos y condiciones
+  </button>
+  <span style="margin: 0 6px;">·</span>
+  <button id="btn-ver-privacidad" type="button" style="
+    background: none;
+    border: none;
+    padding: 0;
+    color: #9ca3af;
+    font-size: 11px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  ">
+    Política de privacidad
+  </button>
+</footer>
+
+<script>
+  (function () {
+    const CLAVE_ACEPTACION = "ysapay_terminos_v1";
+    const overlay = document.getElementById("pantalla-bienvenida");
+    const botonAceptar = document.getElementById("btn-acepto-continuar");
+    const tabTerminos = document.getElementById("tab-terminos");
+    const tabPrivacidad = document.getElementById("tab-privacidad");
+    const boxTerminos = document.getElementById("contenido-terminos");
+    const boxPrivacidad = document.getElementById("contenido-privacidad");
+    const btnVerTerminos = document.getElementById("btn-ver-terminos");
+    const btnVerPrivacidad = document.getElementById("btn-ver-privacidad");
+
+    function yaAcepto() {
+      return Boolean(localStorage.getItem(CLAVE_ACEPTACION));
+    }
+
+    function mostrarSeccion(seccion) {
+      const esTerminos = seccion === "terminos";
+      boxTerminos.style.display = esTerminos ? "block" : "none";
+      boxPrivacidad.style.display = esTerminos ? "none" : "block";
+
+      tabTerminos.style.borderColor = esTerminos ? "#d4af37" : "#244735";
+      tabTerminos.style.background = esTerminos ? "#1a3f2d" : "transparent";
+      tabTerminos.style.color = esTerminos ? "#f8fafc" : "#9ca3af";
+
+      tabPrivacidad.style.borderColor = !esTerminos ? "#d4af37" : "#244735";
+      tabPrivacidad.style.background = !esTerminos ? "#1a3f2d" : "transparent";
+      tabPrivacidad.style.color = !esTerminos ? "#f8fafc" : "#9ca3af";
+    }
+
+    if (yaAcepto()) {
+      overlay.style.display = "none";
+    }
+
+    tabTerminos.addEventListener("click", function () {
+      mostrarSeccion("terminos");
+    });
+
+    tabPrivacidad.addEventListener("click", function () {
+      mostrarSeccion("privacidad");
+    });
+
+    btnVerTerminos.addEventListener("click", function () {
+      mostrarSeccion("terminos");
+      botonAceptar.textContent = yaAcepto() ? "Cerrar" : "Acepto y continuar";
+      overlay.style.display = "flex";
+    });
+
+    btnVerPrivacidad.addEventListener("click", function () {
+      mostrarSeccion("privacidad");
+      botonAceptar.textContent = yaAcepto() ? "Cerrar" : "Acepto y continuar";
+      overlay.style.display = "flex";
+    });
+
+    botonAceptar.addEventListener("click", function () {
+      if (!yaAcepto()) {
+        localStorage.setItem(
+          CLAVE_ACEPTACION,
+          JSON.stringify({
+            aceptado: true,
+            fecha: new Date().toISOString(),
+            version: "v1.0"
+          })
+        );
+      }
+      overlay.style.display = "none";
+    });
+  })();
+</script>
 
     <div class="pantalla-roles">
         <div class="tarjeta-roles">
